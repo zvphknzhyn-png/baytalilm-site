@@ -7,7 +7,7 @@ const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).queryS
 const ix=$$('#index .ix');const n=i=>ix[i]?$$('.ix-i',ix[i]).length:0;
 const live=n(0),them=n(1),pre=+($('[data-k="pre"]')||{dataset:{count:298}}).dataset.count;
 const setK=(k,v)=>{const e=$('[data-k="'+k+'"]');if(e&&v)e.dataset.count=String(v)};
-setK('live',live);setK('them',them);setK('all',live+them+pre);
+/* compteurs : fixés par radio.js depuis les données (stations.json), plus depuis l'index statique */ void setK;void live;void them;void pre;
 /* session : posée par l'espace membre (bt-session) */
 const logged=()=>{try{return !!localStorage.getItem('bt-session')}catch(e){return false}};
 let tip=null,tt=0;

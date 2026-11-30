@@ -40,9 +40,10 @@ if(pageOf()==='contact'){(function(){
  const mk=(tag,ph,cls)=>{const e=document.createElement(tag);e.className=cls;e.placeholder=ph;e.style.cssText='width:100%;font:inherit;color:var(--text);outline:none;'+(tag==='textarea'?'height:140px;padding:14px 16px;resize:vertical;display:block':'');return e};
  const rows=$$('.f',form);
  const sujetRow=rows[0],nomRow=rows[1],mailRow=rows[2],orgRow=rows[3],volRow=rows[4],msgRow=rows[5];
- const SUJ=['Offre API sur mesure (gros volumes, sur devis)','Question sur un bot','Abonnement ou paiement','Signaler un contenu','Partenariat','Autre'];
+ /* ordre demandé par Adam (doc 30/11) */
+ const SUJ=['Question sur un bot','Abonnement ou paiement','Signaler un contenu','Partenariat','Offre API sur mesure (gros volumes, sur devis)','Autre'];const API_I=4;
  const sel=document.createElement('select');sel.className='inp fill';sel.style.cssText='width:100%;font:inherit;color:var(--text);outline:none';sel.innerHTML=SUJ.map(s=>`<option>${s}</option>`).join('');
- const want=(new URLSearchParams(location.search).get('sujet')||'').toLowerCase();const map={abonnement:2,api:0,bot:1,signalement:3,partenariat:4};if(map[want]!==undefined)sel.selectedIndex=map[want];
+ const want=(new URLSearchParams(location.search).get('sujet')||'').toLowerCase();const map={bot:0,abonnement:1,signalement:2,partenariat:3,api:4,autre:5};if(map[want]!==undefined)sel.selectedIndex=map[want];
  $('.inp',sujetRow).replaceWith(sel);
  const nom=mk('input','Votre nom','inp fill');const mail=mk('input','vous@exemple.com','inp');mail.type='email';mail.autocomplete='email';nom.autocomplete='name';
  const org=mk('input','Association, entreprise, projet…','inp');const msg=mk('textarea','Décrivez votre projet…','inp fill');
@@ -51,20 +52,25 @@ if(pageOf()==='contact'){(function(){
  let vol=1;const pills=$$('.pill',volRow);
  const paint=()=>pills.forEach((p,i)=>{p.style.borderColor=i===vol?'var(--gold)':'';p.style.color=i===vol?'var(--text)':''});
  pills.forEach((p,i)=>{keyable(p);p.addEventListener('click',()=>{vol=vol===i?-1:i;paint()})});paint();
- const syncVol=()=>{volRow.hidden=sel.selectedIndex!==0;volRow.style.display=sel.selectedIndex!==0?'none':''};sel.addEventListener('change',syncVol);syncVol();
+ /* organisation + volume : seulement pour une offre API sur mesure */
+ const syncVol=()=>{const show=sel.selectedIndex===API_I;[volRow,orgRow].forEach(r=>{if(!r)return;r.hidden=!show;r.style.display=show?'':'none'})};sel.addEventListener('change',syncVol);syncVol();
  const btn=$('a.btn',form);keyable(btn);
  const err=document.createElement('p');err.style.cssText='font-size:13.5px;margin-top:12px;text-align:center;color:#e07070;min-height:1em';btn.after(err);
  async function submit(){
   err.textContent='';const m=mail.value.trim(),t=msg.value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err.textContent='Indiquez une adresse e-mail valide pour recevoir notre réponse.';mail.focus();return}
   if(t.length<5){err.textContent='Écrivez votre message (quelques mots suffisent).';msg.focus();return}
-  const data={subject:sel.value,name:nom.value.trim(),email:m,organisation:org.value.trim(),volume:sel.selectedIndex===0&&vol>=0?pills[vol].textContent.trim():'',message:t,page:location.href};
+  const data={subject:sel.value,name:nom.value.trim(),email:m,organisation:sel.selectedIndex===API_I?org.value.trim():'',volume:sel.selectedIndex===API_I&&vol>=0?pills[vol].textContent.trim():'',message:t,page:location.href};
   const txt=`Sujet : ${data.subject}\nNom : ${data.name||'—'}\nE-mail : ${data.email}\nOrganisation : ${data.organisation||'—'}${data.volume?'\nVolume : '+data.volume:''}\n\n${data.message}`;
   if(CFG.CONTACT_ENDPOINT){try{const r=await fetch(CFG.CONTACT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;toast('Message envoyé. Nous répondons sous 48 h.');msg.value='';return}catch(e){err.textContent='Envoi impossible pour le moment, réessayez ou écrivez-nous sur Telegram.'}}
-  if(CFG.CONTACT_EMAIL){location.href='mailto:'+CFG.CONTACT_EMAIL+'?subject='+encodeURIComponent('[Site] '+data.subject)+'&body='+encodeURIComponent(txt);return}
+  if(CFG.CONTACT_EMAIL){
+   /* pas encore de backend : ouverture de l'app mail, message prérempli vers l'adresse officielle ; copie en secours (iPhone sans app Mail) */
+   location.href='mailto:'+CFG.CONTACT_EMAIL+'?subject='+encodeURIComponent('[Site] '+data.subject+(data.name?' · '+data.name:''))+'&body='+encodeURIComponent(txt);
+   copy(txt).catch(()=>{});toast('Votre messagerie s’ouvre avec le message prérempli pour '+CFG.CONTACT_EMAIL+'. Il est aussi copié, au cas où.');return}
   await copy(txt);toast('Message copié. Colle-le dans la conversation Telegram avec le bot (commande /contact) : nous te répondons là-bas.');
   setTimeout(()=>window.open(CFG.CONTACT_TELEGRAM||'https://t.me/Baytalilmapp','_blank','noopener'),900)}
- btn.addEventListener('click',submit);
+ btn.addEventListener('click',e=>{e.preventDefault();submit()});
+ form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();submit()}});
 })()}
 /* ===== Accueil : invocation du jour — pas de faux abonnement par e-mail ===== */
 if($('#duaday')){const f=$('#duaday form');on(f,'submit',()=>{const ok=$('#duaday .ok');if(!ok)return;

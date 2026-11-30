@@ -61,6 +61,7 @@ function attachViz(){
 addEventListener('resize',()=>{rs();if(STATIC)draw(0)});
 
 const isLive=s=>s&&s.t==='l';
+const isTheme=s=>(s.f||[]).includes('theme');
 const fmt=s=>{if(!isFinite(s))return '';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?String(h).padStart(2,'0')+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
 const surLabel=n=>{const s=SUR[n-1];return s?`sourate ${n}, ${s.tr}`:`sourate ${n}`};
 function liveCands(u){const a=[u];if(/backup\.qurango\.net/.test(u))a.push(u.replace('backup.qurango.net','qurango.net'));else if(/\/\/qurango\.net/.test(u))a.push(u.replace('//qurango.net','//backup.qurango.net'));return a}
@@ -270,13 +271,13 @@ function card(s){
  $('.cv .ar',c).textContent=(s.a||s.n).split(' ')[0];
  $('b',c).textContent=s.n;
  const sp=$$('.meta span',c);if(sp[1])sp[1].textContent='n° '+s.id;
- const m=$$('.meta',c);m[m.length-1].textContent=live?((s.f||[]).includes('theme')?'Radio thématique · ':'Radio 24h/24'):RIW(s);
+ const m=$$('.meta',c);m[m.length-1].textContent=live?((s.f||[]).includes('theme')?'Radio thématique':'Radio 24h/24'):RIW(s);
  const fv=$('.fav',c),pl=$('.pl',c);const o=FAV.includes(s.id);fv.classList.toggle('on',o);fv.textContent=o?'★':'☆';
  [fv,pl].forEach(x=>{x.setAttribute('role','button');x.tabIndex=0});
  return c}
 function matches(s){
  if(F==='fav'&&!FAV.includes(s.id))return false;
- if(F==='live'&&!isLive(s))return false;if(F==='pl'&&isLive(s))return false;
+ if(F==='live'&&(!isLive(s)||isTheme(s)))return false;if(F==='pl'&&isLive(s))return false;
  if(!['all','fav','live','pl'].includes(F)&&!(s.f||[]).includes(F))return false;
  const q=$('#q');const v=norm(q?q.value:'').trim();return !v||norm(s.n+' '+(s.a||'')).includes(v)}
 function render(){
@@ -288,11 +289,40 @@ function render(){
  const vis=def?list:list.slice(0,shown);
  grid.replaceChildren(...vis.map(card));
  if(cnt)cnt.textContent=vis.length;if(empty)empty.style.display=total?'none':'block';
- if(more){const rest=total-vis.length;more.style.display=rest>0?'':'none';more.textContent=def?`Afficher toutes les stations (${total})`:`Afficher plus (${rest})`}
+ if(more){const rest=total-vis.length;const canFold=!def&&rest<=0&&vis.length>FEAT.length;more.style.display=(rest>0||canFold)?'':'none';more.dataset.fold=canFold?'1':'';more.textContent=canFold?'Replier la liste ↑':def?`Afficher toutes les stations (${total})`:`Afficher plus (${rest})`}
  syncFav()}
-function counts(){const c={all:ST.length,live:ST.filter(isLive).length,pl:ST.filter(s=>!isLive(s)).length};['114','mp','warsh','qalun','mujawwad','tafsir','trad','theme'].forEach(k=>c[k]=ST.filter(s=>(s.f||[]).includes(k)).length);
+function counts(){const c={all:ST.length,live:ST.filter(s=>isLive(s)&&!isTheme(s)).length,pl:ST.filter(s=>!isLive(s)).length};['114','mp','warsh','qalun','mujawwad','tafsir','trad','theme'].forEach(k=>c[k]=ST.filter(s=>(s.f||[]).includes(k)).length);
  $$('#chips .chip').forEach(ch=>{const n=$('.n',ch);if(n&&c[ch.dataset.f]!=null)n.textContent=c[ch.dataset.f]});
- $$('[data-count]').forEach(e=>{if(e.dataset.count==='472')e.dataset.count=String(ST.length)});return c}
+ $$('[data-count]').forEach(e=>{if(e.dataset.count==='472')e.dataset.count=String(ST.length)});
+ /* compteurs du haut alignés sur les données (direct hors thématiques + thématiques + préenregistrées = total) */
+ const K={live:c.live,them:c.theme,pre:c.pl,all:c.all};
+ Object.keys(K).forEach(k=>{const e=$('[data-k="'+k+'"]');if(!e)return;const was=e.dataset.count;e.dataset.count=String(K[k]);if(was!==String(K[k])&&/\d/.test(e.textContent)&&e.textContent.replace(/\D/g,'')===was)e.textContent=K[k].toLocaleString('fr-FR')});
+ return c}
+/* index A→Z reconstruit depuis les données : toutes les stations, chacune jouable, comptes justes */
+function buildIndex(){
+ const box=$('#index'),ixs=$$('#index .ix');if(!box||ixs.length<3||box.dataset.btBuilt==='1')return;box.dataset.btBuilt='1';
+ const groups=[ST.filter(s=>isLive(s)&&!isTheme(s)),ST.filter(isTheme),ST.filter(s=>!isLive(s))];
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ groups.forEach((G,gi)=>{const ix=ixs[gi];if(!ix)return;
+  G=G.slice().sort((a,b)=>a.n.localeCompare(b.n,'fr'));let L='',h='';
+  G.forEach(s=>{const l=(s.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();if(l!==L){L=l;h+='<div class="ix-l">'+esc(l)+'</div>'}
+   const f=s.f||[];const em=!isLive(s)?(f.includes('warsh')?'<em>Warsh</em>':f.includes('qalun')?'<em>Qalun</em>':''):'';
+   h+='<div class="ix-i" data-sid="'+esc(s.id)+'"><span class="ix-p">▸</span><span><b>'+esc(s.n)+'</b>'+em+'</span><span class="ix-ar">'+esc(s.a||'')+'</span></div>'});
+  ix.innerHTML=h;
+  const head=ix.previousElementSibling&&ix.previousElementSibling.matches('.ix-head')?ix.previousElementSibling:null;
+  const sub=head&&$('.faint',head);if(sub)sub.textContent=sub.textContent.replace(/^\d+/,String(G.length));
+  let m=ix.nextElementSibling;if(m&&m.classList.contains('ix-more'))m.textContent=m.textContent.replace(/\s*\(\d+\)/,'').replace(/\s*↓\s*$/,'')+' ('+G.length+') ↓'});
+}
+/* rotation à chaque visite : cartes mises en avant, listes rapides du lecteur */
+let rotated=false;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rotate(){
+ const lv=shuffle(ST.filter(s=>isLive(s)&&!isTheme(s))),th=shuffle(ST.filter(isTheme)),pl=shuffle(ST.filter(s=>!isLive(s)));
+ if(FEAT.length){const n=FEAT.length;FEAT=[...lv.slice(0,Math.ceil(n*.45)),...th.slice(0,2),...pl].slice(0,n).map(s=>s.id)}
+ const qL=$$('#player .qi[data-kind="live"]'),qP=$$('#player .qi[data-kind="pl"]');
+ const fill=(q,s,extra)=>{if(!q||!s)return;q.dataset.id=s.id;const b=$('b',q);if(b)b.textContent=s.n;const sm=$('small',q);if(sm)sm.textContent='n° '+s.id+(extra||'');const av=$('.qav',q);if(av)av.textContent=(s.a||s.n).split(' ')[0];q.classList.toggle('on',!!(cur&&cur.id===s.id))};
+ qL.forEach((q,i)=>fill(q,lv[i]));qP.forEach((q,i)=>fill(q,pl[i]));
+}
 function wireLib(){
  const grid=$('#stations'),q=$('#q'),sortB=$('#sort');
  if(!grid||grid.dataset.btWired==='1')return;
@@ -307,7 +337,7 @@ function wireLib(){
  $$('.qi').forEach(x=>{x.tabIndex=0;x.setAttribute('role','button');x.addEventListener('click',()=>{const s=BYID[x.dataset.id];if(s)startStation(s,true)});x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}})});
  const byName={l:{},p:{}};ST.forEach(s=>{const k=norm(s.n.replace(/\s*[—–·]\s*/g,' · '));(byName[s.t][k]=byName[s.t][k]||s)});
  $$('#index .ix').forEach(ix=>{const head=ix.previousElementSibling&&ix.previousElementSibling.matches('.ix-head')?ix.previousElementSibling:null;const pre=head&&/enregistr/i.test(head.textContent);
-  $$('.ix-i',ix).forEach(it=>{const b=$('b',it);if(!b)return;const k=norm(b.textContent.replace(/\s*[—–·]\s*/g,' · '));const s=byName[pre?'p':'l'][k]||byName[pre?'l':'p'][k]||ST.find(x=>norm(x.n).startsWith(k)&&(pre?!isLive(x):isLive(x)));
+  $$('.ix-i',ix).forEach(it=>{const b=$('b',it);if(!b)return;const bySid=it.dataset.sid&&BYID[it.dataset.sid];const k=norm(b.textContent.replace(/\s*[—–·]\s*/g,' · '));const s=bySid||byName[pre?'p':'l'][k]||byName[pre?'l':'p'][k]||ST.find(x=>norm(x.n).startsWith(k)&&(pre?!isLive(x):isLive(x)));
    const p=$('.ix-p',it);if(!p||!s)return;p.style.cursor='pointer';p.setAttribute('role','button');p.tabIndex=0;p.title='Écouter';p.addEventListener('click',()=>{startStation(s,true);const P=document.getElementById('player');if(P){const r=P.getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:STATIC?'auto':'smooth'})}});p.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();p.click()}})})});
  $$('.ix-more').forEach(a=>{a.setAttribute('role','button');a.tabIndex=0;a.style.cursor='pointer';const open=()=>{const ix=a.previousElementSibling;if(ix&&ix.classList.contains('ix')){ix.style.maxHeight='none';ix.style.webkitMaskImage='none';ix.style.maskImage='none'}a.style.display='none'};a.addEventListener('click',e=>{e.preventDefault();open()});a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();open()}})});
 }
@@ -316,9 +346,9 @@ function bindLibrary(){
  const c0=$$('#stations .st');
  if(c0.length){tplL=c0.find(c=>c.dataset.kind==='live')||null;tplP=c0.find(c=>c.dataset.kind!=='live')||null;FEAT=c0.map(c=>c.dataset.id)}
  if(!tplL||!tplP)return;
- counts();
+ counts();try{buildIndex()}catch(e){}if(!rotated){rotated=true;try{rotate()}catch(e){}}
  const cnt=$('#cnt');
- if(cnt&&cnt.parentElement&&!more){const foot=cnt.parentElement;more=document.createElement('button');more.type='button';more.className='btn btn-g btn-sm';more.style.marginRight='10px';more.addEventListener('click',()=>{if(F==='all'&&!($('#q')||{}).value&&!showAll){showAll=true;shown=60;render();return}shown+=60;render()});foot.insertBefore(more,foot.lastElementChild)}
+ if(cnt&&cnt.parentElement&&!more){const foot=cnt.parentElement;more=document.createElement('button');more.type='button';more.className='btn btn-g btn-sm';more.addEventListener('click',()=>{if(more.dataset.fold==='1'){showAll=false;shown=60;if(F!=='all'){F='all';$$('#chips .chip').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'))}render();const g=$('#stations');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-120});return}if(F==='all'&&!($('#q')||{}).value&&!showAll){showAll=true;shown=60;render();return}shown+=60;render()});foot.insertBefore(more,foot.lastElementChild)}
  if(!$('#chips .chip[data-f="theme"]')){const ch=document.createElement('button');ch.className='chip';ch.dataset.f='theme';ch.innerHTML='Radios thématiques<span class="n">'+ST.filter(s=>(s.f||[]).includes('theme')).length+'</span>';const fav=$('#chips .chip[data-f="fav"]');if(fav){$('#chips').insertBefore(ch,fav)}}
  F='all';shown=60;showAll=false;libWired=false;
  wireLib();
@@ -367,7 +397,7 @@ ensureData().then(async()=>{
  }catch(e){}
  if(!restored&&onRadio()){
   const want=new URLSearchParams(location.search).get('station')||(location.hash.match(/^#station-(\d+)$/)||[])[1];
-  const first=BYID[want]||BYID['455']||ST[0];
+  const pool=ST.filter(s=>isLive(s)&&!isTheme(s));const first=BYID[want]||pool[Math.floor(Math.random()*pool.length)]||BYID['455']||ST[0];
   if(first)await startStation(first,false);
   if(want&&BYID[want]){const P=document.getElementById('player');if(P&&!STATIC){const r=P.getBoundingClientRect();scrollTo({top:scrollY+r.top-90})}}
  }
