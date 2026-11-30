@@ -186,6 +186,20 @@ function subText(){
  return surLabel(tracks[trk])+(tracks.length>1?` · ${trk+1} sur ${tracks.length}`:'');
 }
 
+/* bandeau radio de l'accueil (.marq-in) : la station en cours (ou la dernière écoutée, sinon la station par défaut), mise à jour à chaque changement */
+const LASTK='bt-radio-last';
+function marqStation(){if(cur)return cur;let id=null;try{const r=sessionStorage.getItem(SK);if(r)id=JSON.parse(r).id}catch(e){}if(!id)try{id=localStorage.getItem(LASTK)}catch(e){}
+ return (id&&BYID[id])||BYID['455']||ST.find(x=>isLive(x)&&!isTheme(x))||null}
+function syncMarq(){const ms=$$('.marq-in');if(!ms.length||!ST.length)return;const s=marqStation();if(!s)return;
+ const playing=!!(cur&&cur.id===s.id&&!audio.paused);const live=isLive(s);
+ const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const what=live?(isTheme(s)?'radio thématique en direct':'en direct'):(tracks&&cur===s&&tracks.length?subText():'Coran préenregistré');
+ const one='<span>● '+(playing?'En écoute : ':'À l’antenne : ')+'<b>'+esc(s.n)+'</b>'+(s.a?' · '+esc(s.a):'')+' · '+esc(what)+'</span><span>● Station n° '+esc(s.id)+' · '+(playing?'touchez ▶ pour l’ouvrir':'touchez ▶ pour écouter')+'</span>';
+ const key=s.id+'|'+playing+'|'+what;
+ ms.forEach(m=>{if(m.dataset.btNow===key)return;m.dataset.btNow=key;const h=one+one+one;m.innerHTML=h+h});
+ $$('.live a.play[href^="radio.html"]').forEach(a=>a.href='radio.html?station='+encodeURIComponent(s.id)+'#ecouter');
+ try{if(cur)localStorage.setItem(LASTK,cur.id)}catch(e){}}
+
 function syncCompactIcons(playing){
  $$('.player.big .pp, #bt-dock .pp').forEach(pp=>{
   const play=$('.i-play',pp),pause=$('.i-pause',pp);
@@ -207,7 +221,7 @@ function syncCompact(){
   if(!isLive(cur)&&meta)meta.textContent='Station n° '+cur.id+' · '+subText();
   if(bdg){bdg.className='bdg '+(isLive(cur)?'bdg-live':'bdg-pre');bdg.innerHTML=isLive(cur)?'<i></i>En direct':'Préenr.'}
  });
- syncCompactIcons(cur&&!audio.paused);
+ syncCompactIcons(cur&&!audio.paused);try{syncMarq()}catch(x){}
  const dock=document.getElementById('bt-dock');
  if(dock&&window.BaytPersist&&window.BaytPersist.syncDock)window.BaytPersist.syncDock();
 }
@@ -424,6 +438,7 @@ function fillStats(){
 }
 ensureData().then(async()=>{
  try{fillStats()}catch(e){}
+ try{syncMarq()}catch(e){}
  window.BaytRadio._ready=true;
  await bind();
  let restored=false;
