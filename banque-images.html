@@ -93,6 +93,6 @@ const LB=document.getElementById('lb'),LI=document.getElementById('lbi');
 G.addEventListener('click',e=>{const b=e.target.closest('button.bc');if(!b)return;const src='assets/banque/'+b.dataset.k+'-hd.webp';LI.src=src;LI.alt=b.dataset.l;document.getElementById('lbt').textContent=b.dataset.l;const d=document.getElementById('lbd');d.href=src;d.download='bayt-al-ilm-'+b.dataset.k+'.webp';LB.classList.add('on')});
 function close(){LB.classList.remove('on');LI.src=''}
 document.getElementById('lbx').onclick=close;LB.addEventListener('click',e=>{if(e.target===LB)close()});const onEsc=e=>{if(!LB.isConnected){removeEventListener('keydown',onEsc);return}if(e.key==='Escape')close()};addEventListener('keydown',onEsc);
-})();</script><script src="assets/js/config.js"></script>
-<script src="assets/js/radio.js"></script>
-<script src="assets/js/persist.js"></script><script src="assets/js/fonct.js"></script><script src="assets/js/bg-all.js?v=20261201b"></script></body></html>
+})();</script><script src="assets/js/config.js?v=20261201c"></script>
+<script src="assets/js/radio.js?v=20261201c"></script>
+<script src="assets/js/persist.js"></script><script src="assets/js/fonct.js?v=20261201c"></script><script src="assets/js/bg-all.js?v=20261201b"></script></body></html>

@@ -2,14 +2,14 @@
    BAYT_API_BASE : URL de base de l'API Bayt Al-Ilm, sans « / » final (ex. "https://api.baytalilm.info").
    BAYT_API_KEY  : clé gratuite du site (X-API-Key), nécessaire quand BAYT_API_BASE est renseignée.
    Tant que BAYT_API_BASE est vide, le site lit ses données intégrées (assets/data/), qui sont celles de la radio du bot Discord.
-   CONTACT_ENDPOINT : URL du backend (POST JSON), à brancher plus tard sur le VPS. Vide = mailto de secours, puis Telegram.
+   CONTACT_ENDPOINT : formulaire de contact (POST JSON) sur le backend du VPS ; messages lus dans admin.html.
    AUTH_API : backend des comptes (VPS, via Caddy). Inscription, connexion, Discord / Google / Telegram, admin, doc API privée.
    CONTACT_EMAIL : adresse qui reçoit le formulaire (mailto de secours). Confirmée par Adam. */
 window.BAYT_CONFIG = window.BAYT_CONFIG || {
   BAYT_API_BASE: "",
   BAYT_API_KEY: "",
   AUTH_API: "https://77-216-161-127.sslip.io/api",
-  CONTACT_ENDPOINT: "",
+  CONTACT_ENDPOINT: "https://77-216-161-127.sslip.io/api/contact",
   CONTACT_EMAIL: "mawja.contact@gmail.com",
   CONTACT_TELEGRAM: "https://t.me/Baytalilmapp",
   DISCORD_ADD_BOT: "https://discord.com/oauth2/authorize?client_id=1533905375030415541&permissions=277028916288&integration_type=0&scope=bot%20applications.commands"

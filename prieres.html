@@ -377,6 +377,6 @@ function openPop(card,i){const x=ev(i);if(!x)return;const outl='https://outlook.
 pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))pop.classList.remove('on');return}const i=pop._i;if(b.dataset.a==='one'){const x=ev(i);dl('priere-'+K[i].toLowerCase()+'.ics',ics([x]))}else{dl('prieres-du-jour.ics',ics([0,2,3,4,5].map(ev)))}pop.classList.remove('on')});
 document.querySelectorAll('.pc').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');c.setAttribute('aria-label','Ajouter '+c.querySelector('.nm').textContent+' au calendrier');const go=e=>{e.stopPropagation();openPop(c,+c.dataset.i)};c.addEventListener('click',go);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}})});
 const onDocClick=e=>{if(!pop.isConnected){document.removeEventListener('click',onDocClick);removeEventListener('keydown',onEsc);return}if(!pop.contains(e.target))pop.classList.remove('on')},onEsc=e=>{if(e.key==='Escape')pop.classList.remove('on')};document.addEventListener('click',onDocClick);addEventListener('keydown',onEsc);
-})();</script><script src="assets/js/config.js"></script>
-<script src="assets/js/radio.js"></script>
-<script src="assets/js/persist.js"></script><script src="assets/js/fonct.js"></script><script src="assets/js/bg-all.js?v=20261201b"></script></body></html>
+})();</script><script src="assets/js/config.js?v=20261201c"></script>
+<script src="assets/js/radio.js?v=20261201c"></script>
+<script src="assets/js/persist.js"></script><script src="assets/js/fonct.js?v=20261201c"></script><script src="assets/js/bg-all.js?v=20261201b"></script></body></html>

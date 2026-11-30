@@ -103,10 +103,14 @@ function initAdmin(){const root=$('[data-page="admin"]');if(!root)return;if(!sto
   const po=$('[data-list="offres"]');if(po)po.innerHTML=p?Object.entries(p.par_offre).map(([k,v])=>row('★',esc(k),fmt(v)+' actif(s)')).join(''):none;
   const dl=$('[data-list="derniers"]');if(dl)dl.innerHTML=(c.derniers||[]).map(x=>row(esc(initials(x.name)),esc(x.name),'inscrit le '+dt(x.created))).join('')||none;
  }).catch(e=>{if(e.status===401)needLogin();else if(e.status===403){location.replace('dashboard.html')}else set('maj','Serveur injoignable')});
+ /* messages du formulaire de contact (contact.html → /api/contact) */
+ const loadMsg=()=>call('/admin/messages').then(m=>{set('messages-nonlus',fmt(m.non_lus)+' non lu(s) · '+fmt(m.total)+' au total');const box=$('[data-list="messages"]');if(!box)return;
+  box.innerHTML=m.messages.length?m.messages.map(x=>'<div class="h" data-msg="'+x.id+'" style="align-items:flex-start'+(x.lu?';opacity:.65':'')+'"><div class="cv">'+(x.lu?'✓':'✉')+'</div><div style="min-width:0;flex:1"><b>'+esc(x.subject)+' · '+esc(x.name)+'</b><span><a href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Re: '+x.subject)+'">'+esc(x.email)+'</a> · '+dt(x.created)+'</span><span style="display:block;white-space:pre-wrap;margin-top:6px">'+esc(x.message)+'</span></div><button class="btn btn-g btn-sm" type="button" data-lu="'+x.id+'" data-v="'+(x.lu?'0':'1')+'">'+(x.lu?'Non lu':'Lu')+'</button></div>').join(''):'<div class="h"><div class="cv">·</div><div><b>Aucun message</b><span>Les messages envoyés depuis la page Contact arrivent ici.</span></div></div>'}).catch(()=>set('messages-nonlus','indisponible'));
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-lu]');if(!b)return;b.disabled=true;call('/admin/messages/lu',{method:'POST',body:{id:+b.dataset.lu,lu:b.dataset.v==='1'}}).then(loadMsg).catch(()=>{b.disabled=false})});
  call('/me').then(({user:u})=>{if(u.role!=='admin')return location.replace('dashboard.html');fillIdentity(u);
   const lk=$('[data-list="liaisons"]');if(lk){const have=Object.fromEntries(u.providers.map(x=>[x.provider,x]));
    lk.innerHTML=['discord','google','telegram'].map(p=>'<div class="h"><div class="cv">'+p[0].toUpperCase()+'</div><div><b>'+p[0].toUpperCase()+p.slice(1)+'</b><span>'+(have[p]?'Relié'+(have[p].username?' · '+esc(have[p].username):''):'Pas encore relié')+'</span></div>'+(have[p]?'':'<button class="btn btn-g btn-sm" type="button" data-link="'+p+'">Relier</button>')+'</div>').join('')}
-  load();setInterval(()=>{if(!document.hidden)load()},60000)}).catch(e=>{if(e.status===401)needLogin()});
+  load();loadMsg();setInterval(()=>{if(!document.hidden){load();loadMsg()}},60000)}).catch(e=>{if(e.status===401)needLogin()});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-link]');if(!b)return;
   if(b.dataset.link==='telegram')return provider('telegram');sessionStorage.setItem('bt-next','admin.html');provider(b.dataset.link)});
  const lo=$('[data-logout]');if(lo)lo.addEventListener('click',e=>{e.preventDefault();window.BaytCompte.logout()});

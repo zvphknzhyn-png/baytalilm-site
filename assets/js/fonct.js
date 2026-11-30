@@ -55,26 +55,37 @@ if(pageOf()==='contact'){(function(){
 
  const btn=$('a.btn',form);keyable(btn);
  const err=document.createElement('p');err.style.cssText='font-size:13.5px;margin-top:12px;text-align:center;color:#e07070;min-height:1em';btn.after(err);
+ /* envoi sur le site (backend du VPS, table contact_messages, lu dans admin.html) : jamais d'ouverture de l'app Mail */
+ const EP=CFG.CONTACT_ENDPOINT||'https://77-216-161-127.sslip.io/api/contact';
+ const hp=document.createElement('input');hp.type='text';hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';form.appendChild(hp);
+ let busy=false;const label=btn.textContent;
+ function done(){
+  /* carte de confirmation : celle de la page si elle existe ([data-contact-ok], #contact-ok, .contact-ok), sinon un message simple sous le bouton */
+  form.classList.add('sent');form.dispatchEvent(new CustomEvent('bt:contact-sent',{bubbles:true}));
+  let ok=document.querySelector('[data-contact-ok],#contact-ok,.contact-ok');
+  if(ok){ok.hidden=false;ok.removeAttribute('hidden');requestAnimationFrame(()=>ok.classList.add('on','in','show'));try{ok.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
+  else{ok=document.createElement('div');ok.setAttribute('role','status');ok.className='contact-ok';ok.style.cssText='margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid rgba(201,164,92,.55);text-align:center;opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease';
+   ok.innerHTML='<b style="display:block;font-size:17px;margin-bottom:4px">Message bien envoyé, merci !</b><span class="muted" style="font-size:14px">Nous vous répondons par e-mail sous 48 h.</span>';err.after(ok);requestAnimationFrame(()=>requestAnimationFrame(()=>{ok.style.opacity='1';ok.style.transform='none'}))}
+  msg.value='';btn.textContent='Message envoyé ✓';setTimeout(()=>{btn.textContent=label},6000)}
  async function submit(){
-  err.textContent='';const m=mail.value.trim(),t=msg.value.trim();
+  if(busy)return;err.textContent='';const m=mail.value.trim(),t=msg.value.trim(),n=nom.value.trim();
+  if(n.length<2){err.textContent='Indiquez votre nom.';nom.focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err.textContent='Indiquez une adresse e-mail valide pour recevoir notre réponse.';mail.focus();return}
-  if(t.length<5){err.textContent='Écrivez votre message (quelques mots suffisent).';msg.focus();return}
-  const data={subject:sel.value,name:nom.value.trim(),email:m,message:t,page:location.href};
-  const txt=`Sujet : ${data.subject}\nNom : ${data.name||'—'}\nE-mail : ${data.email}\n\n${data.message}`;
-  if(CFG.CONTACT_ENDPOINT){try{const r=await fetch(CFG.CONTACT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;toast('Message envoyé. Nous répondons sous 48 h.');msg.value='';return}catch(e){err.textContent='Envoi impossible pour le moment, réessayez ou écrivez-nous sur Telegram.'}}
-  if(CFG.CONTACT_EMAIL){
-   /* pas encore de backend : ouverture de l'app mail, message prérempli vers l'adresse officielle ; copie en secours (iPhone sans app Mail) */
-   location.href='mailto:'+CFG.CONTACT_EMAIL+'?subject='+encodeURIComponent('[Site] '+data.subject+(data.name?' · '+data.name:''))+'&body='+encodeURIComponent(txt);
-   copy(txt).catch(()=>{});toast('Votre messagerie s’ouvre avec le message prérempli pour '+CFG.CONTACT_EMAIL+'. Il est aussi copié, au cas où.');return}
-  await copy(txt);toast('Message copié. Colle-le dans la conversation Telegram avec le bot (commande /contact) : nous te répondons là-bas.');
-  setTimeout(()=>window.open(CFG.CONTACT_TELEGRAM||'https://t.me/Baytalilmapp','_blank','noopener'),900)}
+  if(t.length<10){err.textContent='Écrivez votre message (10 caractères minimum).';msg.focus();return}
+  const data={subject:sel.value,name:n,email:m,message:t,website:hp.value,extra:{page:location.pathname+location.search}};
+  busy=true;btn.textContent='Envoi…';btn.setAttribute('aria-busy','true');
+  try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
+   const r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});clearTimeout(to);
+   let j={};try{j=await r.json()}catch(x){}
+   if(!r.ok)throw new Error(j.error||'');btn.textContent=label;done()}
+  catch(e){btn.textContent=label;err.textContent=(e&&e.message)||'Envoi impossible pour le moment. Réessayez dans un instant, ou écrivez-nous sur Telegram.'}
+  finally{busy=false;btn.removeAttribute('aria-busy')}}
  btn.addEventListener('click',e=>{e.preventDefault();submit()});
  form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();submit()}});
 })()}
 /* ===== Accueil : invocation du jour — pas de faux abonnement par e-mail ===== */
 if($('#duaday')){const f=$('#duaday form');on(f,'submit',()=>{const ok=$('#duaday .ok');if(!ok)return;
  const ep=CFG.CONTACT_ENDPOINT,em=$('input',f).value.trim();
- if(ep){fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject:'Invocation du jour (e-mail)',email:em,page:location.href})}).catch(()=>{});return}
  ok.innerHTML='Pour la recevoir chaque jour, active les rappels dans le <a href="'+(CFG.CONTACT_TELEGRAM||'https://t.me/Baytalilmapp')+'" target="_blank" rel="noopener" style="text-decoration:underline">bot Telegram</a>.'})}
 /* ===== Bot X : réglages d'exemple sélectionnables ===== */
 if(pageOf()==='bot-x'){
