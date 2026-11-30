@@ -72,7 +72,7 @@ function ensureDock(){
  let d=document.getElementById('bt-dock');
  if(d)return d;
  d=document.createElement('div');d.id='bt-dock';d.setAttribute('hidden','');
- d.innerHTML='<div class="player big"><div class="row"><div class="pp" role="button" tabindex="0" title="Lecture / pause"><svg class="i-pause" width="24" height="24" viewBox="0 0 24 24" fill="#0B1E36"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg><svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="#0B1E36"><path d="M8 4.5v15l12-7.5z"/></svg></div><div style="flex:1"><div style="font-size:12.5px" class="faint bt-dock-meta"></div><b style="font-size:15px" class="bt-dock-name"></b></div><span class="bdg bdg-live bt-dock-bdg"><i></i>En direct</span></div><canvas class="wf" style="margin-top:14px;height:48px"></canvas></div>';
+ d.innerHTML='<div class="player big"><div class="row"><div class="pp" role="button" tabindex="0" title="Lecture / pause"><svg class="i-pause" width="24" height="24" viewBox="0 0 24 24" fill="#0B1E36"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg><svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="#0B1E36"><path d="M8 4.5v15l12-7.5z"/></svg></div><div style="flex:1"><div style="font-size:12.5px" class="faint bt-dock-meta"></div><b style="font-size:15px" class="bt-dock-name"></b></div><span class="bdg bdg-live bt-dock-bdg"><i></i>En direct</span></div></div>';
  document.body.appendChild(d);
  return d;
 }
