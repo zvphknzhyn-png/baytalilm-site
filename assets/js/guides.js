@@ -13,7 +13,7 @@ function init(){
  var botName=(document.querySelector('h1')||{textContent:'Bot'}).textContent.trim();
  /* contenus disponibles sur la page */
  var G=[
-  {k:'demarrage',t:'Guide de démarrage',s:'Trois étapes pour être opérationnel',build:function(){var s=sec('étapes');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
+  {k:'demarrage',t:'Guide de démarrage',s:'Trois étapes pour être opérationnel',build:function(){var s=sec('étapes')||sec('message privé');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
   {k:'commandes',t:'Référence des commandes',s:'Toutes les commandes, avec leur effet',build:function(){var s=document.getElementById('commandes');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
   {k:'permissions',t:'Permissions et données',s:'Ce que le bot peut faire, ce qu’il conserve',build:function(){var qs=[].slice.call(document.querySelectorAll('.faq .q')),q=qs.filter(function(x){return x.textContent.toLowerCase().indexOf('permission')>-1})[0];
     var d=document.createElement('div');d.className='gd-perm';

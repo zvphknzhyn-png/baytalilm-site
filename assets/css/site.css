@@ -495,3 +495,37 @@ body.gd-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gd-ov,.gd-sheet,.gd-body{transition:none;animation:none}.gd-moon{animation:none}}
 .gd-h,.gd-tabs,.gd-f,.gd-grab{flex:none}
 .gd-tab{min-height:38px;line-height:1.2}
+
+/* v7 : liens de page visibles dans l'en-tête sur tablette (761–1180 px), ☰ seulement sur petit mobile */
+@media (min-width:761px) and (max-width:1180px){
+ .nav ul{display:flex!important;order:3;flex:0 0 100%;justify-content:center;gap:22px;font-size:14px;overflow-x:auto;padding:2px 4px 11px;scrollbar-width:none}
+ .nav ul::-webkit-scrollbar{display:none}
+ .nav .wrap{height:auto!important;min-height:62px;flex-wrap:wrap;padding-top:8px;gap:10px 14px}
+ .burger,.mmenu,.menu-open .mmenu{display:none!important}
+ .nav .hide-m{display:none!important}
+ .nav .right{margin-left:auto}
+ .theme{display:flex!important}
+}
+
+/* v7 : cartes d'offres simples et animées (page Bots) */
+.offers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.offer{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px;border-radius:22px;border:1px solid var(--line2);background:linear-gradient(160deg,rgba(201,164,92,.08),transparent 55%),var(--surf);overflow:hidden;color:var(--text);transition:transform .45s var(--ease),border-color .35s,box-shadow .45s var(--ease)}
+.offer:hover,.offer:focus-visible{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 26px 50px -26px rgba(201,164,92,.55);outline:none}
+.offer .o-glint{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(243,223,168,.16) 50%,transparent 65%);transform:translateX(-120%);transition:transform .9s var(--ease);pointer-events:none}
+.offer:hover .o-glint{transform:translateX(120%)}
+.offer .o-k{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.offer .o-p{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.offer .o-p b{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}
+.offer .o-p small{color:var(--muted);font-size:14px}
+.offer p{color:var(--muted);font-size:14.5px;line-height:1.55;flex:1}
+.offer .o-go{font-weight:600;font-size:14.5px;color:var(--gold)}
+.offer .o-go i{font-style:normal;display:inline-block;transition:transform .35s var(--ease)}
+.offer:hover .o-go i{transform:translateX(5px)}
+.offer.hl{border-color:rgba(201,164,92,.7);box-shadow:0 0 0 1px rgba(201,164,92,.25) inset,0 24px 50px -30px rgba(201,164,92,.5);animation:offfloat 6s ease-in-out infinite}
+@keyframes offfloat{50%{transform:translateY(-4px)}}
+.offer.hl:hover{animation:none}
+.offer .o-tag{position:absolute;top:18px;right:18px;font-size:12px;font-weight:700;color:#0B1E36;background:var(--gold);border-radius:999px;padding:4px 10px}
+@media (max-width:1000px){.offers{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.offers{grid-template-columns:1fr}.offer .o-p b{font-size:38px}.offer.hl{animation:none}}
+@media (prefers-reduced-motion:reduce){.offer.hl{animation:none}.offer,.offer .o-glint{transition:none}}
+.offer .o-p{flex-wrap:wrap;column-gap:8px;row-gap:0}.offer .o-p b{font-size:clamp(32px,3.3vw,44px);white-space:nowrap}
