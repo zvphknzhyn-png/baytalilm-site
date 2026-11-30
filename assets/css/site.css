@@ -443,3 +443,9 @@ section[id],.faq .q{scroll-margin-top:84px}
 .lgm{width:42px;height:42px}
 footer .lgm{width:46px;height:46px}
 @media (max-width:760px){.lgm{width:36px;height:36px}.nav .logo .lgm{align-self:center}}
+
+/* v6.2 : pied de page, bloc logo aligné */
+footer .logo{display:flex!important;align-items:center;gap:12px}
+footer .logo .lgm{flex:none}
+footer .logo>span:not(.lgm){align-self:center!important}
+footer .logo .ar{align-self:center!important;font-size:18px!important}
