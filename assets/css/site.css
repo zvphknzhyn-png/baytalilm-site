@@ -426,3 +426,14 @@ html,body{overflow-x:clip}
 .lgm picture{display:block;width:100%;height:100%}
 .lgm img{border:0;outline:0;border-radius:0;box-shadow:none;filter:none;-webkit-mask:none;mask:none;background:none;object-fit:contain}
 .lgm{filter:none;-webkit-mask:none;mask:none;overflow:visible}
+
+/* v6 : cartes guides cliquables */
+.doc-link{cursor:pointer;transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease)}
+.doc-link:hover,.doc-link:focus-visible{transform:translateY(-3px);border-color:var(--gold)!important;box-shadow:0 14px 34px -16px rgba(201,164,92,.45);outline:none}
+.doc-link b:after{content:" →";color:var(--gold);display:inline-block;transition:transform .3s var(--ease)}
+.doc-link:hover b:after{transform:translateX(3px)}
+.doc-soon{position:relative;opacity:.72}
+.doc-badge{position:absolute;top:14px;right:14px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line2);border-radius:999px;padding:3px 9px}
+.doc-flash{animation:docflash 1.6s var(--ease)}
+@keyframes docflash{0%{box-shadow:inset 0 0 0 2px rgba(201,164,92,.7)}100%{box-shadow:inset 0 0 0 2px rgba(201,164,92,0)}}
+section[id],.faq .q{scroll-margin-top:84px}
