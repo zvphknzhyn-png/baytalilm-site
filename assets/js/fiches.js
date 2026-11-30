@@ -65,13 +65,14 @@ const THEME=[
 function base(s){return s.replace(/&#x27;/g,'’').replace(/&amp;/g,'&').split(/ — | · /)[0].trim()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 document.getElementById('fiche')?.remove();
+document.querySelectorAll('#fiche').forEach(n=>n.remove());if(window.__btFichesKey)removeEventListener('keydown',window.__btFichesKey);
 const modal=document.createElement('div');modal.id='fiche';modal.className='fiche';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.hidden=true;
 modal.innerHTML='<div class="fbox"><button class="fclose" aria-label="Fermer">×</button><div class="fh"><div class="ar fa"></div><h3 class="serif fn"></h3><div class="fb"></div></div><p class="fp"></p><div class="fs"></div><div class="fl"></div><div class="fa2"><button class="btn btn-p btn-sm" data-go>Écouter dans la bibliothèque</button><button class="btn btn-g btn-sm" data-close>Fermer</button></div></div>';
 document.body.appendChild(modal);
 const $=s=>modal.querySelector(s);
 function close(){modal.hidden=true;document.body.style.overflow=''}
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('.fclose,[data-close]'))close()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});
+window.__btFichesKey=e=>{if(e.key==='Escape'&&!modal.hidden)close()};addEventListener('keydown',window.__btFichesKey);
 let curName='';
 $('[data-go]').addEventListener('click',()=>{close();const q=document.getElementById('q');if(q){q.value=curName;q.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('bibliotheque').scrollIntoView({behavior:'smooth'})}});
 function open(item){const nm=item.querySelector('b').textContent.trim(),ar=(item.querySelector('.ix-ar')||{}).textContent||'',sec=item.closest('.ix').dataset.kind,b=base(nm);curName=b;

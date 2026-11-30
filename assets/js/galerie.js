@@ -33,11 +33,16 @@ fetch('assets/data-banque.json').then(r=>r.json()).then(d=>{
   const speed=()=>vw()<760?34:46; // px/s
   const fit=()=>{ // complète si la fenêtre s'agrandit
    while(track.children.length<count()){const c=mk();track.appendChild(c);load(c)}};
-  addEventListener('resize',fit);
+  const onVis=()=>{last=performance.now()};
+  let io=null;
+  const stopAll=()=>{removeEventListener('resize',onRs);document.removeEventListener('visibilitychange',onVis);if(io)io.disconnect()};
+  const onRs=()=>{if(!root.isConnected){stopAll();return}fit()};
+  addEventListener('resize',onRs);
   root.addEventListener('mouseenter',()=>paused=true);root.addEventListener('mouseleave',()=>paused=false);
-  document.addEventListener('visibilitychange',()=>{last=performance.now()});
-  const io='IntersectionObserver' in window?new IntersectionObserver(e=>{paused=!e[0].isIntersecting},{rootMargin:'100px'}):null;if(io)io.observe(root);
+  document.addEventListener('visibilitychange',onVis);
+  io='IntersectionObserver' in window?new IntersectionObserver(e=>{paused=!e[0].isIntersecting},{rootMargin:'100px'}):null;if(io)io.observe(root);
   function tick(now){
+   if(!root.isConnected){stopAll();return} // page quittée : on libère tout
    const dt=Math.min(.05,(now-last)/1000);last=now;
    if(!paused){x+=speed()*dt;
     const f=track.firstElementChild;const step=f.getBoundingClientRect().width+gap();

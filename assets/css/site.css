@@ -332,3 +332,12 @@ html,body{overflow-x:clip}
 @media (max-width:760px){.dhero h1.serif{font-size:42px!important}}
 
 @media (max-width:1180px){.nav ul{display:none}.burger{display:flex}.nav .hide-m{display:none}}
+
+/* v5 : barre de navigation sans retour à la ligne entre 1181 et 1400 px ; lecteur persistant compact */
+.nav ul li,.nav ul a,.nav .right a,.nav .right button,.nav .right span{white-space:nowrap}
+@media (max-width:1400px){.nav .wrap{gap:20px}.nav ul{gap:15px;font-size:14px}.nav .right{gap:10px;font-size:14px}}
+@media (max-width:1280px){.nav .wrap{gap:14px}.nav ul{gap:12px;font-size:13.5px}.nav .right .hide-m:not(.btn){display:none}}
+#bt-dock .player.big{padding:14px 18px;border-radius:18px}
+#bt-dock .player.big canvas.wf{display:none}
+#bt-dock .player.big .row{gap:14px}
+#bt-dock .player.big .pp{width:44px;height:44px}

@@ -185,7 +185,7 @@ function frame(now){
  /* bateaux */
  const lampOn=night>.3;
  if(!reduce)for(const b of boats){b.x+=b.dir*b.v/30}
- const gone=boats.filter(b=>b.x<-BT[b.t].L*b.sc*1.3||b.x>W+BT[b.t].L*b.sc*1.3);if(gone.length){boats=boats.filter(b=>!gone.includes(b));setTimeout(()=>spawn(false),2500+rnd()*8000)}
+ const gone=boats.filter(b=>b.x<-BT[b.t].L*b.sc*1.3||b.x>W+BT[b.t].L*b.sc*1.3);if(gone.length){boats=boats.filter(b=>!gone.includes(b));spawnT=setTimeout(()=>{if(!dead)spawn(false)},2500+rnd()*8000)}
  boats.slice().sort((a,b)=>a.d-b.d).forEach(b=>{const T=BT[b.t];const fill=L?mixc(S.hor,[22,40,68],.82):mixc(S.hor,[2,8,18],.84),gl=[201,164,92];
   const bob=Math.sin(t*.9+b.ph)*.022,hv=Math.sin(t*1.3+b.ph)*1.1*b.sc;
   // reflet
@@ -202,17 +202,20 @@ function frame(now){
 }
 /* ---------- boucle ---------- */
 let running=false,last=0,vis=true;
-function loop(now){if(!running)return;requestAnimationFrame(loop);if(now-last<33)return;last=now;frame(now)}
-function start(){if(reduce||running||!vis||document.hidden)return;running=true;requestAnimationFrame(loop)}
+let dead=false,ro,io,mo,rIv,spawnT;
+function kill(){dead=true;running=false;try{ro.disconnect();io.disconnect();mo.disconnect()}catch(e){}document.removeEventListener('visibilitychange',onVis);clearInterval(rIv);clearTimeout(spawnT);if(cv.parentNode)cv.remove()}
+const onVis=()=>{if(host.isConnected)document.hidden?stop():start();else kill()};
+function loop(now){if(!running)return;if(dead||!host.isConnected){kill();return}requestAnimationFrame(loop);if(now-last<33)return;last=now;frame(now)}
+function start(){if(dead||reduce||running||!vis||document.hidden)return;running=true;requestAnimationFrame(loop)}
 function stop(){running=false}
-window.__btHeroStop=stop;
+window.__btHeroStop=kill;
 size();initBoats();birds=[];seed=5;flock(true);nextFlock=30;
-new ResizeObserver(()=>{size();if(reduce||!running)frame(performance.now())}).observe(host);
-new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis?start():stop()}).observe(host);
-document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-new MutationObserver(()=>{if(!running)frame(performance.now())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ro=new ResizeObserver(()=>{if(dead)return;size();if(reduce||!running)frame(performance.now())});ro.observe(host);
+io=new IntersectionObserver(e=>{if(dead)return;if(!host.isConnected){kill();return}vis=e[0].isIntersecting;vis?start():stop()});io.observe(host);
+document.addEventListener('visibilitychange',onVis);
+mo=new MutationObserver(()=>{if(dead)return;if(!host.isConnected){kill();return}if(!running)frame(performance.now())});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 frame(performance.now());start();
-if(reduce)setInterval(()=>frame(performance.now()),60000);
+if(reduce)rIv=setInterval(()=>{if(!host.isConnected){kill();return}frame(performance.now())},60000);
 
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btHeroInit);

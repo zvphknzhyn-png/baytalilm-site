@@ -290,7 +290,7 @@
 const k=Math.floor(Date.now()/864e5)%D.length;const d=D[k];el.querySelector('.arx').textContent=d[0];el.querySelector('.fr').textContent=d[1];el.querySelector('.src').textContent='Source : '+d[2];
 if(!st&&localStorage.getItem('bt-dua-off')===new Date().toDateString()){el.classList.add('off');return}
 const mob=matchMedia('(max-width:760px)').matches;
-if(mob){if(!st){const f=()=>{if(scrollY>innerHeight*.9){el.classList.add('on');removeEventListener('scroll',f)}};addEventListener('scroll',f,{passive:true})}}
+if(mob){if(!st){const f=()=>{if(!el.isConnected){removeEventListener('scroll',f);return}if(scrollY>innerHeight*.9){el.classList.add('on');removeEventListener('scroll',f)}};addEventListener('scroll',f,{passive:true})}}
 else setTimeout(()=>el.classList.add('on'),st?0:2200);
 el.querySelector('.x').addEventListener('click',()=>{el.classList.remove('on');localStorage.setItem('bt-dua-off',new Date().toDateString());setTimeout(()=>el.classList.add('off'),600)});
 el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();el.classList.add('sent')});})();
