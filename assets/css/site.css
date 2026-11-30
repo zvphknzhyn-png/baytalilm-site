@@ -408,3 +408,16 @@ html,body{overflow-x:clip}
  .sim-win{max-height:560px;min-height:380px}.sim-bar .topic{display:none}
 }
 @media (prefers-reduced-motion:reduce){.sim-win .msg{animation:none}}
+
+/* ---- v5 : sélecteur de sourate (dialogue du lecteur) ---- */
+#bt-surah-dlg{margin:auto!important;inset:0;width:min(92vw,380px)!important;max-width:380px!important;padding:22px 22px 18px!important;border-radius:22px!important;border:1px solid rgba(201,164,92,.6)!important;background:radial-gradient(120% 90% at 100% 0%,rgba(201,164,92,.16),transparent 55%),var(--surf-solid,#10243d)!important;box-shadow:0 40px 90px -30px #000,0 0 60px -22px rgba(201,164,92,.5);overflow:hidden}
+#bt-surah-dlg[open]{animation:sdin .45s var(--ease) both}
+@keyframes sdin{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+#bt-surah-dlg::backdrop{background:rgba(5,12,24,.62);backdrop-filter:blur(6px);animation:sdbk .35s ease both}
+@keyframes sdbk{from{opacity:0}to{opacity:1}}
+#bt-surah-dlg p{font-family:var(--serif);font-size:22px!important;font-weight:300;margin-bottom:14px!important}
+#bt-surah-dlg select{width:100%;border-radius:14px;border:1px solid var(--line2);background:var(--chip);padding:6px;outline:none;font-size:14.5px;color:var(--text)}
+#bt-surah-dlg select[size]{height:292px;overflow:auto}
+#bt-surah-dlg select option{padding:9px 12px;border-radius:9px;margin:1px 0}
+#bt-surah-dlg select option:checked{background:rgba(201,164,92,.4) linear-gradient(0deg,rgba(201,164,92,.4),rgba(201,164,92,.4));box-shadow:0 0 0 100px rgba(201,164,92,.38) inset;color:var(--text);font-weight:600}
+@media (prefers-reduced-motion:reduce){#bt-surah-dlg[open],#bt-surah-dlg::backdrop{animation:none}}

@@ -111,6 +111,8 @@ document.querySelectorAll('#index .ix-more').forEach((a,k)=>{const ix=a.previous
  a.addEventListener('click',tog);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tog(e)})});
 
 window.__btFichesOpen=open;
+/* sélecteur de sourate : transforme la liste déroulante native en panneau liste (sans toucher à la logique du lecteur) */
+if(!window.__btSurahObs){window.__btSurahObs=new MutationObserver(()=>{const d=document.getElementById('bt-surah-dlg');if(!d)return;const s=d.querySelector('select');if(s&&!s.hasAttribute('size')){s.setAttribute('size','8');const o=s.selectedOptions[0];if(o)setTimeout(()=>o.scrollIntoView({block:'center'}),60)}});window.__btSurahObs.observe(document.body,{childList:true,subtree:true})}
 
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btFichesInit);
