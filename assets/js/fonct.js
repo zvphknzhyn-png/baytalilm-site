@@ -16,10 +16,13 @@ $$('a').forEach(a=>{if(/^\s*(Ajouter à Discord|Ajouter à mon serveur|Ajouter l
 /* ===== Abonnements : liens de paiement Stripe + FAQ ===== */
 if(pageOf()==='abonnements'){
  const S={mensuel:'https://buy.stripe.com/5kQ8wP3Z27P2cGY22Uc7u00',annuel:'https://buy.stripe.com/3cI7sLfHKfhucGY0YQc7u01',a_vie:'https://buy.stripe.com/4gM9AT2UY7P29uM0YQc7u02',300:'https://buy.stripe.com/28E5kD536b1ebCU0YQc7u03',700:'https://buy.stripe.com/bJe00jgLO6KY7mE36Yc7u04',1500:'https://buy.stripe.com/5kQ8wP9jm4CQ7mEePGc7u05'};
- const setL=(a,u)=>{if(a&&u){a.href=u;ext(a)}};
- $$('.plan').forEach(p=>{const k=p.dataset.p;if(S[k])setL($$('a.btn',p).pop(),S[k])});
- setL($('.life a.btn'),S.a_vie);
- $$('.tk').forEach(t=>{const n=$('.big',t);const k=n&&(n.dataset.count||(n.textContent||'').replace(/\D/g,''));setL($('a.btn',t),S[k])});
+ /* paiement intégré au site (Apple Pay, Google Pay, carte, lien Stripe en secours) : paiement.html?offre=… */
+ const PAY=o=>'paiement.html?offre='+o;
+ const setL=(a,u)=>{if(a&&u){a.href=u;a.removeAttribute('target')}};
+ $$('.plan').forEach(p=>{const k=p.dataset.p;const b=$$('a.btn',p).pop();if(k==='mensuel'||k==='annuel')setL(b,PAY(k));else if(k==='gratuit'||k==='free')setL(b,'inscription.html')});
+ setL($('.life a.btn'),PAY('vie'));
+ $$('.tk').forEach(t=>{const n=$('.big',t);const k=n&&(n.dataset.count||(n.textContent||'').replace(/\D/g,''));if(S[k])setL($('a.btn',t),PAY('tokens-'+k))});
+ void S;
  const ANS={
   'radio':'L’offre gratuite donne accès à 160 radios en direct en message privé, à écouter seul ou avec la communauté dans le salon Quran Radio. Premium débloque toutes les stations de la radio Coran, en direct et préenregistrées.',
   'bots':'Chaque formule indique ce qu’elle inclut dans sa liste. Pour savoir ce qui est activé sur un bot précis, écris-nous depuis la page Contact : nous te répondons avec le détail pour ton cas.',
