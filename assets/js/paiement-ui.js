@@ -8,6 +8,8 @@
    - envoi : #pay-submit ; événements 'bayt:pay:submit' {offer, method, email} (cancelable : preventDefault() = pris en charge par le JS réel)
    - états : #pay-status (aria-live, classe .err), .busy sur #pay-submit, succès : window.baytPaySuccess() ou retirer [hidden] de #pay-success, étape 3 : #pay-step-3.on */
 (function(){
+window.btPaiementInit=function(){
+
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const STRIPE={mensuel:'https://buy.stripe.com/5kQ8wP3Z27P2cGY22Uc7u00',annuel:'https://buy.stripe.com/3cI7sLfHKfhucGY0YQc7u01',vie:'https://buy.stripe.com/4gM9AT2UY7P29uM0YQc7u02','tokens-300':'https://buy.stripe.com/28E5kD536b1ebCU0YQc7u03','tokens-700':'https://buy.stripe.com/bJe00jgLO6KY7mE36Yc7u04','tokens-1500':'https://buy.stripe.com/5kQ8wP9jm4CQ7mEePGc7u05'};
 const OFFERS={
@@ -44,4 +46,8 @@ function submit(){const st=$('#pay-status'),btn=$('#pay-submit');
 ['#pay-submit','#pm-applepay-btn','#pm-googlepay-btn'].forEach(s=>{const e=$(s);e&&e.addEventListener('click',submit)});
 window.baytPaySuccess=function(){$('#pay-submit').classList.remove('busy');$('#pay-step-3').classList.add('on');$('#pay-success').hidden=false};
 render();setMethod('card');
+
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btPaiementInit);
+else window.btPaiementInit();
 })();

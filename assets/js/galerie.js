@@ -3,6 +3,9 @@
    est recyclée à droite avec une nouvelle image tirée au hasard, préchargée hors écran
    (jamais de carte vide, aucun total affiché). */
 (function(){
+window.btGalerieInit=function(){
+if(!document.getElementById('gal2'))return;
+
 const root=document.getElementById('gal2');if(!root)return;
 const track=root.querySelector('.gtrack');if(!track)return;
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -44,4 +47,8 @@ fetch('assets/data-banque.json').then(r=>r.json()).then(d=>{
   requestAnimationFrame(tick);
  });
 }).catch(()=>{});
+
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btGalerieInit);
+else window.btGalerieInit();
 })();

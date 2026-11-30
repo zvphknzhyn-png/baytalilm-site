@@ -1,6 +1,9 @@
 /* BAYT AL-ILM — fiches des récitateurs et des radios thématiques (index de la page Radio).
    Biographies : résumés factuels rédigés à partir de Wikipédia (en) et de sources publiques ; aucune image de visage. */
 (function(){
+window.btFichesInit=function(){
+if(!document.getElementById('index'))return;
+
 const W='https://en.wikipedia.org/wiki/';
 const BIO={
 'Mishary Alafasy':['Mishary bin Rashid Alafasy est un récitateur (qāri’), imam, prédicateur et chanteur de nashid koweïtien. Il a étudié à la faculté du Saint Coran de l’Université islamique de Médine, où il s’est spécialisé dans les dix lectures (qirâ’ât) et dans le tafsir.','Mishari_bin_Rashid_Alafasy'],
@@ -61,6 +64,7 @@ const THEME=[
 [/Sakina/,'Versets de la sérénité (sakîna), récités en continu.']];
 function base(s){return s.replace(/&#x27;/g,'’').replace(/&amp;/g,'&').split(/ — | · /)[0].trim()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+document.getElementById('fiche')?.remove();
 const modal=document.createElement('div');modal.id='fiche';modal.className='fiche';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.hidden=true;
 modal.innerHTML='<div class="fbox"><button class="fclose" aria-label="Fermer">×</button><div class="fh"><div class="ar fa"></div><h3 class="serif fn"></h3><div class="fb"></div></div><p class="fp"></p><div class="fs"></div><div class="fl"></div><div class="fa2"><button class="btn btn-p btn-sm" data-go>Écouter dans la bibliothèque</button><button class="btn btn-g btn-sm" data-close>Fermer</button></div></div>';
 document.body.appendChild(modal);
@@ -89,7 +93,7 @@ function open(item){const nm=item.querySelector('b').textContent.trim(),ar=(item
 // marquage des listes + clics
 const heads=[...document.querySelectorAll('#index .ix')];const kinds=['live','them','pre'];
 heads.forEach((ix,k)=>{ix.dataset.kind=kinds[k]||'live';ix.classList.add('coll')});
-document.addEventListener('click',e=>{const i=e.target.closest('.ix-i');if(i&&i.closest('#index')){open(i)}});
+if(!window.__btFichesClick){window.__btFichesClick=e=>{const i=e.target.closest('.ix-i');if(i&&i.closest('#index')&&typeof window.__btFichesOpen==='function')window.__btFichesOpen(i)};document.addEventListener('click',window.__btFichesClick)}
 document.querySelectorAll('.ix-i').forEach(i=>{i.setAttribute('role','button');i.setAttribute('tabindex','0');i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})});
 // déroulants : les premières lignes, puis tout s'affiche en se déroulant vers le bas
 const SHOW=40;
@@ -104,4 +108,10 @@ document.querySelectorAll('#index .ix-more').forEach((a,k)=>{const ix=a.previous
  const tog=e=>{e.preventDefault();e.stopImmediatePropagation();const shut=ix.classList.toggle('coll');a.textContent=shut?lab:'Réduire la liste ↑';a.setAttribute('aria-expanded',String(!shut));a.style.display='';
   if(shut){const r=ix.getBoundingClientRect();if(r.top<0)scrollTo({top:scrollY+r.top-100})}};
  a.addEventListener('click',tog);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tog(e)})});
+
+window.__btFichesOpen=open;
+
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btFichesInit);
+else window.btFichesInit();
 })();

@@ -1,7 +1,9 @@
 /* BAYT AL-ILM — catalogue des endpoints de l'API Bayt Al-Ilm (données : assets/data/api-docs.json, tirées de openapi.json).
    « Envoyer » appelle l'API réelle quand BAYT_API_BASE est renseignée dans config.js ; sinon il affiche l'exemple de réponse. */
 (function(){
-const host=document.getElementById('api-docs');if(!host)return;
+window.btApiInit=function(){
+
+const host=document.getElementById('api-docs');if(!host)return;host.replaceChildren();const _lead=document.getElementById('api-lead');/* rebuilt below */
 const CFG=window.BAYT_CONFIG||{},LIVE=(CFG.BAYT_API_BASE||'').replace(/\/$/,'');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
@@ -70,4 +72,8 @@ function toggle(d,open){const b=$('.ep-b',d),h=$('.ep-h',d),i=$('.ep-h i',d),o=o
  /* lien direct vers un endpoint : api.html#ep-get-api-quran-random */
  const h=location.hash.slice(1);if(h.startsWith('ep-')){const d=document.getElementById(h);if(d){toggle(d,true);setTimeout(()=>d.scrollIntoView({block:'center'}),100)}}
 })();
+
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btApiInit);
+else window.btApiInit();
 })();

@@ -2,17 +2,19 @@
 (function(){
 const CFG=window.BAYT_CONFIG||{};
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
-const page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
+const pageOf=()=>(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'');
 const on=(el,ev,fn)=>el&&el.addEventListener(ev,fn);
 function keyable(el){if(!el)return;if(!el.hasAttribute('tabindex')&&!/^(a|button|input|select|textarea|summary)$/i.test(el.tagName))el.tabIndex=0;if(!el.getAttribute('role')&&!/^(a|button|input|select|textarea|summary)$/i.test(el.tagName))el.setAttribute('role','button');el.style.cursor='pointer';el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}})}
 let tt;function toast(msg){let t=$('#bt-toast');if(!t){t=document.createElement('div');t.id='bt-toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);max-width:min(92vw,520px);padding:13px 20px;border-radius:14px;border:1px solid rgba(201,164,92,.55);background:var(--surf-solid,#10243d);color:var(--text,#e8eef2);font-size:14.5px;line-height:1.45;box-shadow:0 18px 50px -12px rgba(0,0,0,.6);z-index:9999;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;text-align:center';document.body.appendChild(t)}
  t.textContent=msg;requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translate(-50%,0)'});clearTimeout(tt);tt=setTimeout(()=>{t.style.opacity='0';t.style.transform='translate(-50%,20px)'},4200)}
 function copy(text){return (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(text):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()})}
 const ext=a=>{a.target='_blank';a.rel='noopener'};
+window.btFonctInit=function(){
+const page=pageOf();
 /* ===== Discord : « Ajouter à Discord » -> vraie page d'invitation du bot ===== */
 $$('a').forEach(a=>{if(/^\s*(Ajouter à Discord|Ajouter à mon serveur|Ajouter le bot)/i.test(a.textContent)&&CFG.DISCORD_ADD_BOT){a.href=CFG.DISCORD_ADD_BOT;ext(a)}});
 /* ===== Abonnements : liens de paiement Stripe + FAQ ===== */
-if(page==='abonnements'){
+if(pageOf()==='abonnements'){
  const S={mensuel:'https://buy.stripe.com/5kQ8wP3Z27P2cGY22Uc7u00',annuel:'https://buy.stripe.com/3cI7sLfHKfhucGY0YQc7u01',a_vie:'https://buy.stripe.com/4gM9AT2UY7P29uM0YQc7u02',300:'https://buy.stripe.com/28E5kD536b1ebCU0YQc7u03',700:'https://buy.stripe.com/bJe00jgLO6KY7mE36Yc7u04',1500:'https://buy.stripe.com/5kQ8wP9jm4CQ7mEePGc7u05'};
  const setL=(a,u)=>{if(a&&u){a.href=u;ext(a)}};
  $$('.plan').forEach(p=>{const k=p.dataset.p;if(S[k])setL($$('a.btn',p).pop(),S[k])});
@@ -33,7 +35,7 @@ if(page==='abonnements'){
   if(!store)sym.textContent=''});
 }
 /* ===== Contact : vrais champs + envoi ===== */
-if(page==='contact'){(function(){
+if(pageOf()==='contact'){(function(){
  const form=$('.card.form');if(!form)return;
  const mk=(tag,ph,cls)=>{const e=document.createElement(tag);e.className=cls;e.placeholder=ph;e.style.cssText='width:100%;font:inherit;color:var(--text);outline:none;'+(tag==='textarea'?'height:140px;padding:14px 16px;resize:vertical;display:block':'');return e};
  const rows=$$('.f',form);
@@ -70,13 +72,13 @@ if($('#duaday')){const f=$('#duaday form');on(f,'submit',()=>{const ok=$('#duada
  if(ep){fetch(ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject:'Invocation du jour (e-mail)',email:em,page:location.href})}).catch(()=>{});return}
  ok.innerHTML='Pour la recevoir chaque jour, active les rappels dans le <a href="'+(CFG.CONTACT_TELEGRAM||'https://t.me/Baytalilmapp')+'" target="_blank" rel="noopener" style="text-decoration:underline">bot Telegram</a>.'})}
 /* ===== Bot X : réglages d'exemple sélectionnables ===== */
-if(page==='bot-x'){
+if(pageOf()==='bot-x'){
  $$('.xcfg .row').forEach((row,ri)=>{const chips=$$('.chip',row);if(!chips.length)return;const single=/par jour/i.test(row.firstElementChild.textContent);
   chips.forEach(c=>{keyable(c);c.addEventListener('click',()=>{if(single)chips.forEach(x=>x.classList.toggle('on',x===c));else{const n=chips.filter(x=>x.classList.contains('on')).length;if(c.classList.contains('on')&&n===1)return;c.classList.toggle('on')}})})});
  $$('.xcfg .sw').forEach(sw=>{keyable(sw);sw.setAttribute('role','switch');sw.setAttribute('aria-checked','true');sw.addEventListener('click',()=>{const off=sw.getAttribute('aria-checked')==='true';sw.setAttribute('aria-checked',!off);sw.style.background=off?'#6b7a8c':'';sw.style.transform=off?'scaleX(-1)':''})});
 }
 /* ===== Bot Discord : onglets « Les vrais messages du bot » ===== */
-if(page==='bot-discord'){
+if(pageOf()==='bot-discord'){
  const tabs=$$('.tabs-ds span'),grid=$('.dgrid2');
  if(tabs.length&&grid){const kids=[...grid.children];
   const find=re=>{for(const k of kids){for(const w of $$('.dwin',k)){if(re.test($('.hd',w)?$('.hd',w).textContent:''))return w}}return null};
@@ -84,14 +86,14 @@ if(page==='bot-discord'){
   tabs.forEach((t,i)=>{keyable(t);t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('on',x===t));const w=find(T[i])||find(/radio|message privé/i);if(!w)return;const box=w.closest('.rv,.dcol')||w;box.scrollIntoView({behavior:'smooth',block:'center'});try{w.animate([{boxShadow:'0 0 0 0 rgba(201,164,92,0)'},{boxShadow:'0 0 0 4px rgba(201,164,92,.75)'},{boxShadow:'0 0 0 0 rgba(201,164,92,0)'}],{duration:1400})}catch(e){}})})}
 }
 /* ===== Mentions légales / confidentialité : sommaire qui suit la lecture ===== */
-if(/^legal/.test(page)){
+if(/^legal/.test(pageOf())){
  const links=$$('a[href^="#"]').filter(a=>/^#(s\d+|droits)$/.test(a.getAttribute('href')));
  links.forEach(a=>{if(!document.querySelector(a.getAttribute('href'))&&a.getAttribute('href')==='#s6'&&document.getElementById('droits'))a.setAttribute('href','#droits')});
  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
  if(links.length&&secs.every(Boolean)){const up=()=>{let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});links.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',up,{passive:true});up()}
 }
 /* ===== Tableau de bord : navigation interne et actions d'aperçu ===== */
-if(page==='dashboard'){
+if(pageOf()==='dashboard'){
  const card=t=>$$('.card,section').find(c=>{const h=$('h2,h3',c);return h&&new RegExp('^'+t,'i').test(h.textContent.trim())});
  const go=el=>el&&el.scrollIntoView({behavior:'smooth',block:'start'});
  const MAP={'vue d’ensemble':()=>scrollTo({top:0,behavior:'smooth'}),'mes bots':()=>go(card('Activité des bots')),'publications':()=>go(card('Prochaines publications')),'radio':()=>go(card('Stations écoutées')),'tokens api':()=>go(card('Tokens API')),'clés api':()=>go(card('Clé API')),'factures':()=>go(card('Factures')),'paramètres':()=>{const b=$('.pbtn');b&&b.click()},'documentation':()=>{location.href='api.html#demarrage'}};
@@ -108,4 +110,7 @@ if(page==='dashboard'){
 }
 /* ===== Liens externes : onglet séparé ===== */
 $$('a[href^="http"]').forEach(a=>{if(!/baytalilm\.info/.test(a.href)&&!a.target){ext(a)}});
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btFonctInit);
+else window.btFonctInit();
 })();

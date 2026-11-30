@@ -3,6 +3,9 @@
    mer animée, bateaux calligraphiques, oiseaux, nuages. Thèmes clair / sombre. Respecte prefers-reduced-motion.
    Paramètres d'essai : ?h=18.5 (heure), ?vitesse=600 (temps accéléré), ?lune=0.5 (0 nouvelle, 0.5 pleine). */
 (function(){
+window.btHeroInit=function(){
+if(window.__btHeroStop){try{window.__btHeroStop()}catch(e){}}
+
 const host=document.querySelector('.hero .m-bg');if(!host)return;
 const cv=document.createElement('canvas');cv.className='skycv';cv.setAttribute('aria-hidden','true');host.prepend(cv);
 const ctx=cv.getContext('2d');
@@ -202,6 +205,7 @@ let running=false,last=0,vis=true;
 function loop(now){if(!running)return;requestAnimationFrame(loop);if(now-last<33)return;last=now;frame(now)}
 function start(){if(reduce||running||!vis||document.hidden)return;running=true;requestAnimationFrame(loop)}
 function stop(){running=false}
+window.__btHeroStop=stop;
 size();initBoats();birds=[];seed=5;flock(true);nextFlock=30;
 new ResizeObserver(()=>{size();if(reduce||!running)frame(performance.now())}).observe(host);
 new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis?start():stop()}).observe(host);
@@ -209,4 +213,8 @@ document.addEventListener('visibilitychange',()=>document.hidden?stop():start())
 new MutationObserver(()=>{if(!running)frame(performance.now())}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 frame(performance.now());start();
 if(reduce)setInterval(()=>frame(performance.now()),60000);
+
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btHeroInit);
+else window.btHeroInit();
 })();

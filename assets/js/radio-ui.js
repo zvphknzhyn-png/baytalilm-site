@@ -1,5 +1,7 @@
 /* BAYT AL-ILM — page Radio : compteurs, panneau latéral repliable, écoutés récemment, favoris réservés aux membres. */
 (function(){
+window.btRadioUiInit=function(){
+
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 /* compteurs : calculés sur l'index (en direct / thématiques) */
 const ix=$$('#index .ix');const n=i=>ix[i]?$$('.ix-i',ix[i]).length:0;
@@ -37,4 +39,8 @@ document.addEventListener('bt:playing',e=>{const s=e.detail;if(!s)return;let L=r
 drawRecent();
 /* arrivée depuis l'accueil : #ecouter */
 if(location.hash==='#ecouter'){addEventListener('load',()=>{const p=$('#ecouter');if(p)scrollTo({top:p.getBoundingClientRect().top+scrollY-84})})}
+
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',window.btRadioUiInit);
+else window.btRadioUiInit();
 })();
