@@ -99,8 +99,8 @@
 @keyframes fly{from{left:-6%;transform:translateY(0)}50%{transform:translateY(-14px)}to{left:106%;transform:translateY(6px)}}
 .hero h1{font-size:64px!important}
 .hero h1 .ar{font-size:60px}
-.lead a,.rdesc a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(201,164,92,.7);text-underline-offset:4px;text-decoration-thickness:1.5px}
-.lead a:hover,.rdesc a:hover{color:var(--gold)}
+.lead a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(201,164,92,.7);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.lead a:hover{color:var(--gold)}
 /* lecteur remonté + chiffres compacts */
 .liveup{margin-top:-70px;position:relative;z-index:5;padding-bottom:10px}
 .stats.mini{grid-template-columns:repeat(3,1fr);margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--chip)}
@@ -113,14 +113,6 @@
 .st3.flash{border-color:rgba(201,164,92,.6);box-shadow:var(--shadow),0 0 0 1px rgba(201,164,92,.25),0 0 50px -18px rgba(201,164,92,.45);transform:translateY(-4px)}
 .st3 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 /* bloc radio : radio moderne en fond, fondue */
-.rsec{padding:70px 0 80px}
-.rsec .rbg{position:absolute;inset:0;z-index:0}
-.rsec .rbg img{position:absolute;right:0;top:0;height:100%;width:min(100%,1500px);object-fit:cover;object-position:right center}
-.rsec .rbg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 30%,color-mix(in srgb,var(--bg) 40%,transparent) 55%,transparent 75%),linear-gradient(var(--bg),transparent 18%,transparent 82%,var(--bg))}
-.rgrid{display:grid;grid-template-columns:minmax(0,600px) 1fr;gap:40px;align-items:center;min-height:560px}
-.rgrid h2{margin-top:14px}
-.rgrid .upd{margin-top:16px}
-.rdesc{font-size:18px;color:var(--muted);margin-top:20px;max-width:560px}
 .player.big{margin:34px 0 0;padding:24px 26px;border-radius:22px;max-width:560px}
 .player.big .pp{width:56px;height:56px}
 .player.big b{font-size:19px!important}
@@ -131,8 +123,6 @@
  .liveup{margin-top:0}
  .stats.mini{grid-template-columns:repeat(3,1fr)!important;gap:0!important}
  .stats.mini div{flex-direction:column;gap:2px;padding:10px 12px!important} .stats.mini b{font-size:24px!important} .stats.mini span{font-size:11.5px}
- .rgrid{grid-template-columns:1fr;min-height:0}
- .rsec .rbg img{opacity:.35}
  .botmenu .bm{flex-wrap:wrap;width:300px}
 }
 /* bandeau invocation du jour */
@@ -177,13 +167,6 @@
 .boat .refl svg{display:block;width:100%;height:auto;animation:none}
 @keyframes bob{0%,100%{transform:rotate(-1.4deg) translateY(0)}50%{transform:rotate(1.4deg) translateY(1px)}}
 /* radio sans illustration : bloc centré */
-.rsec{padding:90px 0}
-.rgrid{grid-template-columns:minmax(0,760px);justify-content:center;text-align:center;min-height:0}
-.rgrid .rdesc{margin-left:auto;margin-right:auto}
-.rgrid .eyebrow{justify-content:center}
-.rgrid .upd{display:inline-flex}
-.rgrid>.rv>div[style*="display:flex"]{justify-content:center}
-.rgrid .player.big{margin-left:auto;margin-right:auto;text-align:left}
 /* galerie cliquable */
 .gal a{display:block;flex:none}
 .gal a img{display:block;transition:transform .5s var(--ease),border-color .3s}
@@ -261,17 +244,6 @@
 <div class="card st3 rv" data-d="120"><div class="glint"></div><div class="num">2</div><h3 class="serif">Choisissez votre bot et ajoutez-le où vous voulez</h3><p class="muted">Discord pour votre serveur, Telegram en message privé ou dans vos groupes, X pour publier sur votre compte. Un clic sur « Ajouter » et le bot vous rejoint.</p><a class="btn btn-g btn-sm" href="bots.html">Voir les bots →</a></div>
 <div class="card st3 rv" data-d="240"><div class="glint"></div><div class="num">3</div><h3 class="serif">Activez-le et profitez</h3><p class="muted">Choisissez ce que vous voulez recevoir et à quelle heure. Le bot s’occupe du reste, chaque jour, avec des contenus toujours sourcés.</p><div class="pills"><span class="pill">Rappels programmés</span><span class="pill">Contenus sourcés</span><span class="pill">Mini-jeux</span></div></div>
 </div></div></section>
-
-<section class="rsec ink" data-dust=".7"><div class="wrap rgrid"><div class="rv">
-<div class="eyebrow big">Radio Coran</div>
-<h2 class="serif">471 stations : 173 en direct, 298 préenregistrées.</h2>
-<span class="upd"><i></i>Enrichi à chaque mise à jour</span>
-<p class="rdesc">Écoutez la radio en direct sur <a href="radio.html">notre site</a> et sur <a href="https://discord.gg/x2zw7ed4nM" target="_blank" rel="noopener">notre Discord</a>, ou ajoutez-la dans votre salon vocal avec le bot Discord. Récitateurs du monde entier, Corans complets, lecture 24h/24.</p>
-<div style="display:flex;gap:14px;margin-top:28px;flex-wrap:wrap"><a class="btn btn-p" href="radio.html#ecouter">Ouvrir la radio →</a><a class="btn btn-g" href="radio.html#bibliotheque">Voir la bibliothèque</a></div>
-<div class="player big"><div class="row"><div class="pp"><svg width="16" height="16" viewBox="0 0 24 24" fill="#0B1E36"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></div>
-<div style="flex:1"><div style="font-size:12.5px" class="faint">Station n° 190 · sourate 18, Al-Kahf</div><b style="font-size:15px">Ibrahim Al-Akdar</b></div><span class="bdg bdg-live"><i></i>En direct</span></div>
-<canvas class="wf" data-pos=".55" style="margin-top:14px;height:48px"></canvas></div>
-</div><div></div></div></section>
 
 <section class="pad"><svg class="fx-waves fx" data-n="5" data-h="300" style="opacity:.7"></svg><div class="wrap">
 <div class="shead" style="display:block"><div class="eyebrow big">Les commandes</div><h2 class="serif">Tout, en une commande.</h2><p class="muted" style="margin-top:10px;font-size:16px">À taper directement dans nos bots, sur Discord et sur Telegram.</p></div>
