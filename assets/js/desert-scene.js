@@ -44,10 +44,10 @@ function palm(c,px,py,s,lean,t,id,wind,col){c.strokeStyle=col;c.fillStyle=col;c.
 
 function mount(cv){
  if(cv.__btDesert)return;var host=cv.parentElement;if(!host)return;var ctx=cv.getContext('2d');if(!ctx)return;
- var dpr=cv.hasAttribute('data-lite')?1:Math.min(devicePixelRatio||1,1.5),W=0,H=0,U=1,t0=performance.now(),seed=17,stars=[],sand=[],cars=[],nextCar=0,shoot=null,nextShoot=12,dead=false;
+ var dpr=cv.hasAttribute('data-sharp')?Math.min(devicePixelRatio||1,3):(cv.hasAttribute('data-lite')?1:Math.min(devicePixelRatio||1,1.5)),W=0,H=0,U=1,t0=performance.now(),seed=17,stars=[],sand=[],cars=[],nextCar=0,shoot=null,nextShoot=12,dead=false;
  var rnd=function(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646},R=Math.random;
  var SR=sunTimes(),PH=moonPhase(),speed=Q.has('vitesse')?parseFloat(Q.get('vitesse')):1,startH=Q.has('h')?parseFloat(Q.get('h')):null;
- var lite=cv.hasAttribute('data-lite'),SY=0,PYF=[.02,.04,.07,.11],MQ=matchMedia('(max-width:760px)'),starsOnly=cv.dataset.mobile==='stars',fstars=[],fkey='',onScroll=function(){SY=Math.min(scrollY,1400)};if(!reduce)addEventListener('scroll',onScroll,{passive:true});
+ var lite=cv.hasAttribute('data-lite'),calm=cv.hasAttribute('data-calm'),SY=0,PYF=[.02,.04,.07,.11],MQ=matchMedia('(max-width:760px)'),starsOnly=cv.dataset.mobile==='stars',fstars=[],fkey='',onScroll=function(){SY=Math.min(scrollY,1400)};if(!reduce)addEventListener('scroll',onScroll,{passive:true});
  var ph1=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],ph2=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],OX=[0,0,0,0];
  function nowH(t){var d=new Date(),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;if(startH!=null)h=startH;return((h+t*speed/3600)%24+24)%24}
  var LAY=[{b:.37,a:.07,n:[3,7],s:.8},{b:.46,a:.09,n:[4,9],s:1.05},{b:.55,a:.1,n:[3,8],s:1.35},{b:.67,a:.11,n:[2,6],s:1.8}],PANF=[.25,.5,1,1.8];
@@ -55,7 +55,8 @@ function mount(cv){
  function size(){var r=host.getBoundingClientRect();W=Math.max(2,Math.round(r.width));H=Math.max(2,Math.round(r.height));cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);U=clamp(Math.min(W,H*.85)/620,.55,1.25);
   seed=29;stars=[];var n=Math.round(clamp(W*H/4300,60,170));for(var i=0;i<n;i++)stars.push({x:rnd()*W,y:rnd()*H*.44,r:.4+rnd()*1.1,p:rnd()*6.3,s:.6+rnd()*1.8,g:rnd()<.14});
   sand=[];var m=Math.round(clamp(W*H/7000,34,90));for(var j=0;j<m;j++)sand.push({x:R()*W,y:H*(.5+R()*.5),v:.6+R()*1.2,r:.5+R()*1.1,z:R()});}
- function spawn(init){var lane=R()<.34?0:(R()<.6?1:2),n=3+((R()*4)|0),dir=R()<.5?-1:1,s=22*U*LAY[lane].s,gap=s*(.95+R()*.25),span=gap*(n+1);
+ function spawn(init){if(calm){var s0=22*U*LAY[1].s;cars.push({lane:1,dir:1,n:4,s:s0,gap:s0*1.05,span:s0*1.05*5,sp:9*U*LAY[1].s,x:init?W*.25:-s0*1.05*5-30,ph:0,load:true,t:0});return}
+ var lane=R()<.34?0:(R()<.6?1:2),n=3+((R()*4)|0),dir=R()<.5?-1:1,s=22*U*LAY[lane].s,gap=s*(.95+R()*.25),span=gap*(n+1);
   var sp=(6+R()*18)*U*LAY[lane].s*(.8+R()*.5);var x=init?W*(.12+R()*.6):(dir>0?-span-30:W+span+30);
   cars.push({lane:lane,dir:dir,n:n,s:s,gap:gap,span:span,sp:sp,x:x,ph:R()*6,load:R()<.6,t:0})}
  function starsFrame(now){var t=(now-t0)/1000,L=document.documentElement.dataset.theme==='light',k=W+'x'+H;
@@ -71,7 +72,7 @@ function mount(cv){
   /* étoiles */
   if(night>.04){for(var i=0;i<stars.length;i++){var s=stars[i],tw=.55+.45*Math.sin(t*s.s+s.p);ctx.fillStyle=s.g?rgba([232,196,120],night*tw):rgba([232,238,242],night*.9*tw);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();
     if(s.r>1.05){ctx.fillStyle=rgba([232,238,242],night*.22*tw);ctx.fillRect(s.x-3,s.y-.4,6,.8);ctx.fillRect(s.x-.4,s.y-3,.8,6)}}
-   if(night>.7&&!reduce){nextShoot-=1/30;if(!shoot&&nextShoot<0){shoot={x:W*(.15+R()*.6),y:H*(.05+R()*.2),t:0};nextShoot=18+R()*30}
+   if(night>.7&&!reduce&&!calm){nextShoot-=1/30;if(!shoot&&nextShoot<0){shoot={x:W*(.15+R()*.6),y:H*(.05+R()*.2),t:0};nextShoot=18+R()*30}
     if(shoot){shoot.t+=1/30;var k=shoot.t/.9;if(k>1)shoot=null;else{var x=shoot.x+k*200*U,y=shoot.y+k*80*U,gr=ctx.createLinearGradient(x,y,x-100*U,y-40*U);gr.addColorStop(0,'rgba(255,248,225,'+.9*(1-k)+')');gr.addColorStop(1,'rgba(255,248,225,0)');ctx.strokeStyle=gr;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-100*U,y-40*U);ctx.stroke()}}}}
   /* lune (vraie phase) et soleil */
   var tm=(12+24*PH)%24;function body(rise,set){var p=(h-rise)/(set-rise);if(p<0)p=(h+24-rise)/(set-rise);if(p<0||p>1)return null;var a=Math.sin(Math.PI*p);return{a:a,x:W*(.12+.76*p),y:hzS-a*hzS*.82}}
@@ -135,7 +136,7 @@ function mount(cv){
    ctx.strokeStyle=rgba(sc,sa*(.35+.65*d.z));ctx.lineWidth=d.r;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-vx*(3+4*wind),d.y+.4);ctx.stroke()}
   /* caravanes : déplacement, apparition aléatoire */
   if(!reduce){for(var m=cars.length-1;m>=0;m--){var c2=cars[m];c2.x+=c2.dir*c2.sp/30;if((c2.dir>0&&c2.x-c2.span>W+40)||(c2.dir<0&&c2.x+c2.span<-40))cars.splice(m,1)}
-   nextCar-=1/30;if(nextCar<0&&cars.length<(lite?2:3)){spawn(false);nextCar=lite?12+R()*20:(R()<.2?2+R()*3:7+R()*15)}}
+   nextCar-=1/30;if(nextCar<0&&cars.length<(calm?1:(lite?2:3))){spawn(false);nextCar=calm?5:lite?12+R()*20:(R()<.2?2+R()*3:7+R()*15)}}
  }
  function oasis(t,night,wind,ink,L,S,mn,moonL){var X0=W*(W>900?.3:.36),px=X0-OX[2],py=crest(2,X0)+H*.028,rx=Math.min(W*.15,210*U+40),ry=H*.013;
   var wg=ctx.createLinearGradient(0,py-ry,0,py+ry);wg.addColorStop(0,rgba(mixc(mixc(S[1],[200,225,240],L?.5:.25),[110,160,215],night*.55),.95));wg.addColorStop(1,rgba(mixc(S[0],[30,60,100],.5),.95));
@@ -162,7 +163,7 @@ function mount(cv){
    ctx.fillStyle='rgba(255,246,210,'+.9*fl+')';ctx.beginPath();ctx.ellipse(fx,fy-2*U,1.4*U,3*U,0,0,7);ctx.fill();
    for(var e=0;e<6;e++){var k=((t*.35+e*.17)%1),ex=fx+Math.sin(t*2+e*2)*5*U+k*(e%2?7:-7)*U,ey=fy-6*U-k*38*U;ctx.fillStyle='rgba(255,190,100,'+.9*(1-k)*fl+')';ctx.fillRect(ex,ey,1.4,1.4)}}
   ctx.strokeStyle=pc;ctx.lineWidth=Math.max(1.4,2*U);ctx.beginPath();ctx.moveTo(fx-5*U,fy+1);ctx.lineTo(fx+5*U,fy-1);ctx.moveTo(fx-5*U,fy-1);ctx.lineTo(fx+5*U,fy+1);ctx.stroke()}
- size();for(var z=0;z<2;z++)spawn(true);nextCar=3+R()*5;
+ size();for(var z=0;z<(calm?1:2);z++)spawn(true);nextCar=3+R()*5;
  var ro=window.ResizeObserver?new ResizeObserver(function(){size()}):null;if(ro)ro.observe(host);else addEventListener('resize',size);
  cv.__btDesert={draw:function(){frame(performance.now())},stop:function(){removeEventListener('scroll',onScroll);dead=true;ro&&ro.disconnect()}};
  if(reduce){frame(performance.now());return}
