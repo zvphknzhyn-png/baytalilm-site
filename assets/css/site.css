@@ -541,7 +541,8 @@ body.has-bg .hero .wrap{position:relative}
 body.has-bg .hero h1,body.has-bg .hero .lead{text-shadow:0 1px 22px color-mix(in srgb,var(--bg) 70%,transparent)}
 @media(prefers-reduced-motion:reduce){.bt-bg canvas{will-change:auto}}
 /* pages intérieures : verre plus léger (sans flou sur les grandes surfaces, pour rester fluide sur iPad/iPhone) */
-body.bg-lite section:not(.hero),body.bg-lite footer{background:color-mix(in srgb,var(--bg) 74%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.bg-lite section:not(.hero),body.bg-lite footer{background:color-mix(in srgb,var(--bg) 40%,transparent)!important;-webkit-backdrop-filter:blur(10px) saturate(1.08);backdrop-filter:blur(10px) saturate(1.08)}
+@media(hover:none){body.bg-lite section:not(.hero),body.bg-lite footer{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}}
 
 /* logos de paiement */
 .plgs{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
@@ -565,3 +566,21 @@ body.has-bg .nav{background:color-mix(in srgb,var(--bg) 82%,transparent)}
 /* défilement fluide sur tablette/téléphone : flou plus léger sur les grandes surfaces, fond promu sur sa propre couche */
 .bt-bg{transform:translateZ(0);contain:strict}
 @media(hover:none){body.has-bg:not(.bg-lite) section:not(.hero),body.has-bg:not(.bg-lite) footer{-webkit-backdrop-filter:blur(7px) saturate(1.05);backdrop-filter:blur(7px) saturate(1.05)}}
+
+/* ===== En-tête v9 : une seule ligne, centrée, de 761 à 1440 px (logo et nom réduits) ===== */
+@media (min-width:761px){
+ .nav .wrap{display:flex!important;flex-wrap:nowrap!important;height:62px!important;min-height:0!important;padding:0 clamp(12px,1.8vw,28px)!important;gap:clamp(8px,1.2vw,22px)!important;max-width:1440px;align-items:center}
+ .nav .logo,.nav .logo.logo{display:flex!important;flex:none;align-items:center;gap:clamp(6px,.7vw,10px);font-size:clamp(10px,1vw,12.5px)!important;letter-spacing:.1em}
+ .nav .logo .lgm{width:clamp(28px,2.8vw,36px)!important;height:clamp(28px,2.8vw,36px)!important}
+ .nav .logo>span:not(.lgm):not(.ar){align-self:center!important;font-size:inherit!important}
+ .nav .logo .ar{display:block!important;font-size:clamp(14px,1.4vw,18px)!important;align-self:center!important}
+ .nav ul{display:flex!important;order:0!important;flex:1 1 auto!important;min-width:0;justify-content:center;gap:clamp(7px,1.1vw,22px)!important;font-size:clamp(11px,1.15vw,14px)!important;overflow:visible!important;padding:0!important}
+ .nav ul li,.nav ul a{white-space:nowrap}
+ .nav .right{flex:none;margin-left:0!important;gap:clamp(6px,.8vw,12px)!important}
+ .burger,.mmenu,.menu-open .mmenu{display:none!important}
+ .nav .hide-m{display:none!important}
+ .theme{display:flex!important}.theme span{width:clamp(24px,2.3vw,32px)!important;height:clamp(24px,2.2vw,28px)!important}
+ .nav .cta-acc{height:clamp(30px,2.8vw,36px)!important;padding:0 clamp(9px,1.05vw,16px)!important;font-size:clamp(11px,1.1vw,14px)!important}
+}
+@media (min-width:761px) and (max-width:960px){.nav .logo .ar{display:none!important}}
+@media (min-width:761px) and (max-width:830px){.nav .logo>span:not(.lgm):not(.ar){display:none}}
