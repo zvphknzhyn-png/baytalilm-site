@@ -47,7 +47,7 @@ function mount(cv){
  var dpr=cv.hasAttribute('data-soft')?.5:cv.hasAttribute('data-sharp')?Math.min(devicePixelRatio||1,3):(cv.hasAttribute('data-lite')?1:Math.min(devicePixelRatio||1,1.5)),W=0,H=0,U=1,t0=performance.now(),seed=17,stars=[],sand=[],cars=[],nextCar=0,shoot=null,nextShoot=12,dead=false;
  var rnd=function(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646},R=Math.random;
  var SR=sunTimes(),PH=moonPhase(),speed=Q.has('vitesse')?parseFloat(Q.get('vitesse')):1,startH=Q.has('h')?parseFloat(Q.get('h')):null;
- var lite=cv.hasAttribute('data-lite'),calm=cv.hasAttribute('data-calm'),SY=0,PYF=[.02,.04,.07,.11],MQ=matchMedia('(max-width:760px)'),starsOnly=cv.dataset.mobile==='stars',fstars=[],fkey='',onScroll=function(){SY=Math.min(scrollY,1400)};if(!reduce)addEventListener('scroll',onScroll,{passive:true});
+ var lite=cv.hasAttribute('data-lite'),calm=cv.hasAttribute('data-calm'),SY=0,PYF=[.02,.04,.07,.11],MQ=matchMedia('(max-width:760px)'),starsOnly=cv.dataset.mobile==='stars',fstars=[],fkey='',onScroll=function(){SY=Math.min(scrollY,1400)};var TOUCH=matchMedia('(hover:none)').matches;if(!reduce&&!TOUCH)addEventListener('scroll',onScroll,{passive:true});
  var ph1=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],ph2=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],OX=[0,0,0,0];
  function nowH(t){var d=new Date(),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;if(startH!=null)h=startH;return((h+t*speed/3600)%24+24)%24}
  var LAY=[{b:.37,a:.07,n:[3,7],s:.8},{b:.46,a:.09,n:[4,9],s:1.05},{b:.55,a:.1,n:[3,8],s:1.35},{b:.67,a:.11,n:[2,6],s:1.8}],PANF=[.25,.5,1,1.8];
@@ -164,7 +164,7 @@ function mount(cv){
    for(var e=0;e<6;e++){var k=((t*.35+e*.17)%1),ex=fx+Math.sin(t*2+e*2)*5*U+k*(e%2?7:-7)*U,ey=fy-6*U-k*38*U;ctx.fillStyle='rgba(255,190,100,'+.9*(1-k)*fl+')';ctx.fillRect(ex,ey,1.4,1.4)}}
   ctx.strokeStyle=pc;ctx.lineWidth=Math.max(1.4,2*U);ctx.beginPath();ctx.moveTo(fx-5*U,fy+1);ctx.lineTo(fx+5*U,fy-1);ctx.moveTo(fx-5*U,fy-1);ctx.lineTo(fx+5*U,fy+1);ctx.stroke()}
  size();for(var z=0;z<(calm?1:2);z++)spawn(true);nextCar=3+R()*5;
- var ro=window.ResizeObserver?new ResizeObserver(function(){size()}):null;if(ro)ro.observe(host);else addEventListener('resize',size);
+ var lastRW=0,lastRH=0;var ro=window.ResizeObserver?new ResizeObserver(function(){var r=host.getBoundingClientRect();if(lastRW&&Math.round(r.width)===lastRW&&Math.abs(r.height-lastRH)<200)return;lastRW=Math.round(r.width);lastRH=r.height;size()}):null;if(ro)ro.observe(host);else addEventListener('resize',size);
  cv.__btDesert={draw:function(){frame(performance.now())},stop:function(){removeEventListener('scroll',onScroll);dead=true;ro&&ro.disconnect()}};
  if(reduce){frame(performance.now());return}
  var fn=function(now){if(!cv.isConnected){dead=true;return}frame(now)};

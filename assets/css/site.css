@@ -606,3 +606,14 @@ img,video,svg,iframe,table,pre{max-width:100%}
  .nav .logo .ar{font-size:20px!important}
 }
 .inkfog{overflow:clip}
+
+/* ===== Tactile (iPad/iPhone Safari) : zéro backdrop-filter sur ce qui défile au-dessus d'un canvas animé ===== */
+.bt-bg{overflow:clip}
+@supports (height:100lvh){.bt-bg{bottom:auto;height:100lvh}}
+@media (hover:none),(pointer:coarse){
+ *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ body.has-bg section:not(.hero),body.has-bg footer{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+ body.has-bg .nav,.nav{background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
+ .live{background:color-mix(in srgb,var(--bg) 84%,transparent)!important}
+ .card,.glass,.cap{background-clip:padding-box}
+}
