@@ -562,3 +562,6 @@ body.has-bg .nav{background:color-mix(in srgb,var(--bg) 82%,transparent)}
 @keyframes favpop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
 @keyframes favring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
 @media(prefers-reduced-motion:reduce){.fav.pop,.fav.pop:after{animation:none}}
+/* défilement fluide sur tablette/téléphone : flou plus léger sur les grandes surfaces, fond promu sur sa propre couche */
+.bt-bg{transform:translateZ(0);contain:strict}
+@media(hover:none){body.has-bg:not(.bg-lite) section:not(.hero),body.has-bg:not(.bg-lite) footer{-webkit-backdrop-filter:blur(7px) saturate(1.05);backdrop-filter:blur(7px) saturate(1.05)}}
