@@ -4,7 +4,7 @@
 (function(){
 if(document.body.dataset.bg==='none'||document.getElementById('bt-bg'))return;
 var d=document.createElement('div');d.className='bt-bg';d.id='bt-bg';d.setAttribute('aria-hidden','true');
-d.innerHTML='<canvas class="desert" data-desert data-lite></canvas>';
+d.innerHTML='<canvas class="desert" data-desert'+(document.body.dataset.bg==='full'?'':' data-lite')+'></canvas>';
 document.body.prepend(d);document.body.classList.add('has-bg','bg-lite');
 var s=document.createElement('script');s.src='assets/js/desert-scene.js';document.body.appendChild(s);
 })();
