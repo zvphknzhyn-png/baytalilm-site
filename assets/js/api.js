@@ -19,11 +19,12 @@ function pathParts(e){return e.path.split(/(\{\w+\})/).map(s=>/^\{\w+\}$/.test(s
 function exampleVals(e){const v={};const u=e.example&&e.example.url;
  if(u){const m=e.path.split('/'),a=u.split('?')[0].split('/');m.forEach((seg,i)=>{const t=seg.match(/^\{(\w+)\}$/);if(t)v[t[1]]=a[i]});new URLSearchParams(u.split('?')[1]||'').forEach((x,k)=>v[k]=x)}
  return v}
+const LANGN={ar:'Arabe',fr:'Français',en:'Anglais',es:'Espagnol'};
 function build(e,cat){
  const id=slug(e.method,e.path),ev=exampleVals(e);
  const fields=e.params.filter(p=>p.required||p.name==='lang').map(p=>{
   const val=ev[p.name]!==undefined?ev[p.name]:(p.default||'');
-  const inp=p.enum?`<select class="in" data-p="${p.name}" data-in="${p.in}" style="width:100%;color:var(--text);background:var(--surf-solid)">${p.enum.map(o=>`<option value="${o}"${o===(ev[p.name]||'fr')?' selected':''}>${o}</option>`).join('')}</select>`:`<input class="in" data-p="${p.name}" data-in="${p.in}" value="${esc(val)}" placeholder="${esc(p.name)}" style="width:100%;color:var(--text)" autocomplete="off">`;
+  const inp=p.enum?`<select class="in" data-p="${p.name}" data-in="${p.in}" style="width:100%;color:var(--text);background:var(--surf-solid)">${p.enum.map(o=>`<option value="${o}"${o===(ev[p.name]||'fr')?' selected':''}>${(p.name==='lang'&&LANGN[o])||o}</option>`).join('')}</select>`:`<input class="in" data-p="${p.name}" data-in="${p.in}" value="${esc(val)}" placeholder="${esc(p.name)}" style="width:100%;color:var(--text)" autocomplete="off">`;
   return `<div><label>${esc(p.name.toUpperCase())}${p.required?' *':''}</label>${inp}</div>`}).join('');
  const tbl=e.params.length?`<div class="lab">Paramètres</div><table class="ptab"><tr><th>Nom</th><th>Type</th><th>Description</th></tr>${e.params.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.required?'<sup>*</sup>':''}<div>${p.in}</div></td><td><span class="ty">${esc(p.type)}${p.enum?' · '+p.enum.join('|'):''}</span></td><td>${esc(p.desc)}</td></tr>`).join('')}</table>`:'<p class="muted">Aucun paramètre.</p>';
  const needKey=e.auth?'Clé API requise : en-tête <code>X-API-Key</code> ou paramètre <code>api_key</code>.':'Accessible sans clé.';

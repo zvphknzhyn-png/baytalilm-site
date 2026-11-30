@@ -66,7 +66,7 @@ function calc(){const v=id=>Math.max(0,parseFloat($(id).value)||0);
  const pct=nis>0?Math.min(100,net/nis*100):0;$('zbar').style.width=pct+'%';$('zbl').textContent=Math.round(net/(nis||1)*100)+' % du nisab';
  const st=$('zst');if(net===0){st.className='st no';st.textContent='Renseignez vos avoirs'}else if(due>0){st.className='st ok';st.textContent='Nisab atteint : la zakât est due'}else{st.className='st no';st.textContent='Nisab non atteint : pas de zakât due'}}
 async function prices(){try{const [g,s,r]=await Promise.all([fetch('https://api.gold-api.com/price/XAU').then(r=>r.json()),fetch('https://api.gold-api.com/price/XAG').then(r=>r.json()),fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR').then(r=>r.json())]);
-  window.__p={gUSD:g.price/OZ,sUSD:s.price/OZ,eur:r.rates.EUR};setP();$('pgs').textContent='Cours du jour (gold-api.com), modifiable.'}catch(e){window.__p={gUSD:3500/OZ,sUSD:40/OZ,eur:.91};setP();$('pgs').textContent='Cours indicatif hors ligne : saisissez le prix du jour.'}}
+  window.__p={gUSD:g.price/OZ,sUSD:s.price/OZ,eur:r.rates.EUR};setP();$('pgs').textContent='Cours du jour de l’or et de l’argent selon gold-api.com (mis à jour à chaque visite).'}catch(e){window.__p={gUSD:3500/OZ,sUSD:40/OZ,eur:.91};setP();$('pgs').textContent='Cours indicatif hors ligne : saisissez le prix du jour.'}}
 function setP(){const p=window.__p,k=cur()==='EUR'?p.eur:1;$('pg').value=(p.gUSD*k).toFixed(2);$('ps').value=(p.sUSD*k).toFixed(2);calc()}
 document.querySelectorAll('.zform input,.zform select').forEach(e=>e.addEventListener('input',calc));
 $('cur').addEventListener('change',()=>window.__p&&setP());
