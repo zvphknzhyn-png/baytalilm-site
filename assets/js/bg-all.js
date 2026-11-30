@@ -4,7 +4,7 @@
 (function(){
 if(document.body.dataset.bg==='none'||document.getElementById('bt-bg'))return;
 var d=document.createElement('div');d.className='bt-bg';d.id='bt-bg';d.setAttribute('aria-hidden','true');
-d.innerHTML='<canvas class="desert" data-desert'+(document.body.dataset.bg==='full'?'':' data-lite')+'></canvas>';
-document.body.prepend(d);document.body.classList.add('has-bg','bg-lite');
+d.innerHTML='<canvas class="desert" data-desert'+(document.body.dataset.bg==='full'?'':' data-lite data-soft')+'></canvas>';
+document.body.prepend(d);document.body.classList.add('has-bg','bg-lite');if(!/(^|\/)(contact|accueil|index)?(\.html)?$/.test(location.pathname)&&!/contact/.test(location.pathname))document.body.classList.add('bg-veil');
 var s=document.createElement('script');s.src='assets/js/desert-scene.js';document.body.appendChild(s);
 })();
