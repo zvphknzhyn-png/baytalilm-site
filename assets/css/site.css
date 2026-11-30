@@ -542,3 +542,23 @@ body.has-bg .hero h1,body.has-bg .hero .lead{text-shadow:0 1px 22px color-mix(in
 @media(prefers-reduced-motion:reduce){.bt-bg canvas{will-change:auto}}
 /* pages intérieures : verre plus léger (sans flou sur les grandes surfaces, pour rester fluide sur iPad/iPhone) */
 body.bg-lite section:not(.hero),body.bg-lite footer{background:color-mix(in srgb,var(--bg) 74%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* logos de paiement */
+.plgs{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.plg{display:inline-flex;align-items:center;justify-content:center;width:54px;height:32px;border-radius:9px;border:1px solid var(--line2);background:var(--chip);color:var(--muted);transition:color .25s,border-color .25s,transform .3s var(--ease)}
+.plg svg{width:32px;height:19px;fill:currentColor}
+.plg:hover{color:var(--text);border-color:rgba(201,164,92,.55);transform:translateY(-2px)}
+body.has-bg .nav{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+/* bouton favori (banque d'images) — design seul ; markup à poser dans la carte .bc :
+   <button type="button" class="fav" aria-pressed="false" aria-label="Ajouter aux favoris"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.600-7.500 10.200-7.500 10.200z"/></svg></button>
+   état : aria-pressed="true" ; animation au clic : ajouter .pop 600 ms */
+.fav{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(232,238,242,.3);background:rgba(11,30,54,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#E8EEF2;cursor:pointer;padding:0;transition:transform .3s var(--ease),background .25s,border-color .25s,color .25s}
+.fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:fill .25s}
+.fav:hover{transform:scale(1.08);border-color:var(--gold);color:var(--gold)}
+.fav:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.fav[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0B1E36}.fav[aria-pressed=true] svg{fill:currentColor}
+.fav.pop{animation:favpop .6s var(--ease)}
+.fav.pop:after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold);animation:favring .6s ease-out forwards}
+@keyframes favpop{0%{transform:scale(1)}35%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes favring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+@media(prefers-reduced-motion:reduce){.fav.pop,.fav.pop:after{animation:none}}
