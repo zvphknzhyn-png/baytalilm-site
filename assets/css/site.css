@@ -1,12 +1,12 @@
 /* BAYT AL-ILM بيت العلم — feuille de style du site (v4). Thèmes : data-theme="dark" | "light" */
-@font-face{font-family:Amiri;src:url(../fonts/Amiri-Regular.ttf)}
-@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf);font-weight:700}
-@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Regular.ttf);font-weight:400}
-@font-face{font-family:Messiri;src:url(../fonts/ElMessiri.ttf);font-weight:400 700}
-@font-face{font-family:Fraunces;src:url(../fonts/Fraunces.ttf);font-weight:100 900}
-@font-face{font-family:Fraunces;src:url(../fonts/Fraunces-Italic.ttf);font-style:italic;font-weight:100 900}
-@font-face{font-family:Inter;src:url(../fonts/Inter.ttf);font-weight:100 900}
-@font-face{font-family:Mono;src:url(../fonts/JetBrainsMono.ttf);font-weight:100 900}
+@font-face{font-family:Amiri;src:url(../fonts/Amiri-ar.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold-ar.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Regular-ar.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Messiri;src:url(../fonts/ElMessiri-sub.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Fraunces;src:url(../fonts/Fraunces-latin.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:Fraunces;src:url(../fonts/Fraunces-Italic-latin.woff2) format("woff2");font-style:italic;font-weight:200 700;font-display:swap}
+@font-face{font-family:Inter;src:url(../fonts/Inter-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Mono;src:url(../fonts/JetBrainsMono-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--navy:#0B1E36;--navy2:#0F2A4A;--pr:#1E3F6E;--foam:#E8EEF2;--gold:#C9A45C;
  --discord:#5865F2;--telegram:#26A5E4;--stripe:#635BFF;
  --serif:Fraunces,Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:Mono,monospace;--r:20px;--max:1220px}
@@ -421,3 +421,8 @@ html,body{overflow-x:clip}
 #bt-surah-dlg select option{padding:9px 12px;border-radius:9px;margin:1px 0}
 #bt-surah-dlg select option:checked{background:rgba(201,164,92,.4) linear-gradient(0deg,rgba(201,164,92,.4),rgba(201,164,92,.4));box-shadow:0 0 0 100px rgba(201,164,92,.38) inset;color:var(--text);font-weight:600}
 @media (prefers-reduced-motion:reduce){#bt-surah-dlg[open],#bt-surah-dlg::backdrop{animation:none}}
+
+/* v6 : logo unique (PNG transparent, vague calligraphique) — même fichier en clair et en sombre, ni cercle, ni bordure, ni masque */
+.lgm picture{display:block;width:100%;height:100%}
+.lgm img{border:0;outline:0;border-radius:0;box-shadow:none;filter:none;-webkit-mask:none;mask:none;background:none;object-fit:contain}
+.lgm{filter:none;-webkit-mask:none;mask:none;overflow:visible}

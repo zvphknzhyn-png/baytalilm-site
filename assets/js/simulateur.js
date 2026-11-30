@@ -37,7 +37,7 @@ function tg(html){
  s=s.replace(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200c\s«»ﷻﷺ]*)/g,'<span class="arx">$1</span>');
  return s.replace(/\n/g,'<br>').replace(/<br>(<\/?(blockquote|pre)>)/g,'$1').replace(/(<\/(blockquote|pre)>)<br>/g,'$1')}
 const T=n=>new Date(Date.now()).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-const LOGO='<span class="av"><img class="th-d" src="assets/img/logo-nuit-256.png" alt=""><img class="th-l" src="assets/img/logo-jour-256.png" alt=""></span>';
+const LOGO='<span class="av"><img src="assets/img/logo-128.png" alt=""></span>';
 const LOCK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 fetch('assets/data-commandes-bots.json').then(r=>r.json()).then(D=>{
  const list=(D[kind]||[]).slice();

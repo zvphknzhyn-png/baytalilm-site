@@ -4,6 +4,11 @@ const q=new URLSearchParams(location.search), root=document.documentElement;
 const theme=q.get('theme')||localStorage.getItem('bt-theme')||'dark'; root.setAttribute('data-theme',theme);
 const STATIC=q.get('static')==='1'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); if(STATIC) root.classList.add('static'); if(q.get('ann')==='1') root.classList.add('show-ann');
 window.setTheme=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem('bt-theme',t)}catch(e){}document.querySelectorAll('.theme span').forEach(s=>s.setAttribute('aria-pressed',String(s.dataset.t===t)))};
+/* planificateur d'animations partagé : une seule boucle rAF, 30 i/s, en pause hors écran et onglet masqué */
+if(!window.__btAni)window.__btAni=(function(){const set=new Set();let on=false,last=0;
+ function loop(t){if(!set.size){on=false;return}requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;
+  set.forEach(a=>{if(!a.el.isConnected){a.io&&a.io.disconnect();set.delete(a);return}if(a.vis)a.fn(t)})}
+ return{add(el,fn){const a={el,fn,vis:true,io:null};if('IntersectionObserver' in window){a.io=new IntersectionObserver(e=>{a.vis=e[e.length-1].isIntersecting},{rootMargin:'80px'});a.io.observe(el)}set.add(a);if(!on){on=true;requestAnimationFrame(loop)}}}})();
 window.btSiteEnhance=function(box){
  box=box&&box.querySelectorAll?box:document;
  const all=(sel,r)=>[...(r||box).querySelectorAll(sel)];
@@ -31,12 +36,12 @@ window.btSiteEnhance=function(box){
  all('svg.fx-waves').forEach(svg=>{const n=+(svg.dataset.n||6),W=1600,H=+(svg.dataset.h||400);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');
   const ps=[];for(let i=0;i<n;i++){const p=document.createElementNS('http://www.w3.org/2000/svg','path');if(i%3===1)p.setAttribute('class','gw');svg.appendChild(p);ps.push(p)}
   const draw=t=>{ps.forEach((p,i)=>{const y0=H*(0.25+0.6*i/n),a=10+i*3,f=0.004+i*0.0006,sp=0.0004+i*0.00012;let d=`M0 ${y0}`;for(let x=0;x<=W;x+=20){d+=` L${x} ${(y0+Math.sin(x*f+t*sp+i)*a+Math.sin(x*f*2.3-t*sp*1.7)*a*0.35).toFixed(1)}`}p.setAttribute('d',d)})};
-  if(STATIC)draw(4000);else{const loop=t=>{if(!svg.isConnected)return;draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}});
+  if(STATIC)draw(4000);else window.__btAni.add(svg,draw)});
  // gold dust particles
  all('[data-dust]').forEach(host=>{const c=document.createElement('canvas');c.className='dust';host.prepend(c);const ctx=c.getContext('2d');let W,H,P=[];
   const rs=()=>{W=c.width=host.offsetWidth;H=c.height=host.offsetHeight;P=Array.from({length:Math.round(W*H/9000*(+host.dataset.dust||1))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,v:Math.random()*.35+.08,a:Math.random()*.7+.2,ph:Math.random()*6}))};rs();
   const draw=t=>{ctx.clearRect(0,0,W,H);P.forEach(p=>{if(!STATIC){p.y-=p.v;p.x+=Math.sin(t/1500+p.ph)*.2;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}}const al=p.a*(.55+.45*Math.sin(t/700+p.ph));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle=`rgba(201,164,92,${al})`;ctx.shadowColor='rgba(201,164,92,.9)';ctx.shadowBlur=6;ctx.fill()})};
-  if(STATIC)draw(1000);else{const loop=t=>{if(!host.isConnected)return;draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}});
+  if(STATIC)draw(1000);else window.__btAni.add(host,draw)});
  // parallax
  const par=[...all('[data-par]')];
  const onScroll=()=>{const y=scrollY;par.forEach(e=>{const r=e.parentElement.getBoundingClientRect();e.style.transform=`translate3d(0,${(-(r.top)*(+e.dataset.par)).toFixed(1)}px,0) scale(${e.dataset.sc||1})`})};
@@ -66,7 +71,7 @@ window.btSiteEnhance=function(box){
     ctx.fillStyle=x<px?`rgba(201,164,92,${.55+.45*Math.max(0,1-d/160)})`:((c.closest('.ink')||document.documentElement.dataset.theme!=='light')?'rgba(232,238,242,.3)':'rgba(11,30,54,.28)');ctx.fillRect(x,(H-h)/2,2.4,h)}
    const g=ctx.createRadialGradient(px,H/2,0,px,H/2,70);g.addColorStop(0,'rgba(243,223,168,.35)');g.addColorStop(1,'rgba(243,223,168,0)');ctx.fillStyle=g;ctx.fillRect(px-70,0,140,H);
    ctx.fillStyle='#F3DFA8';ctx.fillRect(px-1,4,2,H-8);ctx.beginPath();ctx.arc(px,6,4,0,7);ctx.fill()};
-  if(STATIC)draw(0);else{const loop=t=>{if(!c.isConnected)return;draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}});
+  if(STATIC)draw(0);else window.__btAni.add(c,draw)});
  // sommaire : progression + article actif
  all('[data-toc]').forEach(t=>{const bar=t.querySelector('.pr i'),links=[...t.querySelectorAll('a')],secs=links.map(a=>document.querySelector(a.getAttribute('href')));
   if(STATIC){bar.style.width='38%';return}
