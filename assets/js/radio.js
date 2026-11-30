@@ -82,9 +82,17 @@ function persist(){
 /* Lecture bloquée par le navigateur (Safari/iOS après un changement de page) : on garde l'intention
    de lecture et on relance au premier geste de l'utilisateur, n'importe où sur la page. */
 let blocked=false;
-function unblock(ev){if(!blocked)return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.pp'))return;blocked=false;const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
+/* démarrage automatique : son direct si le navigateur l'autorise, sinon lecture sans son (autorisée partout)
+   et le son revient au premier toucher / clic / touche ; en dernier recours, lecture au premier geste. */
+let mutedAuto=false;
+function unblock(ev){
+ if(mutedAuto){mutedAuto=false;audio.muted=false;if(audio.paused){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}const e=elFull();if(e&&e.pst)setState(isLive(cur)?'En direct':'En lecture');return}
+ if(!blocked)return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.pp'))return;blocked=false;paused(false);const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
 ['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,unblock,{capture:true,passive:true}));
-function loadSrc(url){audio.src=url;const p=audio.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){blocked=true;paused(true);setState('Prêt — appuie sur lecture');persist();syncCompact()}})}
+function loadSrc(url){audio.src=url;const p=audio.play();if(p&&p.catch)p.catch(e=>{if(!(e&&e.name==='NotAllowedError'))return;
+ audio.muted=true;const q=audio.play();
+ const fail=()=>{audio.muted=false;mutedAuto=false;blocked=true;paused(false);setState('Touchez la page pour lancer la radio');persist();syncCompact()};
+ if(q&&q.then)q.then(()=>{mutedAuto=true;setState('Son coupé : touchez la page pour l’activer')}).catch(fail);else fail()})}
 
 async function startStation(s,autoplay){
  cur=s;errs=0;srcTry=0;trk=0;tracks=null;audio.pause();
@@ -241,7 +249,7 @@ function syncTimes(){
  if(audio.duration){prog=audio.currentTime/audio.duration;if(e.t2)e.t2.textContent=fmt(audio.currentTime);if(e.t3)e.t3.textContent=fmt(audio.duration)}
 }
 
-audio.addEventListener('playing',()=>{blocked=false;paused(false);errs=0;setState(isLive(cur)?'En direct':'En lecture');if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub)e.psub.textContent=((cur.f||[]).includes('theme')?'Radio thématique : ':'Récitation en direct : ')+cur.n}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
+audio.addEventListener('playing',()=>{blocked=false;paused(false);errs=0;setState(mutedAuto&&audio.muted?'Son coupé : touchez la page pour l’activer':(isLive(cur)?'En direct':'En lecture'));if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub)e.psub.textContent=((cur.f||[]).includes('theme')?'Radio thématique : ':'Récitation en direct : ')+cur.n}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
 audio.addEventListener('waiting',()=>{if(!audio.paused)setState('Mise en mémoire…')});
 audio.addEventListener('pause',()=>{if(!audio.ended){paused(true);setState('En pause')}persist();syncCompact()});
 audio.addEventListener('play',()=>{paused(false);syncCompact()});
@@ -384,7 +392,14 @@ window.BaytRadio={
  current:()=>cur,tracks:()=>tracks,playing:()=>!!(cur&&!audio.paused)
 };
 
+/* chiffres du site (accueil, bots, abonnements…) : toujours calculés depuis les données des stations */
+function fillStats(){
+ const th=s=>(s.f||[]).includes('theme'),L=ST.filter(s=>s.t==='l');
+ const K={all:ST.length,live:L.filter(s=>!th(s)).length,theme:ST.filter(th).length,liveall:L.length,pre:ST.filter(s=>s.t!=='l').length,mp:ST.filter(s=>(s.f||[]).includes('mp')).length,full:ST.filter(s=>(s.f||[]).includes('114')).length};
+ window.BT_STATS=K;$$('[data-stat]').forEach(e=>{const v=K[e.dataset.stat];if(v!=null)e.textContent=v.toLocaleString('fr-FR')});
+}
 ensureData().then(async()=>{
+ try{fillStats()}catch(e){}
  window.BaytRadio._ready=true;
  await bind();
  let restored=false;
@@ -393,12 +408,12 @@ ensureData().then(async()=>{
   if(raw){const st=JSON.parse(raw);const s=BYID[st.id];
    if(s){vol=typeof st.vol==='number'?st.vol:vol;audio.volume=vol;
     if(st.play){await startStation(s,true);if(!isLive(s)&&st.trk){/* playTrack already 0; jump */}if(!isLive(s)&&st.t>1){const jump=()=>{audio.currentTime=st.t;audio.removeEventListener('loadedmetadata',jump)};audio.addEventListener('loadedmetadata',jump)}restored=true}
-    else if(onRadio()){await startStation(s,false);restored=true}}}
+    else if(onRadio()){await startStation(s,true);restored=true}}}
  }catch(e){}
  if(!restored&&onRadio()){
   const want=new URLSearchParams(location.search).get('station')||(location.hash.match(/^#station-(\d+)$/)||[])[1];
   const pool=ST.filter(s=>isLive(s)&&!isTheme(s));const first=BYID[want]||pool[Math.floor(Math.random()*pool.length)]||BYID['455']||ST[0];
-  if(first)await startStation(first,false);
+  if(first)await startStation(first,true);
   if(want&&BYID[want]){const P=document.getElementById('player');if(P&&!STATIC){const r=P.getBoundingClientRect();scrollTo({top:scrollY+r.top-90})}}
  }
 }).catch(()=>{setState('Données indisponibles')});

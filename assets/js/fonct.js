@@ -24,14 +24,14 @@ if(pageOf()==='abonnements'){
  $$('.tk').forEach(t=>{const n=$('.big',t);const k=n&&(n.dataset.count||(n.textContent||'').replace(/\D/g,''));if(S[k])setL($('a.btn',t),PAY('tokens-'+k))});
  void S;
  const ANS={
-  'radio':'L’offre gratuite donne accès à 160 radios en direct en message privé, à écouter seul ou avec la communauté dans le salon Quran Radio. Premium débloque toutes les stations de la radio Coran, en direct et préenregistrées.',
+  'radio':'L’offre gratuite donne accès à <mp> radios en direct en message privé, à écouter seul ou avec la communauté dans le salon Quran Radio. Premium débloque toutes les stations de la radio Coran, en direct et préenregistrées.',
   'bots':'Chaque formule indique ce qu’elle inclut dans sa liste. Pour savoir ce qui est activé sur un bot précis, écris-nous depuis la page Contact : nous te répondons avec le détail pour ton cas.',
   'vie':'L’accès à vie se règle une seule fois, sans renouvellement. Il inclut la radio Coran 24h/24, l’usage illimité, 15 000 tokens API offerts, l’accès à la banque d’images, le support prioritaire à vie et l’accès bêta aux nouvelles fonctions.',
   'resilier':'L’offre mensuelle est sans engagement et résiliable à tout moment. Pour changer d’offre ou résilier, écris-nous depuis la page Contact et nous nous en occupons.'};
  const keyOf=t=>/radio avec l’offre gratuite/i.test(t)?'radio':/3 bots/i.test(t)?'bots':/accès à vie/i.test(t)?'vie':/changer d’offre|résilier/i.test(t)?'resilier':null;
  $$('.faq .q').forEach(q=>{const sym=q.lastElementChild;let a=q.nextElementSibling&&q.nextElementSibling.classList.contains('a')?q.nextElementSibling:null;
   const key=keyOf(q.firstElementChild.textContent);
-  if(!a&&key){a=document.createElement('div');a.className='a';a.textContent=ANS[key]}
+  if(!a&&key){a=document.createElement('div');a.className='a';a.innerHTML='';a.textContent=ANS[key];if(key==='radio'){a.innerHTML=a.innerHTML.replace('&lt;mp&gt;','<span data-stat="mp">163</span>');if(window.BT_STATS)a.querySelector('[data-stat]').textContent=window.BT_STATS.mp}}
   const store=a;let open=!!(q.nextElementSibling&&q.nextElementSibling===a);
   keyable(q);q.setAttribute('aria-expanded',open);
   q.addEventListener('click',()=>{if(!store)return;open=!open;if(open)q.after(store);else store.remove();sym.textContent=open?'−':'+';q.setAttribute('aria-expanded',open)});
@@ -42,29 +42,25 @@ if(pageOf()==='contact'){(function(){
  const form=$('.card.form');if(!form)return;
  const mk=(tag,ph,cls)=>{const e=document.createElement(tag);e.className=cls;e.placeholder=ph;e.style.cssText='width:100%;font:inherit;color:var(--text);outline:none;'+(tag==='textarea'?'height:140px;padding:14px 16px;resize:vertical;display:block':'');return e};
  const rows=$$('.f',form);
- const sujetRow=rows[0],nomRow=rows[1],mailRow=rows[2],orgRow=rows[3],volRow=rows[4],msgRow=rows[5];
+ const sujetRow=rows[0],nomRow=rows[1],mailRow=rows[2],msgRow=rows[rows.length-1];
  /* ordre demandé par Adam (doc 30/11) */
- const SUJ=['Question sur un bot','Abonnement ou paiement','Signaler un contenu','Partenariat','Offre API sur mesure (gros volumes, sur devis)','Autre'];const API_I=4;
+ const SUJ=['Question sur un bot','Abonnement ou paiement','Signaler un contenu','Partenariat','Autre'];
  const sel=document.createElement('select');sel.className='inp fill';sel.style.cssText='width:100%;font:inherit;color:var(--text);outline:none';sel.innerHTML=SUJ.map(s=>`<option>${s}</option>`).join('');
- const want=(new URLSearchParams(location.search).get('sujet')||'').toLowerCase();const map={bot:0,abonnement:1,signalement:2,partenariat:3,api:4,autre:5};if(map[want]!==undefined)sel.selectedIndex=map[want];
+ const want=(new URLSearchParams(location.search).get('sujet')||'').toLowerCase();const map={bot:0,abonnement:1,signalement:2,partenariat:3,api:4,autre:4};if(map[want]!==undefined)sel.selectedIndex=map[want];
  $('.inp',sujetRow).replaceWith(sel);
  const nom=mk('input','Votre nom','inp fill');const mail=mk('input','vous@exemple.com','inp');mail.type='email';mail.autocomplete='email';nom.autocomplete='name';
- const org=mk('input','Association, entreprise, projet…','inp');const msg=mk('textarea','Décrivez votre projet…','inp fill');
- $('.inp',nomRow).replaceWith(nom);$('.inp',mailRow).replaceWith(mail);$('.inp',orgRow).replaceWith(org);$('.inp',msgRow).replaceWith(msg);
- [nom,mail,org,msg,sel].forEach(i=>{i.addEventListener('focus',()=>i.classList.add('focus'));i.addEventListener('blur',()=>i.classList.remove('focus'))});
- let vol=1;const pills=$$('.pill',volRow);
- const paint=()=>pills.forEach((p,i)=>{p.style.borderColor=i===vol?'var(--gold)':'';p.style.color=i===vol?'var(--text)':''});
- pills.forEach((p,i)=>{keyable(p);p.addEventListener('click',()=>{vol=vol===i?-1:i;paint()})});paint();
- /* organisation + volume : seulement pour une offre API sur mesure */
- const syncVol=()=>{const show=sel.selectedIndex===API_I;[volRow,orgRow].forEach(r=>{if(!r)return;r.hidden=!show;r.style.display=show?'':'none'})};sel.addEventListener('change',syncVol);syncVol();
+ const msg=mk('textarea','Votre message…','inp fill');
+ $('.inp',nomRow).replaceWith(nom);$('.inp',mailRow).replaceWith(mail);$('.inp',msgRow).replaceWith(msg);
+ [nom,mail,msg,sel].forEach(i=>{i.addEventListener('focus',()=>i.classList.add('focus'));i.addEventListener('blur',()=>i.classList.remove('focus'))});
+
  const btn=$('a.btn',form);keyable(btn);
  const err=document.createElement('p');err.style.cssText='font-size:13.5px;margin-top:12px;text-align:center;color:#e07070;min-height:1em';btn.after(err);
  async function submit(){
   err.textContent='';const m=mail.value.trim(),t=msg.value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err.textContent='Indiquez une adresse e-mail valide pour recevoir notre réponse.';mail.focus();return}
   if(t.length<5){err.textContent='Écrivez votre message (quelques mots suffisent).';msg.focus();return}
-  const data={subject:sel.value,name:nom.value.trim(),email:m,organisation:sel.selectedIndex===API_I?org.value.trim():'',volume:sel.selectedIndex===API_I&&vol>=0?pills[vol].textContent.trim():'',message:t,page:location.href};
-  const txt=`Sujet : ${data.subject}\nNom : ${data.name||'—'}\nE-mail : ${data.email}\nOrganisation : ${data.organisation||'—'}${data.volume?'\nVolume : '+data.volume:''}\n\n${data.message}`;
+  const data={subject:sel.value,name:nom.value.trim(),email:m,message:t,page:location.href};
+  const txt=`Sujet : ${data.subject}\nNom : ${data.name||'—'}\nE-mail : ${data.email}\n\n${data.message}`;
   if(CFG.CONTACT_ENDPOINT){try{const r=await fetch(CFG.CONTACT_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw 0;toast('Message envoyé. Nous répondons sous 48 h.');msg.value='';return}catch(e){err.textContent='Envoi impossible pour le moment, réessayez ou écrivez-nous sur Telegram.'}}
   if(CFG.CONTACT_EMAIL){
    /* pas encore de backend : ouverture de l'app mail, message prérempli vers l'adresse officielle ; copie en secours (iPhone sans app Mail) */

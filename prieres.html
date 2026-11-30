@@ -315,8 +315,18 @@ const sdiff=(a,b)=>((b-a+540)%360)-180;
 function qLoop(){if(!needle.isConnected){qraf=0;return}const nT=bear-(heading||0);const d=sdiff(nAng%360,nT);
  if(ST){nAng=nT;dAng=-(heading||0)}else{nVel+=d*.028;nVel*=.84;nAng+=nVel;const dd=sdiff(dAng%360,-(heading||0));dAng+=dd*.16}
  needle.setAttribute('transform','rotate('+nAng.toFixed(2)+')');dial.setAttribute('transform','rotate('+dAng.toFixed(2)+')');
- if(!ST&&(Math.abs(d)>.05||Math.abs(nVel)>.02||sensing))qraf=requestAnimationFrame(qLoop);else qraf=0}
+ if(!ST&&(Math.abs(d)>.05||Math.abs(nVel)>.02||Math.abs(sdiff(dAng%360,-(heading||0)))>.05||sensing))qraf=requestAnimationFrame(qLoop);else qraf=0}
 function kick(){if(!qraf)qraf=requestAnimationFrame(qLoop)}
+/* boussole : on la fait tourner au doigt ou à la souris comme une roue (avec inertie) ; l'aiguille reste sur la qibla par rapport au cadran */
+(function(){const svg=document.getElementById('qsvg');if(!svg)return;svg.style.touchAction='none';svg.style.cursor='grab';
+ let on=false,a0=0,h0=0,last=0,lt=0,v=0,ir=0;
+ const ang=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+ const setH=x=>{heading=((x%360)+360)%360;if(ST){dAng=-heading;nAng=bear-heading}kick()};
+ svg.addEventListener('pointerdown',e=>{if(sensing)return;on=true;cancelAnimationFrame(ir);a0=ang(e);h0=heading||0;last=a0;lt=performance.now();v=0;svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(!on)return;const a=ang(e),now=performance.now();const d=sdiff(last,a);v=Math.max(-20,Math.min(20,d/Math.max(8,now-lt)*16));last=a;lt=now;setH(h0-sdiff(a0,a));h0=heading;a0=a});
+ const up=()=>{if(!on)return;on=false;svg.style.cursor='grab';if(ST)return;const spin=()=>{if(Math.abs(v)<.05)return;setH((heading||0)-v);v*=.94;ir=requestAnimationFrame(spin)};ir=requestAnimationFrame(spin)};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+})();
 function setCity(c){city=c;const b=bearing(c,KAABA),km=dist(c,KAABA);bear=b;
  $('#gcity').textContent=c.name;$('#gcoord').textContent=c.lat.toFixed(3)+'° , '+c.lng.toFixed(3)+'°';$('#gtz').textContent=(c.tz||'—').replace('_',' ');$('#gdist').textContent=fmt(km)+' km';$('#gqib').textContent=b.toFixed(1)+'° ('+card(b)+')';
  $('#qcity').textContent=c.name;$('#qdeg').textContent=b.toFixed(1)+'°';$('#qcard').textContent=card(b);$('#qkm').textContent=fmt(km)+' km';
