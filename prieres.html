@@ -146,7 +146,7 @@
 <div class="pchips"><button type="button" class="pill" data-c="Paris">Paris</button><button type="button" class="pill" data-c="Lyon">Lyon</button><button type="button" class="pill" data-c="Marseille">Marseille</button><button type="button" class="pill" data-c="Bruxelles">Bruxelles</button><button type="button" class="pill" data-c="Alger">Alger</button><button type="button" class="pill" data-c="Casablanca">Casablanca</button><button type="button" class="pill" data-c="Médine">Médine</button></div>
 <div class="arcw rv in"><svg viewBox="0 0 1000 210"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#8a6a2f"/><stop offset="1" stop-color="#F3DFA8"/></linearGradient></defs><line class="hz" x1="0" y1="190" x2="1000" y2="190"/><path id="arcp" class="base" d="M40 190 Q500 -80 960 190"/><path id="arcd" class="done" d="M40 190 Q500 -80 960 190"/><g class="mk"><circle r="5"/><text y="-14">Fajr</text></g><g class="mk"><circle r="5"/><text y="-14">Lever</text></g><g class="mk"><circle r="5"/><text y="-14">Dhuhr</text></g><g class="mk"><circle r="5"/><text y="-14">Asr</text></g><g class="mk"><circle r="5"/><text y="-14">Maghrib</text></g><g class="mk"><circle r="5"/><text y="-14">Isha</text></g><circle id="sun" class="sun" r="11" fill="#F3D28C" cx="40" cy="190"/></svg></div>
 </div></section>
-<section class="gsec"><div class="wrap gwrap"><div class="gbox rv"><div class="gglow"></div><canvas id="globe" role="img" aria-label="Globe terrestre interactif : faites-le glisser pour le faire tourner"></canvas><div class="ghint">Faites glisser pour faire tourner le globe</div></div>
+<section class="gsec"><div class="wrap gwrap"><div class="gbox rv"><div class="gglow"></div><canvas id="globe" role="img" aria-label="Globe terrestre interactif : faites-le glisser pour le faire tourner"></canvas><div class="ghint">Faites glisser pour faire tourner le globe · molette ou deux doigts pour zoomer</div></div>
 <div class="card gside rv" data-d="120"><div class="lab">Ville sélectionnée</div><h2 class="serif" id="gcity">Paris</h2><div class="muted" id="gcoord" style="font-size:14px;margin-top:4px"></div>
 <div class="gmeta"><div><span>Fuseau horaire</span><b id="gtz">—</b></div><div><span>Distance à la Ka‘ba</span><b id="gdist">—</b></div><div><span>Direction de la qibla</span><b id="gqib">—</b></div></div>
 <div class="gbtns"><button type="button" class="btn btn-p btn-sm" id="geoloc">Activer la localisation</button><button type="button" class="btn btn-g btn-sm" id="grecenter">Recentrer sur la ville</button></div><p class="gnote" id="gnote">Saisissez une ville ci-dessus puis cliquez sur « Afficher » : le globe se tourne vers elle.</p></div></div></section>
@@ -257,7 +257,7 @@ let lam0=2.35*D2R,phi0=30*D2R,vx=0,vy=0,drag=false,lastX=0,lastY=0,anim=null,idl
 function proj(sphi,cphi,lam,R,lift){const dl=lam-lam0,cd=Math.cos(dl),sd=Math.sin(dl),c0=Math.cos(phi0),s0=Math.sin(phi0);
  const x=cphi*sd,y=c0*sphi-s0*cphi*cd,z=s0*sphi+c0*cphi*cd;return [S/2+x*R*lift,S/2-y*R*lift,z]}
 function pLL(lat,lng,R,lift){return proj(Math.sin(lat*D2R),Math.cos(lat*D2R),lng*D2R,R,lift||1)}
-function draw(t){const R=S*.43;cx.clearRect(0,0,S,S);const LT=document.documentElement.dataset.theme==='light';
+let gz=1;function draw(t){const R=S*.43*gz;cx.clearRect(0,0,S,S);const LT=document.documentElement.dataset.theme==='light';
  // sphère
  let g=cx.createRadialGradient(S/2-R*.35,S/2-R*.4,R*.1,S/2,S/2,R*1.02);if(LT){g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#e3ecf4');g.addColorStop(1,'#b9cbdc')}else{g.addColorStop(0,'#1a4272');g.addColorStop(.6,'#0d2547');g.addColorStop(1,'#071425')}
  cx.beginPath();cx.arc(S/2,S/2,R,0,7);cx.fillStyle=g;cx.fill();
@@ -295,9 +295,13 @@ let raf=0;function loop(t){
  draw(t);raf=requestAnimationFrame(loop)}
 function rotateTo(lat,lng,instant){const l1=lng*D2R,p1=Math.max(-1.1,Math.min(1.1,(lat*.85+8)*D2R));let dl=((l1-lam0+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;vx=vy=0;
  if(instant||ST){lam0=l1;phi0=p1;anim=null;draw(performance.now());return}anim={t0:performance.now(),d:1700,l0:lam0,dl,p0:phi0,dp:p1-phi0}}
-cv.addEventListener('pointerdown',e=>{drag=true;anim=null;lastX=e.clientX;lastY=e.clientY;vx=vy=0;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const k=2.4/S;vx=-dx*k;vy=(e.pointerType==='touch'?0:dy*k);lam0+=vx;phi0=Math.max(-1.3,Math.min(1.3,phi0+vy));if(ST)draw(performance.now())});
-const up=()=>{drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const ptr=new Map();let pinch0=0,gz0=1;
+const zoomTo=z=>{gz=Math.max(.6,Math.min(1.15,z));if(ST)draw(performance.now())};
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const p=[...ptr.values()];pinch0=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);gz0=gz;drag=false;return}drag=true;anim=null;lastX=e.clientX;lastY=e.clientY;vx=vy=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(gz*Math.exp(-e.deltaY*.0012))},{passive:false});
+cv.addEventListener('dblclick',()=>zoomTo(1));
+cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2&&pinch0){const p=[...ptr.values()];zoomTo(gz0*Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])/pinch0);return}if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;const k=2.4/S;vx=-dx*k;vy=(e.pointerType==='touch'?0:dy*k);lam0+=vx;phi0=Math.max(-1.3,Math.min(1.3,phi0+vy));if(ST)draw(performance.now())});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('keydown',()=>{});
 size();function onRs(){size();if(ST)draw(performance.now())}addEventListener('resize',onRs);
 if(ST){draw(0)}else{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){if(!raf)raf=requestAnimationFrame(loop)}else if(raf){cancelAnimationFrame(raf);raf=0}});io.observe(cv)}
