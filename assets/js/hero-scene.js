@@ -55,7 +55,7 @@ let W=0,H=0,hz=0,seaH=0,U=1,dpr=1;
 function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=host.clientWidth;VH=host.clientHeight;KH=W<760?1.16:1.22;H=Math.round(VH*KH);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
  seaH=clamp(H*.34,200,300);hz=H-seaH;U=clamp(W/1100,.55,1.15);ctx.setTransform(dpr,0,0,dpr,0,0);buildStars();buildRidge();measureText();par()}
 function par(){if(!cv.isConnected)return;const mx=Math.max(0,H-VH),de=document.documentElement,p=Math.min(1,Math.max(0,scrollY/Math.max(1,de.scrollHeight-innerHeight)));cv.style.transform='translate3d(0,'+(-p*mx).toFixed(1)+'px,0)'}
-addEventListener('scroll',par,{passive:true});
+var parT=0;function parQ(){if(!parT)parT=requestAnimationFrame(function(){parT=0;par()})}addEventListener('scroll',parQ,{passive:true});
 let txT=0,txB=0;function measureText(){txT=txB=0;return;const hb=host.getBoundingClientRect(),a=document.querySelector('.hero h1'),b=document.querySelector('.hero .lead');if(a&&b){txT=a.getBoundingClientRect().top-hb.top-26;txB=b.getBoundingClientRect().bottom-hb.top+16}}
 const behindText=(y,r)=>txB>txT?1-.95*sstep(0,r*2.2,Math.min(y-(txT-r),(txB+r)-y)):1;
 let stars=[],mwCv=null;function buildStars(){seed=11;stars=[];const n=Math.round(clamp(W/5.2,90,280));for(let i=0;i<n;i++){const q=rnd(),cc=rnd();stars.push({x:rnd()*W,y:rnd()*hz*.94,r:.3+Math.pow(rnd(),3)*1.7,p:rnd()*6.3,s:.5+rnd()*2.2,g:rnd()<.08,c:cc<.22?[188,208,255]:(cc>.84?[255,214,162]:[236,240,246])})}buildMW()}
@@ -277,7 +277,7 @@ function frame(now){
 /* ---------- boucle ---------- */
 let running=false,last=0,vis=true;
 let dead=false,ro,io,mo,rIv,spawnT;
-function kill(){removeEventListener('scroll',par);dead=true;running=false;try{ro.disconnect();io.disconnect();mo.disconnect()}catch(e){}document.removeEventListener('visibilitychange',onVis);clearInterval(rIv);clearTimeout(spawnT);if(cv.parentNode)cv.remove()}
+function kill(){removeEventListener('scroll',parQ);dead=true;running=false;try{ro.disconnect();io.disconnect();mo.disconnect()}catch(e){}document.removeEventListener('visibilitychange',onVis);clearInterval(rIv);clearTimeout(spawnT);if(cv.parentNode)cv.remove()}
 const onVis=()=>{if(host.isConnected)document.hidden?stop():start();else kill()};
 function loop(now){if(!running)return;if(dead||!host.isConnected){kill();return}requestAnimationFrame(loop);if(now-last<33)return;last=now;frame(now)}
 function start(){if(dead||reduce||running||!vis||document.hidden)return;running=true;requestAnimationFrame(loop)}

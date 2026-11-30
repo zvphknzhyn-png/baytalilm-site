@@ -16,6 +16,8 @@ if(window.BaytRadio&&window.BaytRadio._engine){window.BaytRadio.bind();return}
 
 const STATIC=document.documentElement.classList.contains('static');
 const audio=new Audio();audio.preload='none';
+/* démarrage rapide : connexions TLS ouvertes d'avance vers les serveurs des flux et des sourates */
+['https://backup.qurango.net','https://qurango.net','https://cdn.mp3quran.net'].forEach(h=>{try{if(document.querySelector('link[rel=preconnect][href="'+h+'"]'))return;const l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l);const d=document.createElement('link');d.rel='dns-prefetch';d.href=h;document.head.appendChild(d)}catch(e){}});
 let ST=[],BYID={},SUR=[],cur=null,trk=0,errs=0,srcTry=0,cands=[],tracks=null,vol=.72,prog=0,level=0;
 audio.volume=vol;
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]')}catch(e){}
@@ -89,7 +91,7 @@ function unblock(ev){
  if(mutedAuto){mutedAuto=false;audio.muted=false;if(audio.paused){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}const e=elFull();if(e&&e.pst)setState(isLive(cur)?'En direct':'En lecture');return}
  if(!blocked)return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.pp'))return;blocked=false;paused(false);const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
 ['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,unblock,{capture:true,passive:true}));
-function loadSrc(url){audio.src=url;const p=audio.play();if(p&&p.catch)p.catch(e=>{if(!(e&&e.name==='NotAllowedError'))return;
+function loadSrc(url){audio.preload='auto';audio.src=url;arm();const p=audio.play();if(p&&p.catch)p.catch(e=>{if(!(e&&e.name==='NotAllowedError'))return;
  audio.muted=true;const q=audio.play();
  const fail=()=>{audio.muted=false;mutedAuto=false;blocked=true;paused(false);setState('Touchez la page pour lancer la radio');persist();syncCompact()};
  if(q&&q.then)q.then(()=>{mutedAuto=true;setState('Son coupé : touchez la page pour l’activer')}).catch(fail);else fail()})}
@@ -105,13 +107,13 @@ async function startStation(s,autoplay){
   if(e.pmeta)e.pmeta.textContent='Station n° '+s.id+(live?' · radio 24h/24':' · Coran préenregistré');
   if(e.t1)e.t1.textContent='';if(e.t2)e.t2.textContent='';if(e.t3)e.t3.textContent='';
  }
- prog=live?1:0;
+ prog=live?1:0;scrubMode();
  $$('.qi').forEach(q=>q.classList.toggle('on',q.dataset.id===s.id));
  $$('.st',document).forEach(x=>x.classList.toggle('playing',x.dataset.id===s.id));
  syncFav();
  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.n,artist:'BAYT AL-ILM',album:live?'Radio en direct':'Coran préenregistré'})}catch(x){}}
  if(live){cands=liveCands(s.u);if(e&&e.psub)e.psub.textContent=(s.f||[]).includes('theme')?'Radio thématique · en direct':'Radio en direct 24h/24';setState(autoplay?'Connexion…':'Prêt à écouter');paused(true);if(autoplay){paused(false);loadSrc(cands[0])}else audio.removeAttribute('src')}
- else{tracks=await ensureTracks(s);if(cur!==s)return;if(!tracks.length){if(e&&e.psub)e.psub.textContent='Aucune sourate disponible';setState('Indisponible');paused(true);syncCompact();return}
+ else{tracks=s.r&&s.r.length?s.r:await ensureTracks(s);if(cur!==s)return;if(!tracks.length){if(e&&e.psub)e.psub.textContent='Aucune sourate disponible';setState('Indisponible');paused(true);syncCompact();return}
   playTrack(0,autoplay)}
  if(onRadio()){try{const u=new URL(location.href);u.searchParams.set('station',s.id);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(x){}}
  persist();syncCompact();
@@ -139,6 +141,23 @@ function toggle(){
  persist();
 }
 
+/* barre de récitation : glisser au doigt ou à la souris (aperçu en direct pendant le glissé, saut à la position au lâcher) */
+let scrub=false;
+function scrubbable(el){
+ if(!el||el.dataset.btScrub==='1')return;el.dataset.btScrub='1';
+ el.style.touchAction=cur&&isLive(cur)?'':'none';el.style.cursor='pointer';
+ let id=null,ratio=0,lastSeek=0;
+ const at=ev=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/(r.width||1)))};
+ const preview=()=>{prog=ratio;const e=elFull();if(e&&e.t2&&audio.duration)e.t2.textContent=fmt(ratio*audio.duration);if(cv&&ctx)draw(performance.now())};
+ el.addEventListener('pointerdown',ev=>{if(!cur||isLive(cur)||!audio.duration||(ev.button&&ev.button!==0))return;id=ev.pointerId;scrub=true;try{el.setPointerCapture(id)}catch(x){}ratio=at(ev);preview();ev.preventDefault()});
+ el.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const L=ev.getCoalescedEvents?ev.getCoalescedEvents():null;ratio=at(L&&L.length?L[L.length-1]:ev);preview();
+  /* le son suit aussi le doigt (au plus 6 fois par seconde) */
+  const now=performance.now();if(now-lastSeek>160){lastSeek=now;try{if(audio.fastSeek)audio.fastSeek(ratio*audio.duration);else audio.currentTime=ratio*audio.duration}catch(x){}}});
+ const end=ev=>{if(id!==ev.pointerId)return;id=null;if(ev.type!=='pointercancel'){ratio=at(ev);seekTo(ratio)}scrub=false;preview()};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',ev=>{if(id===ev.pointerId){id=null;scrub=false}});
+ el.addEventListener('click',ev=>ev.preventDefault());
+}
+function scrubMode(){$$('[data-bt-scrub="1"]').forEach(el=>{el.style.touchAction=cur&&isLive(cur)?'':'none'})}
 function seekTo(ratio){
  if(cur&&!isLive(cur)&&audio.duration){audio.currentTime=Math.max(0,Math.min(1,ratio))*audio.duration}
 }
@@ -204,8 +223,7 @@ function bindCompact(){
   pp.addEventListener('click',go);
   pp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}});
   const cvx=$('canvas',box);
-  if(cvx){const seek=ev=>{if(!cur||isLive(cur)||!audio.duration)return;const r=cvx.getBoundingClientRect();const x=(ev.touches?ev.touches[0].clientX:ev.clientX);seekTo((x-r.left)/r.width)};
-   cvx.style.cursor='pointer';cvx.addEventListener('click',seek);cvx.addEventListener('touchstart',e=>{if(e.touches[0]){seek(e)}},{passive:true})}
+  if(cvx)scrubbable(cvx);
   const name=$('b',box),meta=$('.faint',box);
   [name,meta].forEach(n=>{if(!n)return;n.style.cursor='pointer';n.addEventListener('click',()=>{if(cur&&!isLive(cur))openSurahPicker()})});
  });
@@ -227,8 +245,7 @@ function bindFull(){
  if(volIcon){volIcon.style.cursor='pointer';volIcon.setAttribute('role','button');volIcon.tabIndex=0;volIcon.title='Muet';
   const mute=()=>{audio.muted=!audio.muted;volIcon.style.opacity=audio.muted?'.4':'1'};
   volIcon.addEventListener('click',mute);volIcon.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();mute()}})}
- const seekPtr=ev=>{if(!cur||isLive(cur)||!audio.duration||!cv)return;const r=cv.getBoundingClientRect();const x=(ev.touches?ev.touches[0].clientX:ev.clientX);seekTo((x-r.left)/r.width)};
- if(cv){cv.style.cursor='pointer';cv.addEventListener('click',seekPtr);cv.addEventListener('touchstart',e=>{if(e.touches[0])seekPtr(e)},{passive:true})}
+ if(cv)scrubbable(cv);
  if(e.psub){e.psub.style.cursor='pointer';e.psub.title='Choisir une sourate';e.psub.setAttribute('role','button');e.psub.tabIndex=0;
   e.psub.addEventListener('click',openSurahPicker);e.psub.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openSurahPicker()}})}
  if(e.t2||e.t3){[e.t2,e.t3].forEach(x=>{if(!x)return;x.style.cursor='pointer';x.title='Choisir une sourate';x.addEventListener('click',openSurahPicker)})}
@@ -249,17 +266,22 @@ function syncTimes(){
  if(audio.duration){prog=audio.currentTime/audio.duration;if(e.t2)e.t2.textContent=fmt(audio.currentTime);if(e.t3)e.t3.textContent=fmt(audio.duration)}
 }
 
-audio.addEventListener('playing',()=>{blocked=false;paused(false);errs=0;setState(mutedAuto&&audio.muted?'Son coupé : touchez la page pour l’activer':(isLive(cur)?'En direct':'En lecture'));if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub)e.psub.textContent=((cur.f||[]).includes('theme')?'Radio thématique : ':'Récitation en direct : ')+cur.n}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
-audio.addEventListener('waiting',()=>{if(!audio.paused)setState('Mise en mémoire…')});
+audio.addEventListener('playing',()=>{clearTimeout(wd);blocked=false;paused(false);errs=0;setState(mutedAuto&&audio.muted?'Son coupé : touchez la page pour l’activer':(isLive(cur)?'En direct':'En lecture'));if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub)e.psub.textContent=((cur.f||[]).includes('theme')?'Radio thématique : ':'Récitation en direct : ')+cur.n}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
+/* chien de garde : si le flux ne démarre pas (ou se fige) en quelques secondes, on relance aussitôt sur l'autre serveur */
+let wd=0;function arm(){clearTimeout(wd);const me=cur,src=audio.getAttribute('src');wd=setTimeout(()=>{if(cur!==me||audio.getAttribute('src')!==src||audio.paused&&!blocked&&!mutedAuto)return;if(audio.readyState>=3&&!audio.paused)return;
+ if(isLive(cur)){srcTry=(srcTry+1)%cands.length;setState('Reconnexion…');loadSrc(cands[srcTry])}},isLive(cur)?6000:9000)}
+audio.addEventListener('waiting',()=>{if(!audio.paused){setState('Mise en mémoire…');arm()}});
+audio.addEventListener('canplay',()=>{clearTimeout(wd)});
+audio.addEventListener('stalled',()=>{if(!audio.paused&&isLive(cur))arm()});
 audio.addEventListener('pause',()=>{if(!audio.ended){paused(true);setState('En pause')}persist();syncCompact()});
 audio.addEventListener('play',()=>{paused(false);syncCompact()});
 audio.addEventListener('loadedmetadata',()=>{if(!isLive(cur)&&isFinite(audio.duration)){const e=elFull();if(e&&e.t3)e.t3.textContent=fmt(audio.duration)}});
-audio.addEventListener('timeupdate',()=>{if(cur&&!isLive(cur)&&audio.duration){prog=audio.currentTime/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(audio.currentTime);if(e&&e.t3)e.t3.textContent=fmt(audio.duration);persist()}});
+audio.addEventListener('timeupdate',()=>{if(scrub)return;if(cur&&!isLive(cur)&&audio.duration){prog=audio.currentTime/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(audio.currentTime);if(e&&e.t3)e.t3.textContent=fmt(audio.duration);persist()}});
 audio.addEventListener('ended',()=>{if(cur&&!isLive(cur))playTrack(trk+1,true)});
 audio.addEventListener('error',()=>{
  if(!cur||!audio.getAttribute('src'))return;
  if(srcTry+1<cands.length){srcTry++;loadSrc(cands[srcTry]);return}
- if(isLive(cur)&&errs<2){errs++;srcTry=0;setState('Reconnexion…');setTimeout(()=>{if(cur&&isLive(cur)&&!audio.paused)loadSrc(cands[0])},1200);return}
+ if(isLive(cur)&&errs<4){errs++;srcTry=0;setState('Reconnexion…');const me=cur;setTimeout(()=>{if(cur===me&&isLive(cur)&&!document.getElementById('player')?.classList.contains('paused'))loadSrc(cands[errs%cands.length])},errs===1?150:600);return}
  if(!isLive(cur)&&tracks&&errs<4){errs++;setState('Sourate suivante…');playTrack(trk+1,true);return}
  paused(true);setState('Flux indisponible');const e=elFull();if(e&&e.psub)e.psub.textContent='Ce flux ne répond pas pour le moment. Essaie une autre station.';syncCompact();
 });
@@ -317,6 +339,8 @@ function buildIndex(){
    const f=s.f||[];const em=!isLive(s)?(f.includes('warsh')?'<em>Warsh</em>':f.includes('qalun')?'<em>Qalun</em>':''):'';
    h+='<div class="ix-i" data-sid="'+esc(s.id)+'"><span class="ix-p">▸</span><span><b>'+esc(s.n)+'</b>'+em+'</span><span class="ix-ar">'+esc(s.a||'')+'</span></div>'});
   ix.innerHTML=h;
+  /* liste repliée (comme avant) : 40 premières entrées, le reste masqué jusqu'au clic sur « Afficher toutes… » */
+  let k=0,lastL=null,any=false;[...ix.children].forEach(c=>{if(c.classList.contains('ix-l')){if(lastL&&!any)lastL.classList.add('xh');lastL=c;any=false;return}if(k++>=40)c.classList.add('xh');else any=true});if(lastL&&!any)lastL.classList.add('xh');
   const head=ix.previousElementSibling&&ix.previousElementSibling.matches('.ix-head')?ix.previousElementSibling:null;
   const sub=head&&$('.faint',head);if(sub)sub.textContent=sub.textContent.replace(/^\d+/,String(G.length));
   let m=ix.nextElementSibling;if(m&&m.classList.contains('ix-more'))m.textContent=m.textContent.replace(/\s*\(\d+\)/,'').replace(/\s*↓\s*$/,'')+' ('+G.length+') ↓'});
@@ -347,7 +371,7 @@ function wireLib(){
  $$('#index .ix').forEach(ix=>{const head=ix.previousElementSibling&&ix.previousElementSibling.matches('.ix-head')?ix.previousElementSibling:null;const pre=head&&/enregistr/i.test(head.textContent);
   $$('.ix-i',ix).forEach(it=>{const b=$('b',it);if(!b)return;const bySid=it.dataset.sid&&BYID[it.dataset.sid];const k=norm(b.textContent.replace(/\s*[—–·]\s*/g,' · '));const s=bySid||byName[pre?'p':'l'][k]||byName[pre?'l':'p'][k]||ST.find(x=>norm(x.n).startsWith(k)&&(pre?!isLive(x):isLive(x)));
    const p=$('.ix-p',it);if(!p||!s)return;p.style.cursor='pointer';p.setAttribute('role','button');p.tabIndex=0;p.title='Écouter';p.addEventListener('click',()=>{startStation(s,true);const P=document.getElementById('player');if(P){const r=P.getBoundingClientRect();scrollTo({top:scrollY+r.top-90,behavior:STATIC?'auto':'smooth'})}});p.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();p.click()}})})});
- $$('.ix-more').forEach(a=>{a.setAttribute('role','button');a.tabIndex=0;a.style.cursor='pointer';const open=()=>{const ix=a.previousElementSibling;if(ix&&ix.classList.contains('ix')){ix.style.maxHeight='none';ix.style.webkitMaskImage='none';ix.style.maskImage='none'}a.style.display='none'};a.addEventListener('click',e=>{e.preventDefault();open()});a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();open()}})});
+ if(!window.__btFichesOpen)$$('.ix-more').forEach(a=>{a.setAttribute('role','button');a.tabIndex=0;a.style.cursor='pointer';const open=()=>{const ix=a.previousElementSibling;if(ix&&ix.classList.contains('ix')){ix.style.maxHeight='none';ix.style.webkitMaskImage='none';ix.style.maskImage='none'}a.style.display='none'};a.addEventListener('click',e=>{e.preventDefault();open()});a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();open()}})});
 }
 function bindLibrary(){
  const grid=$('#stations');if(!grid||!ST.length)return;
@@ -371,8 +395,8 @@ let dataReady=null;
 function ensureData(){
  if(dataReady)return dataReady;
  dataReady=(async()=>{
-  try{SUR=await (await fetch('assets/data/surahs.json')).json()}catch(e){}
-  ST=await loadData();
+  const sp=fetch('assets/data/surahs.json').then(r=>r.json()).catch(()=>[]);
+  ST=await loadData();SUR=await sp;
   ST.forEach(s=>BYID[s.id]=s);
  })();
  return dataReady;

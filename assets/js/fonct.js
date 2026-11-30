@@ -95,7 +95,7 @@ if(/^legal/.test(pageOf())){
  const links=$$('a[href^="#"]').filter(a=>/^#(s\d+|droits)$/.test(a.getAttribute('href')));
  links.forEach(a=>{if(!document.querySelector(a.getAttribute('href'))&&a.getAttribute('href')==='#s6'&&document.getElementById('droits'))a.setAttribute('href','#droits')});
  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
- if(links.length&&secs.every(Boolean)){const up=()=>{let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});links.forEach((a,i)=>a.classList.toggle('on',i===k))};addEventListener('scroll',up,{passive:true});up()}
+ if(links.length&&secs.every(Boolean)){const up=()=>{let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});links.forEach((a,i)=>a.classList.toggle('on',i===k))};let upT=0;addEventListener('scroll',()=>{if(!upT)upT=requestAnimationFrame(()=>{upT=0;up()})},{passive:true});up()}
 }
 /* ===== Tableau de bord : navigation interne et actions d'aperçu ===== */
 if(pageOf()==='dashboard'){

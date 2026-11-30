@@ -54,14 +54,35 @@
 </div><div class="fbottom"><span>© 2026 BAYT AL-ILM <span class="ar-i">بيت العلم</span>. Tous droits réservés.</span><span class="flegal"><a href="legal-cgu.html">CGU</a><a href="legal-cgv.html">CGV</a><a href="legal-confidentialite.html">Politique de confidentialité</a></span><a class="handle" href="https://x.com/baytalilm" target="_blank" rel="noopener">@baytalilm</a></div></div></footer><script>(function(){
 const $=id=>document.getElementById(id);let basis='gold',fx=1,auto=true;
 const GOLD_G=85,SILVER_G=595,OZ=31.1034768;
-const F={EUR:{s:'€'},USD:{s:'$'}};
+/* toutes les devises du monde (ISO 4217, hors métaux et codes techniques), noms en français */
+const CODES='AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG'.split(' ');
+const DN=(()=>{try{return new Intl.DisplayNames(['fr'],{type:'currency'})}catch(e){return null}})();
+const cname=c=>{let n=c;try{n=DN?DN.of(c):c}catch(e){}return n&&n!==c?n.charAt(0).toUpperCase()+n.slice(1):c};
+const csym=c=>{try{const p=new Intl.NumberFormat('fr-FR',{style:'currency',currency:c,currencyDisplay:'narrowSymbol'}).formatToParts(1).find(x=>x.type==='currency');return p?p.value:c}catch(e){try{const p=new Intl.NumberFormat('fr-FR',{style:'currency',currency:c}).formatToParts(1).find(x=>x.type==='currency');return p?p.value:c}catch(x){return c}}};
+const F={};CODES.forEach(c=>F[c]={s:csym(c),n:cname(c)});
+(function(){const sel=$('cur');if(!sel)return;const was=sel.value||'EUR';const top=['EUR','USD','GBP','CHF','CAD','MAD','DZD','TND','SAR','AED','TRY','XOF','XAF'];
+ const o=c=>'<option value="'+c+'">'+F[c].n+' ('+c+(F[c].s!==c?', '+F[c].s:'')+')</option>';
+ const rest=CODES.filter(c=>!top.includes(c)).sort((a,b)=>F[a].n.localeCompare(F[b].n,'fr'));
+ sel.innerHTML='<optgroup label="Les plus utilisées">'+top.map(o).join('')+'</optgroup><optgroup label="Toutes les devises (A → Z)">'+rest.map(o).join('')+'</optgroup>';
+ let saved=null;try{saved=localStorage.getItem('bt-zakat-devise')}catch(e){}sel.value=F[saved]?saved:(F[was]?was:'EUR');
+ sel.addEventListener('change',()=>{try{localStorage.setItem('bt-zakat-devise',sel.value)}catch(e){}})})();
 const fmt=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const cur=()=>$('cur').value, sym=()=>F[cur()].s;
-const money=n=>fmt(n)+' '+sym();
+const cur=()=>F[$('cur').value]?$('cur').value:'EUR', eff=()=>rate()!=null?cur():'EUR', sym=()=>F[eff()].s;
+const dec=()=>{try{return new Intl.NumberFormat('fr-FR',{style:'currency',currency:eff()}).resolvedOptions().maximumFractionDigits}catch(e){return 2}};
+const money=n=>{const d=dec();return n.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+sym()};
 let gunit='val',P=null;
 /* dernier cours connu (30/11/2026, gold-api.com) si le site de cours ne répond pas */
 const LAST={gUSD:125.36,sUSD:1.477,eur:.86,t:'2026-11-30T22:00:00Z'};
-const pr=()=>{const k=cur()==='EUR'?P.eur:1;return{pg:P.gUSD*k,ps:P.sUSD*k}};
+/* taux de change (1 USD = x devise) : open.er-api.com (toutes devises, gratuit), sinon frankfurter.dev ; gardés 12 h en cache */
+let FX=null,FXT='',FXnote='';
+const rate=()=>{const c=cur();if(c==='USD')return 1;if(FX&&FX[c]>0)return FX[c];if(c==='EUR')return (P&&P.eur)||LAST.eur;return null};
+const pr=()=>{let k=rate();if(k==null){k=(P&&P.eur)||LAST.eur;FXnote=' Taux de change indisponible pour '+cur()+' : montants affichés en euros.'}else FXnote='';return{pg:P.gUSD*k,ps:P.sUSD*k}};
+async function rates(){let c=null;try{c=JSON.parse(localStorage.getItem('bt-zakat-fx')||'null')}catch(e){}
+ if(c&&c.r&&Date.now()-c.at<12*3600e3){FX=c.r;FXT=c.src;return}
+ const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+ try{const r=await j('https://open.er-api.com/v6/latest/USD');if(r.result!=='success'||!r.rates)throw 0;FX=r.rates;FXT='open.er-api.com'}
+ catch(e){try{const r=await j('https://api.frankfurter.dev/v1/latest?base=USD');FX=Object.assign({USD:1},r.rates);FXT='frankfurter.dev (BCE)'}catch(x){if(c&&c.r){FX=c.r;FXT=c.src+', dernier taux connu'}return}}
+ try{localStorage.setItem('bt-zakat-fx',JSON.stringify({r:FX,src:FXT,at:Date.now()}))}catch(e){}}
 function calc(){const v=id=>Math.max(0,parseFloat($(id).value)||0);
  if(!P)return;const {pg,ps}=pr();
  const metal=gunit==='g'?v('gold')*pg:v('gold');
@@ -73,15 +94,16 @@ function calc(){const v=id=>Math.max(0,parseFloat($(id).value)||0);
  const st=$('zst');if(net===0){st.className='st no';st.textContent='Renseignez vos avoirs'}else if(due>0){st.className='st ok';st.textContent='Nisab atteint : la zakât est due'}else{st.className='st no';st.textContent='Nisab non atteint : pas de zakât due'}}
 function showP(note){const {pg,ps}=pr(),u=sym()+'/g',d=new Date(P.t);
  const when=isNaN(d)?'':d.toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
- $('zprice').textContent='Or : '+fmt(pg)+' '+u+' · Argent : '+fmt(ps)+' '+u+(note||(', selon gold-api.com, mis à jour le '+when+'.'));calc()}
-async function prices(){const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const fxs=eff()==='USD'?'':(FXT?' Conversion en '+eff()+' : '+FXT+'.':' Conversion en euros : dernier taux connu.');
+ $('zprice').textContent='Or : '+fmt(pg)+' '+u+' · Argent : '+fmt(ps)+' '+u+(note||(', selon gold-api.com, mis à jour le '+when+'.'))+fxs+FXnote;calc()}
+async function prices(){const fxp=rates();const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
  let c=null;try{c=JSON.parse(localStorage.getItem('bt-zakat-cours')||'null')}catch(e){}
  try{const [g,s]=await Promise.all([j('https://api.gold-api.com/price/XAU'),j('https://api.gold-api.com/price/XAG')]);
   if(!(g.price>0&&s.price>0))throw 0;
-  let eur=null;try{const r=await j('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR');eur=r.rates.EUR}catch(e){}
+  await fxp;const eur=FX&&FX.EUR>0?FX.EUR:null;
   P={gUSD:g.price/OZ,sUSD:s.price/OZ,eur:eur||(c&&c.eur)||LAST.eur,t:g.updatedAt||new Date().toISOString()};
   try{localStorage.setItem('bt-zakat-cours',JSON.stringify(P))}catch(e){}showP()}
- catch(e){P=c&&c.gUSD?c:LAST;const d=new Date(P.t);
+ catch(e){await fxp;P=c&&c.gUSD?c:LAST;const d=new Date(P.t);
   showP(', dernier cours connu ('+(isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+') : gold-api.com ne répond pas pour le moment.')}}
 document.querySelectorAll('.zform input,.zform select').forEach(e=>e.addEventListener('input',calc));
 $('cur').addEventListener('change',()=>P&&showP());

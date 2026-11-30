@@ -106,7 +106,7 @@ document.querySelectorAll('#index .ix-more').forEach((a,k)=>{const ix=a.previous
  [...ix.children].forEach(c=>{if(!c.classList.contains('ix-i')&&!c.classList.contains('ix-l')&&c.querySelector&&c.querySelector('.ix-i')&&![...c.querySelectorAll('.ix-i')].some(i=>!i.classList.contains('xh')))c.classList.add('xh')});
  const lab0=a.textContent.replace(/\s*↓\s*$/,'').replace(/\s*\(\d+\)$/,'');const lab=lab0+' ('+total+') ↓';a.textContent=lab;
  a.setAttribute('role','button');a.setAttribute('tabindex','0');a.setAttribute('aria-expanded','false');
- const tog=e=>{e.preventDefault();e.stopImmediatePropagation();const shut=ix.classList.toggle('coll');a.textContent=shut?lab:'Réduire la liste ↑';a.setAttribute('aria-expanded',String(!shut));a.style.display='';
+ const tog=e=>{e.preventDefault();e.stopImmediatePropagation();const shut=ix.classList.toggle('coll');a.textContent=shut?lab0+' ('+ix.querySelectorAll('.ix-i').length+') ↓':'Réduire la liste ↑';a.setAttribute('aria-expanded',String(!shut));a.style.display='';
   if(shut){const r=ix.getBoundingClientRect();if(r.top<0)scrollTo({top:scrollY+r.top-100})}};
  a.addEventListener('click',tog);a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tog(e)})});
 
