@@ -9,7 +9,8 @@ const PAGE_INIT={
  'api.js':'btApiInit',
  'hero-scene.js':'btHeroInit',
  'galerie.js':'btGalerieInit',
- 'paiement-ui.js':'btPaiementInit'
+ 'paiement-ui.js':'btPaiementInit',
+ 'simulateur.js':'btSimInit'
 };
 const SKIN_ID='bt-persist-skin';
 const SKIN=`#bt-dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:39;width:min(560px,calc(100% - 24px));display:none}
@@ -111,7 +112,11 @@ function runPageScripts(doc){
    if(PERM.test(src)||/site\.js$/.test(src))return;
    const hook=PAGE_INIT[file];
    if(hook&&typeof window[hook]==='function'){window[hook]();return}
-   if(hook){/* script déjà chargé, init pas encore exposé : on retente après un tick */setTimeout(()=>{if(typeof window[hook]==='function')window[hook]()},0);return}
+   if(hook){
+    /* script jamais chargé (page d'arrivée différente) : on l'injecte ; il s'initialise seul au chargement */
+    if(!document.querySelector('script[data-bt-lazy="'+file+'"]')){     const ns=document.createElement('script');ns.src=src;ns.async=false;ns.dataset.btLazy=file;document.body.appendChild(ns);return}
+    /* script déjà chargé, init pas encore exposé : on retente après un tick */
+    setTimeout(()=>{if(typeof window[hook]==='function')window[hook]()},0);return}
    return;
   }
   const code=s.textContent;if(!code||!code.trim())return;

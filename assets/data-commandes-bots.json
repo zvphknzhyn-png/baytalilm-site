@@ -1,0 +1,324 @@
+{
+ "genere_le": "2026-11-25",
+ "sources": {
+  "discord": "/workspace/moderation/community/dm_commands.js (COMMANDS), jeu.js, radio/commands_def.js, vitrine.js + premium.json (gating), sorties produites par les vraies fonctions de formatage (fmtHadith, fmtDua, fmtLesson, randomVerse, salat, commandesEmbed, premium_ext.payload, jeu.boardPayload)",
+  "telegram": "workflow n8n 4OUwxPkUUwuAxIhX version ae6b7714 (nœud « Quelle commande ? », textes des nœuds Telegram et codes de formatage) + workflow EM7wJHKrwRliVJxh (menu Premium, premium_n8n/code/menu.js)"
+ },
+ "acces": {
+  "discord": "💎 = /radio et /jeu réservés aux abonnés (premium.json > vitrine.commandesPremium). /hadith /coran /dua /apprentissage /salat /jeu comptent dans la limite gratuite de 15 commandes/jour en MP ; illimité avec Premium. Propriétaire et staff jamais bloqués.",
+  "telegram": "💎 = /hadith /dua /apprentissage /jeu (contrôle « Abonné Premium ? » du workflow). Libres : /start /stop /coran /salat /help /commandes /premium."
+ },
+ "alias_telegram": {
+  "/verset /quran /ayah": "/coran",
+  "/doua /duaa /invocation": "/dua",
+  "/horaires /prieres /priere /prière": "/salat",
+  "/lecon /leçon": "/apprentissage",
+  "/cmds /aide": "/commandes"
+ },
+ "discord": [
+  {
+   "cmd": "/commandes",
+   "desc": "📋 Toutes les commandes du bot et comment les utiliser",
+   "acces": "gratuit",
+   "ou": "serveur + MP",
+   "exemple": {
+    "type": "embed",
+    "title": "📋 Commandes de BAYT AL-ILM",
+    "description": "Tout ce que tu peux faire avec le bot, en message privé et sur les serveurs.",
+    "fields": [
+     {
+      "name": "🕌 Essentiel",
+      "value": "`/commandes` — cette liste\n`/salat` — horaires de prière de ta ville (ex. `/salat ville:Paris`)"
+     },
+     {
+      "name": "📻 Radio Coran 24h/24",
+      "value": "`/radio` — rejoindre Quran Radio, ou écouter une radio en direct / une radio thématique dans ton navigateur · 💎"
+     },
+     {
+      "name": "📖 Coran & savoir",
+      "value": "`/coran` — un verset, en arabe et en français\n`/hadith` — un hadith authentique, avec sa source\n`/dua` — une invocation\n`/apprentissage` — une courte leçon"
+     },
+     {
+      "name": "🎮 Jeux",
+      "value": "`/jeu` — les mini-jeux, rien que pour toi · 💎\n📖 Devine la sourate · 🧩 Complète le verset · 🕵️ Qui suis-je ? · 📜 Quiz hadith & sîra · ✅ Vrai ou faux"
+     },
+     {
+      "name": "💎 Premium",
+      "value": "`/premium` — abonnements, crédits et ton statut\n💎 `/radio` — Radio Coran 24h/24, 472 stations\n💎 `/jeu` — mini-jeux et classement\n💎 **Modération intelligente** — IA multilingue, suppression des cas graves, réglages\n💎 **Annonces paramétrables** — salon, 🔔 MP, YouTube & Twitch\n💎 **Usage illimité** — plus de limite de 15 commandes/jour en MP\n-# 💎 = avec abonnement · `/premium` pour s’abonner"
+     },
+     {
+      "name": "✉️ Contact",
+      "value": "`/abonnement` — les annonces en MP (membres du serveur BAYT AL-ILM)\n`/contact` — écrire à l’administrateur, il te répond ici"
+     }
+    ],
+    "color": "#1B4D3E",
+    "footer": "Bayt Al-Ilm · بيت العلم"
+   }
+  },
+  {
+   "cmd": "/salat ville:Paris",
+   "desc": "🕌 Horaires de prière (option ville)",
+   "acces": "gratuit",
+   "ou": "serveur + MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "🕌 **Horaires de prière · Paris, France**\n*mercredi 25 novembre 2026 · 15 Joumâdâ al-âkhira 1448*\n```\nFajr             06:59\nLever du soleil  08:14\nDhuhr            12:38\nAsr              14:42\nMaghrib          17:00\nIsha             18:15\n```\n📌 Source : Aladhan"
+   }
+  },
+  {
+   "cmd": "/coran",
+   "desc": "📖 Un verset du Coran",
+   "acces": "gratuit",
+   "ou": "serveur + MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "📖 **Allah ﷻ dit dans Son livre :**\n\n> « وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ ﴿٤﴾ »\n\n> « Et ceux à qui le Livre a été donné ne se sont divisés qu'après que la preuve leur fut venue. »\n↳ 📌 Sourate Al-Bayyina (98:4)"
+   }
+  },
+  {
+   "cmd": "/hadith",
+   "desc": "📜 Un hadith authentique",
+   "acces": "gratuit (15 commandes/jour en MP, illimité avec 💎)",
+   "ou": "MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "📜 **Hadith du Prophète ﷺ**\n\nقال رسول الله ﷺ :\n> « إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى »\n\n*Le Messager d’Allah ﷺ a dit :*\n> « Les actions ne valent que par les intentions, et chacun n’aura que ce qu’il a eu l’intention de faire. »\n↳ 📌 Al-Bukhârî (1) et Muslim (1907)"
+   }
+  },
+  {
+   "cmd": "/dua",
+   "desc": "🤲 Une invocation",
+   "acces": "gratuit (15 commandes/jour en MP, illimité avec 💎)",
+   "ou": "MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "🤲 **Invocation**\n\n> « رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ »\n\n> « Notre Seigneur, accorde-nous une belle part dans ce monde et une belle part dans l’au-delà, et protège-nous du châtiment du Feu. »\n↳ 📌 Sourate Al-Baqara (2:201)"
+   }
+  },
+  {
+   "cmd": "/apprentissage",
+   "desc": "🌿 Une courte leçon",
+   "acces": "gratuit (15 commandes/jour en MP, illimité avec 💎)",
+   "ou": "MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "🌿 **Leçon — L’intention précède l’acte**\n\nToute œuvre, même petite, prend sa valeur auprès d’Allah par l’intention. Avant d’agir, on s’arrête un instant : « Est-ce pour Allah ? » Cette habitude, reprise chaque jour, transforme les gestes ordinaires en adoration.\n\n↳ 📌 D’après le hadith : « Les actions ne valent que par les intentions. » (Al-Bukhârî 1, Muslim 1907)"
+   }
+  },
+  {
+   "cmd": "/jeu",
+   "desc": "🎮 Mini-jeux islamiques : ouvre le tableau des jeux",
+   "acces": "💎",
+   "ou": "serveur + MP",
+   "exemple": {
+    "type": "embed",
+    "title": "🎮 Mini-jeux · Bayt Al-Ilm · بيت العلم",
+    "description": "📖 **Devine la sourate**\nUn verset s’affiche : trouve de quelle sourate il vient.\n\n🧩 **Complète le verset**\nTrouve la suite d’un verset, ou le verset suivant, parmi 4.\n\n🕵️ **Qui suis-je ?**\nDes indices sur un prophète ou un compagnon : réponds le plus tôt possible.\n\n📜 **Quiz hadith & sîra**\nCompagnons, narrateurs, prophètes et salaf.\n\n✅ **Vrai ou faux**\nLe Prophète ﷺ a-t-il vraiment dit cela ?",
+    "fields": [],
+    "color": "#1F8B4C",
+    "footer": null
+   }
+  },
+  {
+   "cmd": "/radio start",
+   "desc": "▶️ Lancer la radio dans le salon vocal du serveur (en MP : rejoindre Quran Radio ou écouter une radio en direct)",
+   "acces": "💎",
+   "ou": "serveur + MP (start seul en MP)",
+   "exemple": {
+    "type": "embed",
+    "title": "📻 Radio Coran 24h/24",
+    "description": "Deux façons d’écouter le Coran depuis ta conversation avec le bot.",
+    "fields": [
+     {
+      "name": "🎧 Écouter avec la communauté",
+      "value": "La radio du serveur BAYT AL-ILM, dans le salon **Quran Radio** (membres du serveur)."
+     },
+     {
+      "name": "📻 Écouter seul, ici — 118 radios en direct",
+      "value": "Choisis une radio dans le menu : le bouton **▶️ Écouter** ouvre le direct dans ton navigateur ou le lecteur de ton téléphone."
+     }
+    ],
+    "color": "#1B4D3E",
+    "footer": "Bayt Al-Ilm · بيت العلم  ·  visible par toi seul",
+    "note": "réponse en MP ; sur un serveur, la radio démarre dans le salon vocal"
+   }
+  },
+  {
+   "cmd": "/radio stop",
+   "desc": "⏹️ Arrêter la radio du serveur",
+   "acces": "💎",
+   "ou": "serveur",
+   "exemple": null
+  },
+  {
+   "cmd": "/radio relance",
+   "desc": "🔄 Relancer la radio si le son ou le menu bloque",
+   "acces": "💎",
+   "ou": "serveur",
+   "exemple": null
+  },
+  {
+   "cmd": "/radio switch",
+   "desc": "🔁 Changer de station : 📻 radio live, 📜 radios thématiques, 💿 Coran complet, 🔎 recherche, ⭐ favoris (option id : nom ou numéro)",
+   "acces": "💎",
+   "ou": "serveur",
+   "exemple": {
+    "type": "embed",
+    "title": "📻 Radio Coran 24h/24 — Choisis ce que tu veux écouter",
+    "description": "📻 **Radio live** — 127 radios en direct, en continu.\n📜 **Radios thématiques** — 46 radios : tafsir, hadith, sîra, traductions, adhkar…\n💿 **Coran complet** — 298 récitations, sourate par sourate : choisis le récitateur, puis la sourate de départ.\n🔎 **Rechercher** — tape un nom (même partiel, sans accents) pour trouver un récitateur ou un thème.\n⭐ **Favoris** — garde tes stations préférées (10 max) et retrouve-les en un clic.",
+    "color": "#1B4D3E",
+    "footer": "Menu visible par toi seul · un changement toutes les 30 s"
+   }
+  },
+  {
+   "cmd": "/contact message:…",
+   "desc": "🆘 Écrire à l'administrateur",
+   "acces": "gratuit",
+   "ou": "serveur + MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "✅ **Message transmis**\nL’administrateur te répondra ici, en message privé."
+   }
+  },
+  {
+   "cmd": "/abonnement",
+   "desc": "🔔 Annonces de BAYT AL-ILM en MP (membres du serveur)",
+   "acces": "gratuit",
+   "ou": "MP",
+   "exemple": {
+    "type": "message",
+    "markdown": "🔔 Abonne-toi pour recevoir chaque annonce en message privé. (après le bouton : ✅ Tu es abonné aux annonces. Tu recevras chaque nouvelle annonce en message privé.)"
+   }
+  },
+  {
+   "cmd": "/premium",
+   "desc": "💎 Premium : abonnements, crédits et ton statut",
+   "acces": "gratuit",
+   "ou": "serveur + MP",
+   "exemple": {
+    "type": "embed",
+    "title": "💎 BAYT AL-ILM Premium",
+    "description": "⭐ Statut : gratuit\n🪙 Crédits : **0**\n\n**Premium mensuel** — 6,99 € / mois · 7 jours gratuits\n**Premium annuel** — 58,99 € / an · 7 jours gratuits · +5000 crédits / an\n**Investisseur à vie** — 149,99 € une fois · illimité · +15000 crédits · badge\n**Crédits** — 300 = 1,99 € · 700 = 2,99 € · 1500 = 5,99 € (1 commande = 1 crédit)\n\nAu paiement, écris ton pseudo Discord : **ton_pseudo**. L’activation est automatique (environ 1 minute).\n-# Paiement sécurisé par Stripe. Sur Telegram, /premium propose aussi le paiement en Stars.",
+    "fields": [],
+    "color": "#C9A227",
+    "footer": null
+   }
+  }
+ ],
+ "telegram": [
+  {
+   "cmd": "/start",
+   "desc": "🔔 Recevoir les rappels en privé",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "🤝 <b>Bienvenue</b>\n\nالسلام عليكم ورحمة الله وبركاته\n\nLes rappels quotidiens de <b>Bayt Al-Ilm</b> arrivent ici, en plus du canal.\n\n💎 <b>Premium</b> : hadith, dua, leçons, mini-jeux et radio. Mensuel, annuel ou à vie, en Telegram Stars ou par carte.\nAppuie sur le bouton ci-dessous, ou tape /premium.\n\n/commandes — la liste\n/stop — arrêter les rappels"
+   }
+  },
+  {
+   "cmd": "/stop",
+   "desc": "🔕 Arrêter les rappels",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "🔕 <b>Rappels arrêtés</b>\n\nTu ne recevras plus les rappels en privé.\nTu peux toujours suivre le canal, X et le Discord.\n\nPour les réactiver : /start"
+   }
+  },
+  {
+   "cmd": "/commandes",
+   "desc": "📋 Liste des commandes",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "📋 <b>Commandes</b>\n\n<b>Rappels</b>\n/start — rappels quotidiens en privé\n/stop — arrêter les rappels\n\n<b>Libres</b>\n/coran — un verset\n/salat — horaires de prière\n\n<b>Premium</b> 💎 (réservé aux abonnés)\n/hadith — un hadith\n/dua — une invocation\n/apprentissage — une courte leçon\n/jeu — 🎮 mini-jeux\n/premium — abonnements et crédits (Stars ou carte)\n\n<b>Aide</b>\n/help — écrire à l’administrateur\n/commandes — cette liste\n\nLes réponses à /hadith, /coran, /dua, /salat et /apprentissage sont conservées."
+   }
+  },
+  {
+   "cmd": "/coran",
+   "desc": "📖 Un verset du Coran",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "📖 <b>Verset du jour</b>\n\nقال الله ﷻ :\n<blockquote>« وَمَا تَفَرَّقَ ٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ إِلَّا مِنۢ بَعْدِ مَا جَآءَتْهُمُ ٱلْبَيِّنَةُ »</blockquote>\n<i>Allah ﷻ dit :</i>\n<blockquote>Et ceux à qui le Livre a été donné ne se sont divisés qu'après que la preuve leur fut venue.</blockquote>\n📌 Sourate Al-Bayyina (98:4)"
+   }
+  },
+  {
+   "cmd": "/salat Paris",
+   "desc": "🕌 Horaires de prière (ville ou position partagée)",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "🕌 <b>Horaires de prière</b> · Paris, France\nmercredi 25 novembre 2026\n\n<pre>Fajr             06:59\nLever du soleil  08:14\nDhuhr            12:38\nAsr              14:42\nMaghrib          17:00\nIsha             18:15</pre>\n📌 Source : Aladhan"
+   }
+  },
+  {
+   "cmd": "/hadith",
+   "desc": "📜 Un hadith authentique",
+   "acces": "💎",
+   "exemple": {
+    "type": "message",
+    "html": "📜 <b>Hadith</b>\n\nقال رسول الله ﷺ :\n<blockquote>« إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى »</blockquote>\n<i>Le Messager d’Allah ﷺ a dit :</i>\n<blockquote>Les actions ne valent que par les intentions, et chacun n’aura que ce qu’il a eu l’intention de faire.</blockquote>\n📌 Al-Bukhârî (1) et Muslim (1907)"
+   }
+  },
+  {
+   "cmd": "/dua",
+   "desc": "🤲 Une invocation",
+   "acces": "💎",
+   "exemple": {
+    "type": "message",
+    "html": "🤲 <b>Invocation</b>\n\n<blockquote>« رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ »</blockquote>\n<blockquote><i>Notre Seigneur, accorde-nous une belle part dans ce monde et une belle part dans l’au-delà, et protège-nous du châtiment du Feu.</i></blockquote>\nSourate Al-Baqara (2:201)"
+   }
+  },
+  {
+   "cmd": "/apprentissage",
+   "desc": "🌿 Une courte leçon",
+   "acces": "💎",
+   "exemple": {
+    "type": "message",
+    "html": "🌿 <b>Leçon</b>\n\n<b>L’intention précède l’acte</b>\nToute œuvre, même petite, prend sa valeur auprès d’Allah par l’intention. Avant d’agir, on s’arrête un instant : « Est-ce pour Allah ? » Cette habitude, reprise chaque jour, transforme les gestes ordinaires en adoration.\n📌 D’après le hadith : « Les actions ne valent que par les intentions. » (Al-Bukhârî 1, Muslim 1907)"
+   }
+  },
+  {
+   "cmd": "/jeu",
+   "desc": "🎮 Mini jeux",
+   "acces": "💎",
+   "exemple": {
+    "type": "message",
+    "html": "🎮 <b>Mini-jeux · Bayt Al-Ilm · بيت العلم</b>\n\n📖 <b>Devine la sourate</b>\nUn verset s’affiche : trouve de quelle sourate il vient.\n\n🧩 <b>Complète le verset</b>\nTrouve la suite d’un verset, ou le verset suivant, parmi 4.\n\n🕵️ <b>Qui suis-je ?</b>\nDes indices sur un prophète ou un compagnon : trouve qui c’est avec le moins d’indices possible.\n\n📅 <b>Quiz du jour</b>\nUne question par jour, la même pour tous. Une seule réponse par 24 h.\n\n📜 <b>Quiz hadith & sîra</b>\nCompagnons, narrateurs, prophètes et salaf.\n\n✅ <b>Vrai ou faux</b>\nLe Prophète ﷺ a-t-il vraiment dit cela ?\n\nChoisis un jeu 👇"
+   },
+   "boutons": [
+    "📖 Devine la sourate",
+    "🧩 Complète le verset",
+    "🕵️ Qui suis-je ?",
+    "📅 Quiz du jour",
+    "📜 Quiz hadith & sîra",
+    "✅ Vrai ou faux"
+   ]
+  },
+  {
+   "cmd": "/premium",
+   "desc": "💎 Abonnements et crédits (Stars ou carte)",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "💎 <b>BAYT AL-ILM Premium</b>\n⭐ Statut : pas encore abonné\n\n• <b>Mensuel</b> : 6,99 € / mois\n• <b>Annuel</b> : 58,99 € / an\n• <b>À vie</b> : 149,99 €\n7 jours gratuits sur le mensuel et l’annuel (par carte).\n🪙 <b>Crédits</b> dès 1,99 €.\n\nPaiement en Telegram Stars ⭐ ou par carte 💳. Choisis 👇"
+   },
+   "boutons": [
+    "💎 Mensuel",
+    "💎 Annuel",
+    "💎 À vie",
+    "🪙 Crédits"
+   ]
+  },
+  {
+   "cmd": "/help",
+   "desc": "🆘 Écrire à l’administrateur",
+   "acces": "gratuit",
+   "exemple": {
+    "type": "message",
+    "html": "🆘 <b>Contacter l’administrateur</b>\n\nÉcris ton message ici, je le transmets à l’administrateur."
+   }
+  }
+ ],
+ "note": "Exemples : textes réellement produits par le bot (hadith/dua/leçon = 1re entrée de la banque ; verset tiré au hasard ; horaires Paris du 25/11/2026 via Aladhan). Discord en markdown Discord (embeds = type embed), Telegram en HTML Telegram."
+}
