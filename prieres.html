@@ -327,17 +327,22 @@ function qLoop(){if(!needle.isConnected){qraf=0;return}const nT=bear-(heading||0
 function kick(){if(!qraf)qraf=requestAnimationFrame(qLoop)}
 /* boussole : on la fait tourner au doigt ou à la souris comme une roue (avec inertie) ; l'aiguille reste sur la qibla par rapport au cadran */
 (function(){const svg=document.getElementById('qsvg');if(!svg)return;svg.style.touchAction='none';svg.style.cursor='grab';
+ svg.style.userSelect='none';svg.style.webkitUserSelect='none';svg.style.webkitTouchCallout='none';
+ /* pendant le glissé et l'inertie : animations de flottement/halo en pause et filtres de lueur suspendus (Safari les recalcule à chaque image, d'où les saccades), rétablis à l'arrêt */
+ const box=svg.closest('.qcomp'),glow=[...svg.querySelectorAll('[filter]')].map(n=>[n,n.getAttribute('filter')]),halo=svg.querySelector('.qhalo');let fastOn=false;
+ const fast=on=>{if(fastOn===on)return;fastOn=on;const ps=on?'paused':'';if(box)box.style.animationPlayState=ps;svg.style.animationPlayState=ps;if(halo)halo.style.animationPlayState=ps;
+  if(on)svg.style.setProperty('filter','none','important');else svg.style.removeProperty('filter');glow.forEach(([n,f])=>on?n.removeAttribute('filter'):n.setAttribute('filter',f));[needle,dial].forEach(g=>{g.style.transition='none';g.style.willChange=on?'transform':''})};
  let id=null,last=0,lt=0,v=0,ir=0;
  const ang=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
  const setH=x=>{heading=((x%360)+360)%360;if(ST){dAng=-heading;nAng=bear-heading}kick()};
- svg.addEventListener('pointerdown',e=>{if(sensing||id!==null)return;id=e.pointerId;qDrag=true;cancelAnimationFrame(ir);last=ang(e);lt=performance.now();v=0;try{svg.setPointerCapture(id)}catch(x){}svg.style.cursor='grabbing';e.preventDefault();kick()});
+ svg.addEventListener('pointerdown',e=>{if(sensing||id!==null)return;id=e.pointerId;qDrag=true;cancelAnimationFrame(ir);last=ang(e);lt=performance.now();v=0;try{svg.setPointerCapture(id)}catch(x){}svg.style.cursor='grabbing';fast(true);e.preventDefault();kick()});
  svg.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[];const ev=L.length?L[L.length-1]:e;
   /* écart d'angle autour du centre, toujours ramené entre -180° et 180° : aucun saut au passage 0/360 */
   const a=ang(ev),now=performance.now(),d=sdiff(last,a),dt=Math.max(1,now-lt);last=a;lt=now;
   const w=Math.min(1,dt/40);v=v*(1-w)+(d*16.67/dt)*w;setH((heading||0)-d)});
- const up=e=>{if(e.pointerId!==id)return;id=null;svg.style.cursor='grab';if(ST){qDrag=false;return}if(performance.now()-lt>70)v=0;v=Math.max(-18,Math.min(18,v));
-  let pt=performance.now();const spin=t=>{const dt=Math.min(64,t-pt)/16.67;pt=t;if(Math.abs(v)<.03||id!==null){if(id===null){qDrag=false;kick()}return}setH((heading||0)-v*dt);v*=Math.pow(.93,dt);ir=requestAnimationFrame(spin)};ir=requestAnimationFrame(spin)};
- svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('lostpointercapture',e=>{if(e.pointerId===id){id=null;qDrag=false}});
+ const up=e=>{if(e.pointerId!==id)return;id=null;svg.style.cursor='grab';if(ST){qDrag=false;fast(false);return}if(performance.now()-lt>100)v=0;v=Math.max(-18,Math.min(18,v));
+  let pt=performance.now();const spin=t=>{const dt=Math.min(64,t-pt)/16.67;pt=t;if(Math.abs(v)<.03||id!==null){if(id===null){qDrag=false;fast(false);kick()}return}setH((heading||0)-v*dt);v*=Math.pow(.95,dt);ir=requestAnimationFrame(spin)};ir=requestAnimationFrame(spin)};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);svg.addEventListener('lostpointercapture',e=>{if(e.pointerId===id){id=null;qDrag=false;fast(false)}});
 })();
 function setCity(c){city=c;const b=bearing(c,KAABA),km=dist(c,KAABA);bear=b;
  $('#gcity').textContent=c.name;$('#gcoord').textContent=c.lat.toFixed(3)+'° , '+c.lng.toFixed(3)+'°';$('#gtz').textContent=(c.tz||'—').replace('_',' ');$('#gdist').textContent=fmt(km)+' km';$('#gqib').textContent=b.toFixed(1)+'° ('+card(b)+')';

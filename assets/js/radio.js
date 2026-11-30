@@ -77,10 +77,28 @@ function elFull(){
 function paused(b){const P=document.getElementById('player');if(P)P.classList.toggle('paused',b);syncCompactIcons(!b)}
 function setState(txt){const e=elFull();if(e&&e.pst)e.pst.textContent=txt}
 
+/* état de lecture gardé d'une page à l'autre (et après un rechargement) : station, sourate, position, lecture en cours */
+let pendingSeek=null,leaving=false,lastSave=0;
+function readState(){let a=null,b=null;try{a=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}try{b=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+ if(a&&b)return (b.at||0)>(a.at||0)?b:a;return a||b}
 function persist(){
  if(!cur)return;
- try{sessionStorage.setItem(SK,JSON.stringify({id:cur.id,trk,t:audio.currentTime||0,vol,play:(blocked||!audio.paused)&&!audio.error,mode:isLive(cur)?'l':'p'}))}catch(e){}
+ const live=isLive(cur),t=pendingSeek&&pendingSeek.s===cur?pendingSeek.t:(audio.currentTime||0);
+ const st={id:cur.id,type:live?'l':'p',mode:live?'l':'p',trk,surah:tracks&&tracks[trk]||null,t:live?0:t,vol,play:(blocked||mutedAuto||!audio.paused)&&!audio.error,at:Date.now(),n:cur.n,a:cur.a||'',sub:live?'':subText()};
+ const j=JSON.stringify(st);lastSave=performance.now();
+ try{sessionStorage.setItem(SK,j)}catch(e){}try{localStorage.setItem(SK,j)}catch(e){}
 }
+const bye=()=>{if(leaving)return;persist();leaving=true};
+addEventListener('pagehide',bye);addEventListener('beforeunload',bye);
+addEventListener('pageshow',ev=>{leaving=false;if(ev.persisted&&cur)persist()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist()});
+/* affichage immédiat de la station et de la sourate mémorisées (avant le chargement des données) : pas de station par défaut qui clignote */
+(function paintSaved(){const st=readState();if(!st||!st.n)return;const P=document.getElementById('player');if(!P)return;
+ const q=c=>P.querySelector(c),live=st.type==='l';P.dataset.mode=live?'live':'pl';
+ if(q('.pname'))q('.pname').textContent=st.n;if(q('.pname-ar'))q('.pname-ar').textContent=st.a||'';
+ if(q('.pmeta'))q('.pmeta').textContent='Station n° '+st.id+(live?' · radio 24h/24':' · Coran préenregistré');
+ if(q('.psub')&&st.sub)q('.psub').textContent='En cours : '+st.sub;if(q('.t2')&&!live)q('.t2').textContent=fmt(st.t||0);
+ const b=q('.pstate');if(b){b.classList.toggle('bdg-live',live);b.classList.toggle('bdg-pre',!live)}})();
 /* Lecture bloquée par le navigateur (Safari/iOS après un changement de page) : on garde l'intention
    de lecture et on relance au premier geste de l'utilisateur, n'importe où sur la page. */
 let blocked=false;
@@ -96,7 +114,7 @@ function loadSrc(url){audio.preload='auto';audio.src=url;arm();const p=audio.pla
  const fail=()=>{audio.muted=false;mutedAuto=false;blocked=true;paused(false);setState('Touchez la page pour lancer la radio');persist();syncCompact()};
  if(q&&q.then)q.then(()=>{mutedAuto=true;setState('Son coupé : touchez la page pour l’activer')}).catch(fail);else fail()})}
 
-async function startStation(s,autoplay){
+async function startStation(s,autoplay,opt){opt=opt||{};
  cur=s;errs=0;srcTry=0;trk=0;tracks=null;audio.pause();
  const live=isLive(s);
  const e=elFull();
@@ -114,17 +132,18 @@ async function startStation(s,autoplay){
  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.n,artist:'BAYT AL-ILM',album:live?'Radio en direct':'Coran préenregistré'})}catch(x){}}
  if(live){cands=liveCands(s.u);if(e&&e.psub)e.psub.textContent=(s.f||[]).includes('theme')?'Radio thématique · en direct':'Radio en direct 24h/24';setState(autoplay?'Connexion…':'Prêt à écouter');paused(true);if(autoplay){paused(false);loadSrc(cands[0])}else audio.removeAttribute('src')}
  else{tracks=s.r&&s.r.length?s.r:await ensureTracks(s);if(cur!==s)return;if(!tracks.length){if(e&&e.psub)e.psub.textContent='Aucune sourate disponible';setState('Indisponible');paused(true);syncCompact();return}
-  playTrack(0,autoplay)}
+  let i=0;if(opt.surah!=null&&tracks.indexOf(+opt.surah)>=0)i=tracks.indexOf(+opt.surah);else if(opt.trk>0&&opt.trk<tracks.length)i=opt.trk;
+  playTrack(i,autoplay,opt.t||0)}
  if(onRadio()){try{const u=new URL(location.href);u.searchParams.set('station',s.id);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(x){}}
  persist();syncCompact();
 }
 
-function playTrack(i,autoplay){
+function playTrack(i,autoplay,at){
  const s=cur;if(!s||!tracks)return;
  trk=(i+tracks.length)%tracks.length;const n=tracks[trk];
  const e=elFull();
  if(e&&e.psub)e.psub.textContent='En cours : '+surLabel(n)+(tracks.length>1?`  ·  ${trk+1} sur ${tracks.length}`:'');
- if(e&&e.t2)e.t2.textContent='00:00';if(e&&e.t3)e.t3.textContent='';prog=0;cands=[trackUrl(s,n)];srcTry=0;
+ pendingSeek=at>0?{s,trk,t:at}:null;if(e&&e.t2)e.t2.textContent=fmt(at>0?at:0)||'00:00';if(e&&e.t3)e.t3.textContent='';prog=0;cands=[trackUrl(s,n)];srcTry=0;
  setState(autoplay?'Chargement…':'Prêt à écouter');
  if(autoplay){paused(false);loadSrc(cands[0])}else{paused(true);audio.src=cands[0];audio.preload='metadata'}
  persist();syncCompact();
@@ -287,10 +306,12 @@ let wd=0;function arm(){clearTimeout(wd);const me=cur,src=audio.getAttribute('sr
 audio.addEventListener('waiting',()=>{if(!audio.paused){setState('Mise en mémoire…');arm()}});
 audio.addEventListener('canplay',()=>{clearTimeout(wd)});
 audio.addEventListener('stalled',()=>{if(!audio.paused&&isLive(cur))arm()});
-audio.addEventListener('pause',()=>{if(!audio.ended){paused(true);setState('En pause')}persist();syncCompact()});
+audio.addEventListener('pause',()=>{if(leaving)return;/* pause imposée par le départ de la page : on garde l'intention de lecture */if(!audio.ended){paused(true);setState('En pause')}persist();syncCompact()});
 audio.addEventListener('play',()=>{paused(false);syncCompact()});
-audio.addEventListener('loadedmetadata',()=>{if(!isLive(cur)&&isFinite(audio.duration)){const e=elFull();if(e&&e.t3)e.t3.textContent=fmt(audio.duration)}});
-audio.addEventListener('timeupdate',()=>{if(scrub)return;if(cur&&!isLive(cur)&&audio.duration){prog=audio.currentTime/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(audio.currentTime);if(e&&e.t3)e.t3.textContent=fmt(audio.duration);persist()}});
+function applySeek(){if(!pendingSeek||pendingSeek.s!==cur||pendingSeek.trk!==trk||!isFinite(audio.duration)||!audio.duration)return;const t=Math.min(pendingSeek.t,Math.max(0,audio.duration-1));pendingSeek=null;try{audio.currentTime=t}catch(e){}prog=t/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(t)}
+audio.addEventListener('canplay',applySeek);audio.addEventListener('durationchange',applySeek);
+audio.addEventListener('loadedmetadata',()=>{applySeek();if(!isLive(cur)&&isFinite(audio.duration)){const e=elFull();if(e&&e.t3)e.t3.textContent=fmt(audio.duration)}});
+audio.addEventListener('timeupdate',()=>{if(scrub||pendingSeek)return;if(cur&&!audio.paused&&audio.currentTime>0){const e=elFull();if(e&&e.pst&&/Mise en mémoire|Chargement|Connexion|Reconnexion/.test(e.pst.textContent))setState(mutedAuto&&audio.muted?'Son coupé : touchez la page pour l’activer':(isLive(cur)?'En direct':'En lecture'))}if(cur&&!isLive(cur)&&audio.duration){prog=audio.currentTime/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(audio.currentTime);if(e&&e.t3)e.t3.textContent=fmt(audio.duration);if(performance.now()-lastSave>250)persist()}});
 audio.addEventListener('ended',()=>{if(cur&&!isLive(cur))playTrack(trk+1,true)});
 audio.addEventListener('error',()=>{
  if(!cur||!audio.getAttribute('src'))return;
@@ -443,11 +464,14 @@ ensureData().then(async()=>{
  await bind();
  let restored=false;
  try{
-  const raw=sessionStorage.getItem(SK);
-  if(raw){const st=JSON.parse(raw);const s=BYID[st.id];
-   if(s){vol=typeof st.vol==='number'?st.vol:vol;audio.volume=vol;
-    if(st.play){await startStation(s,true);if(!isLive(s)&&st.trk){/* playTrack already 0; jump */}if(!isLive(s)&&st.t>1){const jump=()=>{audio.currentTime=st.t;audio.removeEventListener('loadedmetadata',jump)};audio.addEventListener('loadedmetadata',jump)}restored=true}
-    else if(onRadio()){await startStation(s,true);restored=true}}}
+  const st=readState();const s=st&&BYID[st.id];
+  const want0=onRadio()&&new URLSearchParams(location.search).get('station');
+  if(s&&!(want0&&BYID[want0]&&want0!==s.id)){vol=typeof st.vol==='number'?st.vol:vol;audio.volume=vol;
+   const age=Math.max(0,Date.now()-(st.at||0));
+   /* reprise : même sourate, même position (+ le temps écoulé pendant le changement de page si la lecture continuait) */
+   const t=isLive(s)?0:Math.max(0,(+st.t||0)+(st.play&&age<10*60e3?age/1000:0));
+   const play=st.play&&age<6*3600e3;
+   if(play||onRadio()||!isLive(s)){await startStation(s,play||onRadio(),{trk:st.trk,surah:st.surah,t});restored=true}}
  }catch(e){}
  if(!restored&&onRadio()){
   const want=new URLSearchParams(location.search).get('station')||(location.hash.match(/^#station-(\d+)$/)||[])[1];
