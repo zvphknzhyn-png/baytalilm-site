@@ -109,7 +109,7 @@ if(/^legal/.test(pageOf())){
  if(links.length&&secs.every(Boolean)){const up=()=>{let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});links.forEach((a,i)=>a.classList.toggle('on',i===k))};let upT=0;addEventListener('scroll',()=>{if(!upT)upT=requestAnimationFrame(()=>{upT=0;up()})},{passive:true});up()}
 }
 /* ===== Tableau de bord : navigation interne et actions d'aperçu ===== */
-if(pageOf()==='dashboard'){
+if(pageOf()==='dashboard'&&!window.BaytCompte){ /* le tableau de bord réel est géré par compte.js */
  const card=t=>$$('.card,section').find(c=>{const h=$('h2,h3',c);return h&&new RegExp('^'+t,'i').test(h.textContent.trim())});
  const go=el=>el&&el.scrollIntoView({behavior:'smooth',block:'start'});
  const MAP={'vue d’ensemble':()=>scrollTo({top:0,behavior:'smooth'}),'mes bots':()=>go(card('Activité des bots')),'publications':()=>go(card('Prochaines publications')),'radio':()=>go(card('Stations écoutées')),'tokens api':()=>go(card('Tokens API')),'clés api':()=>go(card('Clé API')),'factures':()=>go(card('Factures')),'paramètres':()=>{const b=$('.pbtn');b&&b.click()},'documentation':()=>{location.href='documentation-api.html'}};

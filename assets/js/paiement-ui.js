@@ -26,7 +26,8 @@ let method='card',discount=0,promo='';
    Stripe Checkout gère lui-même la carte, Apple Pay, Google Pay, le prélèvement SEPA et les codes promo. */
 function checkoutUrl(){const base=STRIPE[offer];if(!base)return '#';let u;try{u=new URL(base)}catch(e){return base}
  const em=(($('#pay-email')||{}).value||'').trim();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))u.searchParams.set('prefilled_email',em);
- if(promo)u.searchParams.set('prefilled_promo_code',promo);u.searchParams.set('locale','fr');return u.toString()}
+ if(promo)u.searchParams.set('prefilled_promo_code',promo);u.searchParams.set('locale','fr');
+ try{const r=window.BaytPayRef&&window.BaytPayRef();if(r)u.searchParams.set('client_reference_id',r)}catch(e){}return u.toString()}
 /* plus de faux champs de carte / IBAN : on explique que la saisie se fait sur la page sécurisée Stripe */
 [['#stripe-card-element','Numéro de carte, date et CVC à saisir sur la page de paiement sécurisée Stripe, qui s’ouvre en cliquant sur « Payer ».'],['#stripe-iban-element','IBAN et mandat SEPA à saisir sur la page de paiement sécurisée Stripe, qui s’ouvre en cliquant sur « Payer ».']].forEach(([id,t])=>{const el=$(id);if(!el)return;const pf=el.closest('.pf')||el;const p=document.createElement('p');p.className='pnote';p.textContent=t;pf.replaceWith(p)});
 function render(){const o=OFFERS[offer];$('#pay-root').dataset.plan=offer;

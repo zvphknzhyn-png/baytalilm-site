@@ -164,16 +164,21 @@ function toggle(){
 let scrub=false;
 function scrubbable(el){
  if(!el||el.dataset.btScrub==='1')return;el.dataset.btScrub='1';
- el.style.touchAction=cur&&isLive(cur)?'':'none';el.style.cursor='pointer';
- let id=null,ratio=0,lastSeek=0;
- const at=ev=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/(r.width||1)))};
- const preview=()=>{prog=ratio;const e=elFull();if(e&&e.t2&&audio.duration)e.t2.textContent=fmt(ratio*audio.duration);if(cv&&ctx)draw(performance.now())};
- el.addEventListener('pointerdown',ev=>{if(!cur||isLive(cur)||!audio.duration||(ev.button&&ev.button!==0))return;id=ev.pointerId;scrub=true;try{el.setPointerCapture(id)}catch(x){}ratio=at(ev);preview();ev.preventDefault()});
- el.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const L=ev.getCoalescedEvents?ev.getCoalescedEvents():null;ratio=at(L&&L.length?L[L.length-1]:ev);preview();
-  /* le son suit aussi le doigt (au plus 6 fois par seconde) */
-  const now=performance.now();if(now-lastSeek>160){lastSeek=now;try{if(audio.fastSeek)audio.fastSeek(ratio*audio.duration);else audio.currentTime=ratio*audio.duration}catch(x){}}});
- const end=ev=>{if(id!==ev.pointerId)return;id=null;if(ev.type!=='pointercancel'){ratio=at(ev);seekTo(ratio)}scrub=false;preview()};
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',ev=>{if(id===ev.pointerId){id=null;scrub=false}});
+ el.style.touchAction=cur&&isLive(cur)?'':'none';el.style.cursor='pointer';el.style.webkitUserSelect='none';el.style.userSelect='none';
+ /* glissé fluide (iPad Safari) : le visuel suit le doigt à chaque image (rAF), le son ne saute qu'au plus 4 fois/s (fastSeek), puis position exacte au lâcher */
+ let id=null,ratio=0,lastSeek=0,raf=0,rect=null,prevTr='';
+ const at=ev=>{const r=rect||el.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/(r.width||1)))};
+ const paint=()=>{raf=0;prog=ratio;const e=elFull();if(e&&e.t2&&audio.duration)e.t2.textContent=fmt(ratio*audio.duration);if(cv&&ctx)draw(performance.now())};
+ const schedule=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+ const softSeek=()=>{const now=performance.now();if(now-lastSeek<250)return;lastSeek=now;const t=ratio*audio.duration;try{if(audio.fastSeek)audio.fastSeek(t);else audio.currentTime=t}catch(x){}};
+ el.addEventListener('pointerdown',ev=>{if(!cur||isLive(cur)||!audio.duration||(ev.button&&ev.button!==0))return;id=ev.pointerId;scrub=true;rect=el.getBoundingClientRect();
+  prevTr=el.style.transition;el.style.transition='none';try{el.setPointerCapture(id)}catch(x){}ratio=at(ev);schedule();ev.preventDefault()});
+ el.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const L=ev.getCoalescedEvents?ev.getCoalescedEvents():null;ratio=at(L&&L.length?L[L.length-1]:ev);schedule();softSeek();ev.preventDefault()},{passive:false});
+ const end=ev=>{if(id!==ev.pointerId)return;id=null;if(ev.type==='pointerup')ratio=at(ev);if(raf){cancelAnimationFrame(raf);raf=0}paint();seekTo(ratio);el.style.transition=prevTr;rect=null;
+  /* on laisse le temps à l'audio d'arriver à la position avant de reprendre la mise à jour par timeupdate */
+  setTimeout(()=>{if(id===null)scrub=false},120)};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',ev=>{if(id===ev.pointerId)end(ev)});
+ el.addEventListener('touchmove',ev=>{if(id!==null)ev.preventDefault()},{passive:false});
  el.addEventListener('click',ev=>ev.preventDefault());
 }
 function scrubMode(){$$('[data-bt-scrub="1"]').forEach(el=>{el.style.touchAction=cur&&isLive(cur)?'':'none'})}
