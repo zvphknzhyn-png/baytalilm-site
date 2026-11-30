@@ -10,7 +10,8 @@ const PAGE_INIT={
  'hero-scene.js':'btHeroInit',
  'galerie.js':'btGalerieInit',
  'paiement-ui.js':'btPaiementInit',
- 'simulateur.js':'btSimInit'
+ 'simulateur.js':'btSimInit',
+ 'auth-ui.js':'btAuthInit'
 };
 const SKIN_ID='bt-persist-skin';
 const SKIN=`#bt-dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:39;width:min(560px,calc(100% - 24px));display:none}
