@@ -99,6 +99,42 @@
 .pc:hover .addc{color:var(--gold)}
 @media (max-width:860px){.gwrap,.qwrap{grid-template-columns:1fr;gap:40px}.gside h2{font-size:34px!important}.qsec{padding:64px 0}}
 @media (prefers-reduced-motion:reduce){.gglow,.qcomp,.qcomp svg,.qhalo,.qsheen{animation:none!important}}
+
+/* v6 : thème clair (globe, boussole), tailles, animations */
+[data-theme=light] .qsec.qdark{background:radial-gradient(120% 90% at 70% 40%,#ffffff,#EAF0F5 60%,#DCE6EE);color:#0B1E36;--bg:#E8EEF2;--bg2:#DEE6ED;--text:#0B1E36;--muted:rgba(11,30,54,.7);--faint:rgba(11,30,54,.5);--line:rgba(11,30,54,.11);--line2:rgba(11,30,54,.2);--acc:#1E3F6E;--chip:rgba(11,30,54,.04);--btn:#0B1E36;--btn-t:#E8EEF2}
+[data-theme=light] #qface stop:nth-child(1){stop-color:#ffffff}[data-theme=light] #qface stop:nth-child(2){stop-color:#e4edf5}[data-theme=light] #qface stop:nth-child(3){stop-color:#bccddd}
+[data-theme=light] #qticks{stroke:#0B1E36}
+[data-theme=light] #qsvg text:not(:first-child){fill:#0B1E36}[data-theme=light] #qsvg text:first-child{fill:#8a6a2c}
+[data-theme=light] .qcomp svg{filter:drop-shadow(0 0 22px rgba(201,164,92,.35)) drop-shadow(0 24px 30px rgba(11,30,54,.25))}
+[data-theme=light] .qstats b{color:#8a6a2c}
+[data-theme=light] .gbox canvas{filter:drop-shadow(0 24px 40px rgba(11,30,54,.28))}
+[data-theme=light] .gglow{opacity:.5}
+.qbtns .btn-g{border:1px solid rgba(201,164,92,.7);color:var(--text);background:var(--chip)}
+.qbtns .btn-g:hover{background:rgba(201,164,92,.16)}
+.qstats>div:nth-child(2){display:none}
+.qstats b{font-size:44px}
+.arcw{height:170px;margin-top:20px}
+.gbox{max-width:440px;margin:0 auto}
+.pc{transition:transform .5s var(--ease),box-shadow .5s,border-color .4s}
+.pc.lit{transform:translateY(-6px);border-color:rgba(201,164,92,.85);box-shadow:0 22px 40px -22px rgba(201,164,92,.7),0 0 0 1px rgba(201,164,92,.35)}
+.pc.lit .tm{color:var(--gold)}
+.arcw .mk{transition:none}.arcw .mk circle{transition:fill .5s,r .5s}.arcw .mk.lit circle{fill:var(--gold);r:8}.arcw .mk.lit text{fill:var(--text)}
+#cal-pop{display:block;opacity:0;visibility:hidden;transform:translateY(10px) scale(.94);transform-origin:50% 0;transition:opacity .28s,transform .38s var(--ease),visibility 0s .38s;pointer-events:none}
+#cal-pop.on{opacity:1;visibility:visible;transform:none;transition:opacity .28s,transform .38s var(--ease);pointer-events:auto}
+#cal-pop a,#cal-pop button{display:flex;align-items:center;gap:10px;opacity:0;transform:translateX(-8px);transition:opacity .3s,transform .4s var(--ease),background .2s}
+#cal-pop.on a,#cal-pop.on button{opacity:1;transform:none}
+#cal-pop.on :nth-child(2){transition-delay:.05s}#cal-pop.on :nth-child(3){transition-delay:.1s}#cal-pop.on :nth-child(4){transition-delay:.15s}#cal-pop.on :nth-child(5){transition-delay:.2s}
+#cal-pop i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;background:rgba(201,164,92,.18);color:var(--acc);flex:none}
+#cal-pop .all{margin-top:6px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;color:var(--muted);font-size:13px}
+@media (max-width:860px){
+ .phero,.prhero{padding-top:30px!important}
+ .gbox{max-width:270px}
+ .arcw{height:96px;margin-top:10px}
+ .arcw .mk text{font-size:26px}
+ .qcomp{max-width:300px}
+ .qstats b{font-size:36px}
+ .qbtns{gap:8px}.qbtns .btn{flex:1 1 150px;justify-content:center;height:46px;font-size:14px}
+}
 </style></head><body><nav class="nav"><div class="wrap"><a class="logo" href="accueil.html"><span class="lgm"><img class="th-d" src="assets/img/logo-nuit-256.png" width="46" height="46" alt="Logo BAYT AL-ILM بيت العلم"><img class="th-l" src="assets/img/logo-jour-256.png" width="46" height="46" alt="Logo BAYT AL-ILM بيت العلم"></span><span>BAYT AL-ILM</span><span class="ar">بيت العلم</span></a>
 <ul><li class=""><a href="radio.html">Radio</a></li><li class="on"><a href="prieres.html">Horaires</a></li><li class=""><a href="zakat.html">Zakât</a></li><li class=""><a href="banque-images.html">Banque d’images</a></li><li class=""><a href="bots.html">Bots</a></li><li class=""><a href="abonnements.html">Abonnements</a></li><li class=""><a href="api.html">API</a></li><li class=""><a href="contact.html">Contact</a></li></ul><div class="right"><div class="theme" title="Thème"><span class="t-l" data-t="light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-d" data-t="dark"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></div>
 <a class="hide-m muted" href="dashboard.html">Se connecter</a><a class="btn btn-p btn-sm cta-acc" href="dashboard.html">Créer un compte</a><button class="burger" aria-label="Menu"><i></i><i></i><i></i></button></div></div>
@@ -121,9 +157,9 @@
 <div class="pgrid"><div class="card pc" data-i="0"><div class="ar">الفجر</div><div class="nm">Fajr</div><div class="tm">--:--</div><span class="addc">+ Ajouter au calendrier</span></div><div class="card pc sunr" data-i="1"><div class="ar">الشروق</div><div class="nm">Lever du soleil</div><div class="tm">--:--</div><span class="addc">+ Ajouter au calendrier</span></div><div class="card pc" data-i="2"><div class="ar">الظهر</div><div class="nm">Dhuhr</div><div class="tm">--:--</div><span class="addc">+ Ajouter au calendrier</span></div><div class="card pc" data-i="3"><div class="ar">العصر</div><div class="nm">Asr</div><div class="tm">--:--</div><span class="addc">+ Ajouter au calendrier</span></div><div class="card pc" data-i="4"><div class="ar">المغرب</div><div class="nm">Maghrib</div><div class="tm">--:--</div><span class="addc">+ Ajouter au calendrier</span></div><div class="card pc" data-i="5"><div class="ar">العشاء</div><div class="nm">Isha</div><div class="tm">--:--</div><span class="addc">+ Ajouter au calendrier</span></div></div>
 <p class="pnote" id="src">Horaires calculés en direct (API Aladhan).</p>
 </div></section>
-<section class="qsec ink qdark" id="qibla" data-dust=".8"><div class="inkfog"><i></i><i></i></div><div class="wrap qwrap"><div class="qtxt rv"><div class="eyebrow big">Qibla</div><h2 class="serif">Boussole de la qibla</h2><p class="rdesc">La direction de la Ka‘ba depuis <b id="qcity" style="color:var(--text)">Paris</b>, calculée à partir de la ville choisie ou de votre position. Sur téléphone, activez la boussole : l’aiguille d’or se tourne vers La Mecque quand vous pivotez.</p>
-<div class="qstats"><div><b id="qdeg">—</b><span>cap depuis le nord</span></div><div><b id="qcard">—</b><span>point cardinal</span></div><div><b id="qkm">—</b><span>jusqu’à la Ka‘ba</span></div></div>
-<div class="qbtns"><button type="button" class="btn btn-gold" id="qsens">Activer la boussole</button><button type="button" class="btn btn-g" id="qgeo">Utiliser ma position</button></div><p class="gnote" id="qmsg">Sur ordinateur, le cadran reste orienté au nord et l’aiguille indique la direction de la qibla.</p></div>
+<section class="qsec ink qdark" id="qibla" data-dust=".8"><div class="inkfog"><i></i><i></i></div><div class="wrap qwrap"><div class="qtxt rv"><div class="eyebrow big">Qibla</div><h2 class="serif">Boussole de la qibla</h2><p class="rdesc">Voici la direction de la Ka‘ba depuis <b id="qcity" style="color:var(--text)">Paris</b>.</p>
+<div class="qstats"><div><b id="qdeg">—</b><span>direction à suivre</span></div><div><b id="qcard">—</b><span>point cardinal</span></div><div><b id="qkm">—</b><span>distance de la Ka‘ba</span></div></div>
+<div class="qbtns"><button type="button" class="btn btn-gold" id="qsens">Activer la boussole</button><button type="button" class="btn btn-g" id="qgeo">Utiliser ma position</button></div><p class="gnote" id="qmsg">Sur téléphone, activez la boussole et tournez-vous : l’aiguille d’or pointe vers La Mecque.</p></div>
 <div class="qcomp rv" data-d="120"><svg id="qsvg" viewBox="-210 -210 420 420" role="img" aria-label="Boussole indiquant la direction de la qibla"><defs>
 <linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E7B6"/><stop offset=".45" stop-color="#C9A45C"/><stop offset="1" stop-color="#7a5c24"/></linearGradient>
 <linearGradient id="qg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3CC"/><stop offset="1" stop-color="#C9A45C"/></linearGradient>
@@ -157,6 +193,14 @@ const SAMPLE={city:'Paris',t:{Fajr:'06:39',Sunrise:'08:16',Dhuhr:'12:49',Asr:'15
 const $=s=>document.querySelector(s);let T=null,city='Paris';let META={lat:48.8566,lng:2.3522,tz:'Europe/Paris'};const CITIES={'Paris':[48.8566,2.3522,'Europe/Paris'],'Lyon':[45.764,4.8357,'Europe/Paris'],'Marseille':[43.2965,5.3698,'Europe/Paris'],'Bruxelles':[50.8503,4.3517,'Europe/Brussels'],'Alger':[36.7538,3.0588,'Africa/Algiers'],'Casablanca':[33.5731,-7.5898,'Africa/Casablanca'],'Médine':[24.4686,39.6142,'Asia/Riyadh'],'Brest':[48.3904,-4.4861,'Europe/Paris']};const FMT={};
 const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
 const nowMin=()=>{if(ST)return 14*60+12+5/60;const tz=META.tz||'Europe/Paris';const f=FMT[tz]||(FMT[tz]=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}));const p=f.formatToParts(new Date()),g=k=>+p.find(x=>x.type===k).value;return g('hour')*60+g('minute')+g('second')/60};
+const ARC={cur:null,raf:0};
+function arcApply(s){$('#sun').setAttribute('cx',s.sun.x);$('#sun').setAttribute('cy',s.sun.y);$('#arcd').style.strokeDasharray=s.L;$('#arcd').style.strokeDashoffset=s.L*(1-s.f);document.querySelectorAll('.mk').forEach((g,i)=>g.setAttribute('transform','translate('+s.mk[i].x+','+s.mk[i].y+')'))}
+function arcTo(n){const c=ARC.cur;const same=c&&c.mk.every((p,i)=>Math.abs(p.x-n.mk[i].x)<.5&&Math.abs(p.y-n.mk[i].y)<.5);
+ if(!c||ST||matchMedia('(prefers-reduced-motion:reduce)').matches||same){ARC.cur=n;arcApply(n);return}
+ cancelAnimationFrame(ARC.raf);const from=c,t0=performance.now(),D=1100,ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+ const step=now=>{const k=Math.min(1,(now-t0)/D),e=ease(k),m=(a,b)=>a+(b-a)*e;
+  const s={L:n.L,f:m(from.f,n.f),sun:{x:m(from.sun.x,n.sun.x),y:m(from.sun.y,n.sun.y)},mk:n.mk.map((p,i)=>({x:m(from.mk[i].x,p.x),y:m(from.mk[i].y,p.y)}))};ARC.cur=s;arcApply(s);if(k<1)ARC.raf=requestAnimationFrame(step);else{ARC.cur=n}};
+ ARC.raf=requestAnimationFrame(step)}
 function render(){if(!T)return;const n=nowMin();const mins=K.map(k=>toMin(T[k]));
  // prochaine prière (on saute le lever du soleil)
  let ni=[0,2,3,4,5].find(i=>mins[i]>n);let tomorrow=false;if(ni===undefined){ni=0;tomorrow=true}
@@ -169,8 +213,8 @@ function render(){if(!T)return;const n=nowMin();const mins=K.map(k=>toMin(T[k]))
  document.querySelectorAll('.pc').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('now',i===ni);c.classList.toggle('past',!tomorrow&&mins[i]<=n&&i!==ni)});
  // arc solaire : du Fajr à l'Isha
  const a0=mins[0],a1=mins[5],f=Math.min(1,Math.max(0,(n-a0)/(a1-a0)));const P=$('#arcp'),L=P.getTotalLength(),pt=P.getPointAtLength(L*f);
- $('#sun').setAttribute('cx',pt.x);$('#sun').setAttribute('cy',pt.y);$('#arcd').style.strokeDasharray=L;$('#arcd').style.strokeDashoffset=L*(1-f);
- document.querySelectorAll('.mk').forEach((g,i)=>{const p=P.getPointAtLength(L*Math.min(1,Math.max(0,(mins[i]-a0)/(a1-a0))));g.setAttribute('transform',`translate(${p.x},${p.y})`)});
+ const targets=[...document.querySelectorAll('.mk')].map((g,i)=>P.getPointAtLength(L*Math.min(1,Math.max(0,(mins[i]-a0)/(a1-a0)))));
+ arcTo({sun:pt,mk:targets,f:f,L:L});
 }
 function fill(d){T=d.t;city=d.city;if(d.meta)META=d.meta;document.querySelectorAll('.pc').forEach(c=>c.querySelector('.tm').textContent=T[K[+c.dataset.i]]);
  $('#pcity').textContent=d.city;$('#pdate').textContent=d.date+(d.hijri?' · '+d.hijri:'');render();window.BT={city:d.city,t:T,meta:META};window.dispatchEvent(new CustomEvent('bt-city',{detail:window.BT}))}
@@ -213,37 +257,37 @@ let lam0=2.35*D2R,phi0=30*D2R,vx=0,vy=0,drag=false,lastX=0,lastY=0,anim=null,idl
 function proj(sphi,cphi,lam,R,lift){const dl=lam-lam0,cd=Math.cos(dl),sd=Math.sin(dl),c0=Math.cos(phi0),s0=Math.sin(phi0);
  const x=cphi*sd,y=c0*sphi-s0*cphi*cd,z=s0*sphi+c0*cphi*cd;return [S/2+x*R*lift,S/2-y*R*lift,z]}
 function pLL(lat,lng,R,lift){return proj(Math.sin(lat*D2R),Math.cos(lat*D2R),lng*D2R,R,lift||1)}
-function draw(t){const R=S*.43;cx.clearRect(0,0,S,S);
+function draw(t){const R=S*.43;cx.clearRect(0,0,S,S);const LT=document.documentElement.dataset.theme==='light';
  // sphère
- let g=cx.createRadialGradient(S/2-R*.35,S/2-R*.4,R*.1,S/2,S/2,R*1.02);g.addColorStop(0,'#1a4272');g.addColorStop(.6,'#0d2547');g.addColorStop(1,'#071425');
+ let g=cx.createRadialGradient(S/2-R*.35,S/2-R*.4,R*.1,S/2,S/2,R*1.02);if(LT){g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#e3ecf4');g.addColorStop(1,'#b9cbdc')}else{g.addColorStop(0,'#1a4272');g.addColorStop(.6,'#0d2547');g.addColorStop(1,'#071425')}
  cx.beginPath();cx.arc(S/2,S/2,R,0,7);cx.fillStyle=g;cx.fill();
- cx.lineWidth=1.4;cx.strokeStyle='rgba(201,164,92,.7)';cx.stroke();
+ cx.lineWidth=1.4;cx.strokeStyle=LT?'rgba(160,126,56,.85)':'rgba(201,164,92,.7)';cx.stroke();
  // graticule
- cx.lineWidth=.7;cx.strokeStyle='rgba(232,238,242,.09)';
+ cx.lineWidth=.7;cx.strokeStyle=LT?'rgba(11,30,54,.12)':'rgba(232,238,242,.09)';
  for(let la=-60;la<=60;la+=30){cx.beginPath();let on=false;for(let lo=-180;lo<=180;lo+=4){const p=pLL(la,lo,R);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
  for(let lo=-180;lo<180;lo+=30){cx.beginPath();let on=false;for(let la=-90;la<=90;la+=4){const p=pLL(la,lo,R);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
  // terres : points
  const c0=Math.cos(phi0),s0=Math.sin(phi0);
  for(let i=0;i<pts.length;i++){const q=pts[i],dl=q[2]-lam0,cd=Math.cos(dl),z=s0*q[0]+c0*q[1]*cd;if(z<=0.02)continue;
   const x=S/2+q[1]*Math.sin(dl)*R,y=S/2-(c0*q[0]-s0*q[1]*cd)*R,a=.22+.62*z,r=1+1.1*z;
-  cx.fillStyle='rgba(232,238,242,'+a.toFixed(2)+')';cx.fillRect(x-r/2,y-r/2,r,r)}
+  cx.fillStyle=(LT?'rgba(30,63,110,':'rgba(232,238,242,')+(LT?Math.min(.9,a+.1):a).toFixed(2)+')';cx.fillRect(x-r/2,y-r/2,r,r)}
  // arc vers la Ka'ba
  const a1={lat:city.lat*D2R,lon:city.lng*D2R},a2={lat:KAABA.lat*D2R,lon:KAABA.lng*D2R};
  const v=(la,lo)=>[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)],A=v(a1.lat,a1.lon),B=v(a2.lat,a2.lon);
  const om=Math.acos(Math.max(-1,Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));
- if(om>.02){cx.beginPath();let on=false;cx.setLineDash([5,5]);cx.lineWidth=1.6;cx.strokeStyle='rgba(243,223,168,.85)';
+ if(om>.02){cx.beginPath();let on=false;cx.setLineDash([5,5]);cx.lineWidth=1.6;cx.strokeStyle=LT?'rgba(168,130,60,.95)':'rgba(243,223,168,.85)';
   for(let k=0;k<=60;k++){const u=k/60,s1=Math.sin((1-u)*om)/Math.sin(om),s2=Math.sin(u*om)/Math.sin(om);const X=A[0]*s1+B[0]*s2,Y=A[1]*s1+B[1]*s2,Z=A[2]*s1+B[2]*s2;const la=Math.asin(Z)/D2R,lo=Math.atan2(Y,X)/D2R;const p=pLL(la,lo,R,1+.12*Math.sin(Math.PI*u));if(p[2]>0.02){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}
   cx.stroke();cx.setLineDash([])}
  // Ka'ba
- const pk=pLL(KAABA.lat,KAABA.lng,R);if(pk[2]>0.02){cx.save();cx.translate(pk[0],pk[1]);cx.fillStyle='#050b16';cx.strokeStyle='#F3DFA8';cx.lineWidth=1.6;cx.fillRect(-5,-5,10,10);cx.strokeRect(-5,-5,10,10);cx.fillStyle='#C9A45C';cx.fillRect(-5,-2,10,2.5);cx.restore();cx.font='600 11px Inter,sans-serif';cx.fillStyle='rgba(243,223,168,.9)';cx.fillText('La Mecque',pk[0]+9,pk[1]+4)}
+ const pk=pLL(KAABA.lat,KAABA.lng,R);if(pk[2]>0.02){cx.save();cx.translate(pk[0],pk[1]);cx.fillStyle='#050b16';cx.strokeStyle=LT?'#A8823C':'#F3DFA8';cx.lineWidth=1.6;cx.fillRect(-5,-5,10,10);cx.strokeRect(-5,-5,10,10);cx.fillStyle='#C9A45C';cx.fillRect(-5,-2,10,2.5);cx.restore();cx.font='600 11px Inter,sans-serif';cx.fillStyle=LT?'#7a5c24':'rgba(243,223,168,.9)';cx.fillText('La Mecque',pk[0]+9,pk[1]+4)}
  // ville : point d'or clignotant
  const pc=pLL(city.lat,city.lng,R);if(pc[2]>0.02){const ph=ST?.5:(t/1000)%1.6/1.6,bl=ST?1:.55+.45*Math.sin(t/260);
   for(let k=0;k<2;k++){const u=ST?.45+k*.3:((t/1000+k*.8)%1.6)/1.6;cx.beginPath();cx.arc(pc[0],pc[1],4+u*20,0,7);cx.strokeStyle='rgba(243,223,168,'+(.8*(1-u)).toFixed(2)+')';cx.lineWidth=1.8;cx.stroke()}
   cx.beginPath();cx.arc(pc[0],pc[1],9,0,7);cx.fillStyle='rgba(201,164,92,'+(.28*bl).toFixed(2)+')';cx.fill();
   cx.beginPath();cx.arc(pc[0],pc[1],4.6,0,7);cx.fillStyle='rgba(255,236,170,'+bl.toFixed(2)+')';cx.shadowColor='#F3DFA8';cx.shadowBlur=14;cx.fill();cx.shadowBlur=0;
-  cx.font='600 13px Inter,sans-serif';const w=cx.measureText(city.name).width;const lx=pc[0]+(pc[0]>S/2+R*.4?-w-14:12);cx.fillStyle='rgba(5,11,22,.6)';cx.fillRect(lx-5,pc[1]-22,w+10,19);cx.fillStyle='#F3DFA8';cx.fillText(city.name,lx,pc[1]-8)}
+  cx.font='600 13px Inter,sans-serif';const w=cx.measureText(city.name).width;const lx=pc[0]+(pc[0]>S/2+R*.4?-w-14:12);cx.fillStyle=LT?'rgba(255,255,255,.85)':'rgba(5,11,22,.6)';cx.fillRect(lx-5,pc[1]-22,w+10,19);cx.fillStyle=LT?'#7a5c24':'#F3DFA8';cx.fillText(city.name,lx,pc[1]-8)}
  // reflet
- g=cx.createRadialGradient(S/2-R*.45,S/2-R*.5,0,S/2-R*.45,S/2-R*.5,R*.9);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');cx.beginPath();cx.arc(S/2,S/2,R,0,7);cx.fillStyle=g;cx.fill()}
+ g=cx.createRadialGradient(S/2-R*.45,S/2-R*.5,0,S/2-R*.45,S/2-R*.5,R*.9);g.addColorStop(0,LT?'rgba(255,255,255,.55)':'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');cx.beginPath();cx.arc(S/2,S/2,R,0,7);cx.fillStyle=g;cx.fill()}
 let raf=0;function loop(t){
  if(anim){const k=Math.min(1,(t-anim.t0)/anim.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;lam0=anim.l0+anim.dl*e;phi0=anim.p0+anim.dp*e;if(k>=1)anim=null}
  else if(!drag){if(Math.abs(vx)>1e-5||Math.abs(vy)>1e-5){lam0+=vx;phi0=Math.max(-1.3,Math.min(1.3,phi0+vy));vx*=.95;vy*=.95}}
@@ -281,6 +325,10 @@ $('#qsens').addEventListener('click',async()=>{const q=$('#qmsg');try{if(typeof 
  addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);q.textContent='Recherche du capteur…';setTimeout(()=>{if(!sensing)q.textContent='Aucun capteur de boussole détecté : l’aiguille indique la direction depuis le nord.'},2500)}catch(err){q.textContent='Boussole indisponible sur cet appareil.'}});
 /* ---------- calendrier ---------- */
 const K=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],FRN=['Fajr','Lever du soleil','Dhuhr','Asr','Maghrib','Isha'];
+
+(function(){if(ST||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const order=[0,2,3,4,5];let k=0,paused=false;
+ const wrap=document.querySelector('.pcards')||document.querySelector('.pc')?.parentElement;if(wrap){wrap.addEventListener('mouseenter',()=>paused=true);wrap.addEventListener('mouseleave',()=>paused=false)}
+ setInterval(()=>{if(paused||document.hidden)return;const i=order[k++%5];document.querySelectorAll('.pc').forEach(c=>c.classList.toggle('lit',+c.dataset.i===i));document.querySelectorAll('.mk').forEach((g,j)=>g.classList.toggle('lit',j===i))},1500)})();
 const pop=document.createElement('div');pop.id='cal-pop';document.body.appendChild(pop);
 function ymd(tz){const p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const g=k=>+p.find(x=>x.type===k).value;return [g('year'),g('month'),g('day')]}
 function toUTC(y,m,d,hh,mi,tz){let t=Date.UTC(y,m-1,d,hh,mi);for(let i=0;i<2;i++){const p=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));const g=k=>+p.find(x=>x.type===k).value;const seen=Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'));t+=Date.UTC(y,m-1,d,hh,mi)-seen}return new Date(t)}
@@ -288,8 +336,8 @@ const z=n=>String(n).padStart(2,'0'),stamp=d=>d.getUTCFullYear()+z(d.getUTCMonth
 function ev(i){const B=window.BT;if(!B)return null;const tz=B.meta.tz||'Europe/Paris',[y,m,d]=ymd(tz),[hh,mi]=B.t[K[i]].split(':').map(Number);let s=toUTC(y,m,d,hh,mi,tz);if(s<new Date())s=new Date(s.getTime()+864e5);const e=new Date(s.getTime()+(i===1?10:20)*6e4);return {s,e,title:(i===1?'Lever du soleil':'Prière de '+FRN[i])+' · '+B.city,desc:'Horaire calculé par BAYT AL-ILM بيت العلم (baytalilm.info/prieres.html). Les horaires varient chaque jour : vérifiez-les sur le site.'}}
 function ics(list){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BAYT AL-ILM//Horaires de priere//FR','CALSCALE:GREGORIAN'];list.forEach((x,k)=>{L.push('BEGIN:VEVENT','UID:bt-'+stamp(x.s)+'-'+k+'@baytalilm.info','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(x.s),'DTEND:'+stamp(x.e),'SUMMARY:'+x.title,'DESCRIPTION:'+x.desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.title,'TRIGGER:-PT10M','END:VALARM','END:VEVENT')});L.push('END:VCALENDAR');return L.join('\r\n')}
 function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function openPop(card,i){const x=ev(i);if(!x)return;const gcal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+stamp(x.s)+'/'+stamp(x.e)+'&details='+encodeURIComponent(x.desc);
- pop.innerHTML='<div class="h">Ajouter au calendrier · '+FRN[i]+' '+window.BT.t[K[i]]+'</div><a href="'+gcal+'" target="_blank" rel="noopener">Google Agenda</a><button type="button" data-a="one">Apple / Outlook (fichier .ics)</button><button type="button" data-a="all">Les 5 prières du jour (.ics)</button>';
+function openPop(card,i){const x=ev(i);if(!x)return;const outl='https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+encodeURIComponent(x.title)+'&startdt='+encodeURIComponent(x.s.toISOString())+'&enddt='+encodeURIComponent(x.e.toISOString())+'&body='+encodeURIComponent(x.desc);const gcal='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+stamp(x.s)+'/'+stamp(x.e)+'&details='+encodeURIComponent(x.desc);
+ pop.innerHTML='<div class="h">Ajouter au calendrier · '+FRN[i]+' '+window.BT.t[K[i]]+'</div><a href="'+gcal+'" target="_blank" rel="noopener"><i>G</i>Google Agenda</a><button type="button" data-a="one"><i></i>Apple Calendrier</button><a href="'+outl+'" target="_blank" rel="noopener"><i>O</i>Outlook</a><button type="button" data-a="all" class="all">Les 5 prières du jour (.ics)</button>';
  const r=card.getBoundingClientRect();pop.style.left=Math.max(10,Math.min(r.left+scrollX,scrollX+innerWidth-270))+'px';pop.style.top=(r.bottom+scrollY+8)+'px';pop.classList.add('on');pop._i=i}
 pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))pop.classList.remove('on');return}const i=pop._i;if(b.dataset.a==='one'){const x=ev(i);dl('priere-'+K[i].toLowerCase()+'.ics',ics([x]))}else{dl('prieres-du-jour.ics',ics([0,2,3,4,5].map(ev)))}pop.classList.remove('on')});
 document.querySelectorAll('.pc').forEach(c=>{c.setAttribute('role','button');c.setAttribute('tabindex','0');c.setAttribute('aria-label','Ajouter '+c.querySelector('.nm').textContent+' au calendrier');const go=e=>{e.stopPropagation();openPop(c,+c.dataset.i)};c.addEventListener('click',go);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e)}})});
