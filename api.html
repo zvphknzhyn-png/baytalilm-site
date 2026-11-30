@@ -97,17 +97,62 @@
 [hidden]{display:none!important}
 .ptabs span{cursor:pointer}
 @media (max-width:760px){.tools3{grid-template-columns:1fr}}
+
+/* ---- v5 : API ---- */
+.ahero{position:relative}
+.term pre.code{background:#08172a;white-space:pre-wrap;word-break:break-word;overflow:hidden}
+.term pre.code.typing:after{content:"";display:inline-block;width:8px;height:1.05em;margin-left:2px;vertical-align:-.15em;background:var(--gold);animation:blinkc 1s steps(1) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.fvis .vstack{position:relative;margin-top:6px;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+.fvis .vstack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s var(--ease),transform 6s linear;transform:scale(1.02)}
+.fvis .vstack img.on{opacity:1;transform:scale(1.1)}
+.fpt .pt>*{transition:color .5s,transform .5s}
+.fpt .pt .lit{color:var(--gold)}
+.fhad .hgr{transition:opacity .4s}
+.avs{padding-top:40px;padding-bottom:34px}.avt{font-size:clamp(26px,3vw,36px)!important;margin-top:10px}
+.avn{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0;margin:0}
+.avn .avc{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--chip);overflow:hidden;min-height:112px;transition:border-color .3s,transform .4s var(--ease)}
+.avn .avc:hover{border-color:rgba(201,164,92,.55);transform:translateY(-3px)}
+.avn .avc b{font-family:var(--serif);font-weight:400;font-size:19px;filter:blur(4.5px);user-select:none;transition:filter .5s}
+.avn .avc span:not(.lk){font-size:13px;color:var(--muted);filter:blur(4px);user-select:none}
+.avn .avc:first-child b{filter:none}.avn .avc:first-child span:not(.lk){filter:blur(3px)}
+.avn .avc .lk{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(201,164,92,.14);border:1px solid rgba(201,164,92,.5);color:var(--gold);animation:lkp 3.2s ease-in-out infinite}
+.avn .avc .lk svg{width:15px;height:15px}
+@keyframes lkp{0%,100%{box-shadow:0 0 0 0 rgba(201,164,92,.35)}50%{box-shadow:0 0 0 9px rgba(201,164,92,0)}}
+@media(max-width:900px){.avn{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.avn .avc{min-height:96px;padding:14px}}
+/* sommaire latéral */
+.aside{position:fixed;left:max(14px,calc(50% - 760px));top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;gap:2px;width:150px;padding:12px 8px 12px 14px;border-left:1px solid var(--line2);font-size:13px;opacity:0;pointer-events:none;transition:opacity .4s}
+.aside.on{opacity:1;pointer-events:auto}
+.aside-t{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--gold);margin-bottom:8px}
+.aside a{padding:6px 0 6px 12px;margin-left:-15px;border-left:2px solid transparent;color:var(--muted);transition:color .25s,border-color .25s,transform .3s var(--ease)}
+.aside a:hover{color:var(--text)}
+.aside a.cur{color:var(--text);border-left-color:var(--gold);font-weight:600;transform:translateX(3px)}
+.aside-sub{display:flex;flex-direction:column}
+.aside-sub a{font-size:12px;padding:3px 0 3px 22px}
+@media(max-width:1500px) and (min-width:1001px){.aside{left:0;width:46px;padding:12px 0 12px 12px;overflow:hidden;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);border-radius:0 16px 16px 0;border:1px solid var(--line2);border-left:0;transition:width .35s var(--ease),opacity .4s}.aside:hover{width:176px}.aside a,.aside-t{white-space:nowrap}.aside a{display:flex;align-items:center;gap:12px;font-size:0;padding:9px 0 9px 4px;margin-left:0;border-left:0}.aside a:before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:var(--faint);transition:transform .3s,background .3s}.aside a.cur:before{background:var(--gold);transform:scale(1.5)}.aside:hover a{font-size:13px}.aside a.cur{transform:none}.aside-t{opacity:0}.aside:hover .aside-t{opacity:1}.aside-sub{display:none}}
+@media(max-width:1000px){.aside{left:0;right:0;top:62px;transform:none;width:auto;flex-direction:row;gap:6px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);overflow-x:auto;z-index:38}.aside-t,.aside-sub{display:none}.aside a{flex:none;margin:0;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--chip)}.aside a.cur{border-color:var(--gold);transform:none;color:var(--gold)}}
+@media(max-width:760px){
+ .ahero{padding:56px 0 20px}
+ .ahead{grid-template-columns:1fr;gap:24px}
+ .stage{height:auto;display:flex;flex-direction:column;gap:14px;margin-top:26px}
+ .stage .astro{width:520px;height:520px;margin:-260px 0 0 -260px;top:36%}
+ .stage .term,.stage .float{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:auto!important}
+ .stage .float{animation:none}
+ .term pre.code{font-size:11.5px;min-height:300px;padding:14px}
+}
 </style></head><body><nav class="nav"><div class="wrap"><a class="logo" href="accueil.html"><span class="lgm"><img class="th-d" src="assets/img/logo-nuit-256.png" width="46" height="46" alt="Logo BAYT AL-ILM بيت العلم"><img class="th-l" src="assets/img/logo-jour-256.png" width="46" height="46" alt="Logo BAYT AL-ILM بيت العلم"></span><span>BAYT AL-ILM</span><span class="ar">بيت العلم</span></a>
 <ul><li class=""><a href="radio.html">Radio</a></li><li class=""><a href="prieres.html">Horaires</a></li><li class=""><a href="zakat.html">Zakât</a></li><li class=""><a href="banque-images.html">Banque d’images</a></li><li class=""><a href="bots.html">Bots</a></li><li class=""><a href="abonnements.html">Abonnements</a></li><li class="on"><a href="api.html">API</a></li><li class=""><a href="contact.html">Contact</a></li></ul><div class="right"><div class="theme" title="Thème"><span class="t-l" data-t="light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-d" data-t="dark"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></div>
 <a class="hide-m muted" href="dashboard.html">Se connecter</a><a class="btn btn-p btn-sm cta-acc" href="dashboard.html">Créer un compte</a><button class="burger" aria-label="Menu"><i></i><i></i><i></i></button></div></div>
 <div class="mmenu"><a href="radio.html">Radio</a><a href="prieres.html">Horaires</a><a href="zakat.html">Zakât</a><a href="banque-images.html">Banque d’images</a><a href="bots.html">Bots</a><a href="abonnements.html">Abonnements</a><a href="api.html">API</a><a href="contact.html">Contact</a><a href="dashboard.html">Se connecter</a><div class="mrow"><span>Thème</span><div class="theme"><span class="t-l" data-t="light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-d" data-t="dark"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></div></div><a class="btn btn-p" href="dashboard.html">Créer un compte</a></div></nav>
-<section class="ahero" data-dust="1"><div class="inkfog"><i></i><i></i></div><svg class="fx-waves fx" data-n="7" data-h="400" style=""></svg><div class="blob" style="left:60%;top:30%;width:520px;height:520px;background:rgba(30,63,110,.8);animation-delay:0s"></div><div class="blob" style="left:5%;top:60%;width:380px;height:380px;background:rgba(201,164,92,.14);animation-delay:4s"></div>
+<nav class="aside" id="api-side" aria-label="Sommaire de la page API"><span class="aside-t">API</span><a href="#top-api" data-s="top-api">Présentation</a><a href="#demarrage" data-s="demarrage">Documentation</a><a href="#catalogue" data-s="catalogue">Endpoints</a><div class="aside-sub" id="api-side-cats"></div><a href="#tokens" data-s="tokens">Tokens API</a><a href="#a-venir" data-s="a-venir">À venir</a></nav>
+<section class="ahero" id="top-api" data-dust="1"><div class="inkfog"><i></i><i></i></div><svg class="fx-waves fx" data-n="7" data-h="400" style=""></svg><div class="blob" style="left:60%;top:30%;width:520px;height:520px;background:rgba(30,63,110,.8);animation-delay:0s"></div><div class="blob" style="left:5%;top:60%;width:380px;height:380px;background:rgba(201,164,92,.14);animation-delay:4s"></div>
 <div class="wrap"><div class="rv in"><div class="ar shine" style="font-size:44px;text-align:left;direction:rtl;width:max-content">واجهة برمجية</div><h1 class="serif api-t" style="margin-top:6px">API islamique pour développeurs.</h1></div><div class="ahead"><div class="rv in">
 <div class="keyline">🔑 <span><b>Une clé API</b> est votre identifiant personnel : elle autorise vos applications à interroger nos données et décompte vos tokens API.</span></div>
 <div style="display:flex;gap:14px;margin-top:30px"><a class="btn btn-p breathe" href="dashboard.html">Créer une clé API</a><a class="btn btn-g" href="#demarrage">Lire la documentation</a></div></div>
 <div class="rv in astats"><div class="tokoff"><div class="tl">Tokens API offerts selon l’abonnement</div><div class="arow"><div><b class="serif" data-count="100"></b><span>à l’inscription</span></div><div><b class="serif" data-count="5000"></b><span>par an, Premium annuel</span></div><div><b class="serif" data-count="15000"></b><span>avec l’accès à vie</span></div></div></div></div></div>
 <div class="stage"><img class="astro th-d" src="assets/img/astrolabe.jpg" alt=""><img class="astro th-l" src="assets/img/astrolabe-clair.jpg" alt="">
-<div class="term"><div class="bar"><i></i><i></i><i></i><span>terminal — api.baytalilm.info</span></div><pre class="code" data-type="14"><span class="c">$</span> curl "https://api.baytalilm.info/api/prayer-times?lat=48.8566&amp;lng=2.3522&amp;timezone=Europe/Paris" \
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>terminal — api.baytalilm.info</span></div><pre class="code" id="term-pre" data-term><span class="c">$</span> curl "https://api.baytalilm.info/api/prayer-times?lat=48.8566&amp;lng=2.3522&amp;timezone=Europe/Paris" \
     -H <span class="s">"X-API-Key: bk_live_••••"</span>
 
 <span class="c">200 OK</span>
@@ -118,25 +163,30 @@
       <span class="k">"fajr"</span>: <span class="s">"06:22"</span>, <span class="k">"sunrise"</span>: <span class="s">"08:14"</span>, <span class="k">"dhuhr"</span>: <span class="s">"12:39"</span>,
       <span class="k">"asr"</span>: <span class="s">"14:40"</span>, <span class="k">"maghrib"</span>: <span class="s">"17:00"</span>, <span class="k">"isha"</span>: <span class="s">"18:47"</span> } }
 }</pre></div>
-<div class="float" style="left:0;top:60px;width:230px"><div class="lab">🕌 Horaires · Paris</div><div class="pt"><span>Fajr</span><b>06:39</b><span>Dhuhr</span><b>12:49</b><span class="now">Asr</span><b class="now">15:03</b><span>Maghrib</span><b>17:00</b><span>Isha</span><b>18:36</b></div></div>
+<div class="float fpt" style="left:0;top:60px;width:230px"><div class="lab">🕌 Horaires · Paris</div><div class="pt"><span>Fajr</span><b>06:39</b><span>Dhuhr</span><b>12:49</b><span class="now">Asr</span><b class="now">15:03</b><span>Maghrib</span><b>17:00</b><span>Isha</span><b>18:36</b></div></div>
 <div class="float" style="right:0;top:40px;width:250px;animation-delay:-2s"><div class="lab">📻 /radio/live</div><b style="font-size:14px">Ibrahim Al-Akdar · n° 190</b><canvas class="wf" data-pos=".6" style="height:36px;margin-top:10px"></canvas></div>
-<div class="float" style="right:40px;bottom:10px;width:260px;padding:10px;animation-delay:-4s"><div class="lab" style="padding:4px 6px 0">🖼 /visuals</div><img src="assets/img/g-asma-01.jpg" style="border-radius:10px;margin-top:6px"></div>
-<div class="float" style="left:50px;bottom:40px;width:220px;animation-delay:-3s"><div class="lab">📖 /hadith/random</div><span class="muted" style="font-size:13px">grade : <b style="color:var(--text)">sahih</b> · source incluse</span></div>
+<div class="float fvis" style="right:40px;bottom:10px;width:260px;padding:10px;animation-delay:-4s"><div class="lab" style="padding:4px 6px 0">🖼 /visuals</div><div class="vstack"><img src="assets/img/g-asma-01.jpg" alt=""><img src="assets/img/g-doua-005.jpg" alt=""><img src="assets/img/g-coran-033.jpg" alt=""><img src="assets/img/g-hadith-012.jpg" alt=""></div></div>
+<div class="float fhad" style="left:50px;bottom:40px;width:220px;animation-delay:-3s"><div class="lab">📖 /hadith/random</div><span class="muted" style="font-size:13px">grade : <b class="hgr" style="color:var(--text)">sahih</b> · source incluse</span></div>
 </div></div></section>
 
-<section class="pad alt" id="catalogue"><div class="wrap"><div class="shead" style="align-items:flex-start"><div><div class="eyebrow big catx">Catalogue</div><h2 class="serif" style="margin-top:14px">La nouvelle liste des API arrive.</h2><p class="lead" style="margin-top:16px;max-width:720px">Le catalogue est en cours de mise à jour : il sera publié ici, avec la documentation, dès qu’il est prêt. En attendant, essayez nos outils interactifs.</p></div></div>
-<div class="tools3"><a class="card tool rv" href="zakat.html"><span class="ti">☪</span><b>Calculateur de zakât</b><span class="muted">Nisab, or et argent, épargne : calculez votre zakât en quelques secondes.</span><i>Ouvrir →</i></a><a class="card tool rv" data-d="100" href="prieres.html#qibla"><span class="ti">⌖</span><b>Boussole de la qibla</b><span class="muted">La direction de la Ka‘ba depuis votre ville ou votre position.</span><i>Ouvrir →</i></a><a class="card tool rv" data-d="200" href="banque-images.html"><span class="ti">▣</span><b>Banque d’images</b><span class="muted">Les gravures « Encre de nuit » : sélection gratuite et réserve premium.</span><i>Ouvrir →</i></a></div></div></section>
-<section class="pad ink" data-dust="1"><svg class="fx-waves fx" data-n="8" data-h="400" style=""></svg><div class="blob" style="left:30%;top:20%;width:500px;height:500px;background:rgba(201,164,92,.14);animation-delay:0s"></div><div class="wrap">
+<section class="pad-s avs" id="a-venir" data-dust=".2"><div class="wrap"><div class="shead" style="align-items:flex-end;margin-bottom:26px"><div><div class="eyebrow">À venir</div><h2 class="serif avt">De nouvelles API arrivent.</h2></div></div>
+<ul class="avn" id="soon-list">
+<li class="avc"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Tajwid</b><span>Règles de récitation, verset par verset</span></li>
+<li class="avc"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Prochaine API</b><span>Annonce prochainement</span></li>
+<li class="avc"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Prochaine API</b><span>Annonce prochainement</span></li>
+<li class="avc"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Prochaine API</b><span>Annonce prochainement</span></li>
+</ul></div></section>
+<section class="pad ink" id="tokens" data-dust="1"><svg class="fx-waves fx" data-n="8" data-h="400" style=""></svg><div class="blob" style="left:30%;top:20%;width:500px;height:500px;background:rgba(201,164,92,.14);animation-delay:0s"></div><div class="wrap">
 <div class="shead"><div><h2 class="serif" style="margin-top:0">Des tokens API pour toutes les API.</h2><p class="lead" style="margin-top:14px">Valables sur toute l’API, sans expiration. 1 requête = 1 token API en moyenne.</p></div><a class="btn btn-gold" href="abonnements.html#packs">Recharger des tokens API</a></div>
 <div class="cred">
 <div class="card cr rv"><div class="eyebrow">Découverte</div><div class="q" data-count="100"></div><span class="unit">tokens API</span><div class="bar"><i data-fill="7%"></i></div><div class="p">Offerts<div class="unit">à l’inscription</div></div></div>
 <div class="card cr rv" data-d="80"><div class="eyebrow">Essentiel</div><div class="q" data-count="300"></div><span class="unit">tokens API</span><div class="bar"><i data-fill="20%"></i></div><div class="p">1,99 €<div class="unit">sans expiration</div></div></div>
-<div class="card cr feat rv is-hover sweep" data-d="160"><div class="glint"></div><div class="eyebrow">Populaire</div><div class="q" data-count="700"></div><span class="unit">tokens API</span><div class="bar"><i data-fill="47%"></i></div><div class="p">2,99 €<div class="unit">sans expiration</div></div></div>
+<div class="card cr feat rv sweep" data-d="160"><div class="glint"></div><div class="eyebrow">Populaire</div><div class="q" data-count="700"></div><span class="unit">tokens API</span><div class="bar"><i data-fill="47%"></i></div><div class="p">2,99 €<div class="unit">sans expiration</div></div></div>
 <div class="card cr rv" data-d="240"><div class="eyebrow">Meilleur prix</div><div class="q" data-count="1500"></div><span class="unit">tokens API</span><div class="bar"><i data-fill="100%"></i></div><div class="p">5,99 €<div class="unit">sans expiration</div></div></div>
 <div class="card cr rv" data-d="320"><div class="eyebrow">Sur mesure</div><div class="q" style="font-size:30px;white-space:nowrap">Au-delà</div><span class="unit">gros volumes</span><div class="p" style="font-size:20px">Sur devis<div style="margin-top:12px"><a class="btn btn-g btn-sm" href="contact.html">Nous contacter</a></div></div></div>
 </div></div></section>
 
-<section class="pad" id="demarrage" data-dust=".3"><div class="wrap"><div class="shead"><div><div class="eyebrow big">Documentation</div><h2 class="serif" style="margin-top:14px">Prêt en trois lignes.</h2></div></div>
+<section class="pad" id="demarrage" data-dust=".3"><div class="wrap"><div class="shead"><div><div class="eyebrow big">Documentation</div></div></div>
 <div class="panel rv" id="docpanel"><div class="ptabs" role="tablist"><span class="on" role="tab" tabindex="0" data-tab="req">Exemple de requête</span><span role="tab" tabindex="0" data-tab="auth">Authentification</span><span role="tab" tabindex="0" data-tab="lim">Limites</span><div class="r" id="langs"><span class="lang on" role="button" tabindex="0" data-l="curl">curl</span><span class="lang" role="button" tabindex="0" data-l="js">JS</span><span class="lang" role="button" tabindex="0" data-l="py">Python</span><span class="lang" role="button" tabindex="0" data-l="php">PHP</span></div></div>
 <div class="split" id="tab-req"><pre class="code" id="snippet"></pre><pre class="code">{ <span class="k">"success"</span>: <span class="n">true</span>, <span class="k">"service"</span>: <span class="s">"hadith-random"</span>,
   <span class="k">"data"</span>: { <span class="k">"id"</span>: <span class="s">"bukhari-2467"</span>, <span class="k">"arabic"</span>: <span class="s">"…"</span>, <span class="k">"translation"</span>: <span class="s">"…"</span>,
@@ -166,6 +216,67 @@ P.addEventListener('click',e=>{const l=e.target.closest('[data-l]'),t=e.target.c
 P.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const x=e.target.closest('[data-l],[data-tab]');if(x){e.preventDefault();x.click()}}});
 lang('curl');
 if(location.hash==='#catalogue'&&!document.getElementById('catalogue'))location.hash='#demarrage';
-})();</script><script src="assets/js/config.js"></script>
+})();</script><script>(function(){
+const pre=document.getElementById('term-pre');if(!pre)return;
+const root=pre.closest('.stage')||pre;
+const STATIC=/[?&]static=1/.test(location.search)||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const K=t=>'<span class="k">"'+t+'"</span>',S=t=>'<span class="s">"'+t+'"</span>',N=t=>'<span class="n">'+t+'</span>',C=t=>'<span class="c">'+t+'</span>';
+const KEY='-H '+S('X-API-Key: bk_live_••••');
+const SC=[
+ {t:'terminal — api.baytalilm.info',cmd:C('$')+' curl "https://api.baytalilm.info/api/prayer-times?lat=48.8566&amp;lng=2.3522&amp;timezone=Europe/Paris" \\\n    '+KEY,
+  out:[C('200 OK'),'{','  '+K('success')+': '+N('true')+', '+K('service')+': '+S('prayer-times')+',','  '+K('data')+': { '+K('timezone')+': '+S('Europe/Paris')+',','    '+K('prayer_times')+': {','      '+K('fajr')+': '+S('06:39')+', '+K('dhuhr')+': '+S('12:49')+', '+K('asr')+': '+S('15:03')+',','      '+K('maghrib')+': '+S('17:00')+', '+K('isha')+': '+S('18:36')+' } }','}']},
+ {t:'terminal — api.baytalilm.info',cmd:C('$')+' curl "https://api.baytalilm.info/api/hadith/random?lang=fr" \\\n    '+KEY,
+  out:[C('200 OK'),'{','  '+K('success')+': '+N('true')+', '+K('service')+': '+S('hadith-random')+',','  '+K('data')+': { '+K('arabic')+': '+S('…')+',','    '+K('translation')+': '+S('…')+',','    '+K('grade')+': '+S('Sahih (authentique)')+',','    '+K('reference')+': '+S('…')+' }','}']},
+ {t:'terminal — api.baytalilm.info',cmd:C('$')+' curl "https://api.baytalilm.info/api/radio/live" \\\n    '+KEY,
+  out:[C('200 OK'),'{','  '+K('success')+': '+N('true')+', '+K('service')+': '+S('radio-live')+',','  '+K('data')+': { '+K('station')+': '+S('Ibrahim Al-Akdar')+', '+K('number')+': '+N('190')+',','    '+K('status')+': '+S('live')+', '+K('stream_url')+': '+S('https://…')+' }','}']},
+ {t:'terminal — api.baytalilm.info',cmd:C('$')+' curl "https://api.baytalilm.info/api/visuals/random" \\\n    '+KEY,
+  out:[C('200 OK'),'{','  '+K('success')+': '+N('true')+', '+K('service')+': '+S('visuals')+',','  '+K('data')+': { '+K('category')+': '+S('douas')+', '+K('tier')+': '+S('free')+',','    '+K('image_url')+': '+S('https://…webp')+' }','}']}
+];
+// révèle les n premiers caractères visibles d'un fragment HTML (balises conservées)
+function reveal(h,n){let o='',c=0,i=0;while(i<h.length&&c<n){if(h[i]==='<'){const j=h.indexOf('>',i);o+=h.slice(i,j+1);i=j+1}else if(h[i]==='&'){const j=h.indexOf(';',i);o+=h.slice(i,j+1);i=j+1;c++}else{o+=h[i++];c++}}
+ // referme les balises ouvertes
+ const open=[];o.replace(/<(\/?)span[^>]*>/g,(m,s)=>{s?open.pop():open.push(1)});return o+'</span>'.repeat(open.length)}
+const W=h=>'<span class="tw" style="transition:opacity .45s">'+h+'</span>';
+const len=h=>h.replace(/<[^>]+>/g,'').replace(/&[a-z]+;/g,'x').length;
+const barTxt=pre.closest('.term')&&pre.closest('.term').querySelector('.bar span');
+const fpt=document.querySelectorAll('.fpt .pt>*'),vs=[...document.querySelectorAll('.fvis .vstack img')],hg=document.querySelector('.fhad .hgr');
+let alive=true,timers=[];
+const T=(f,ms)=>{const id=setTimeout(()=>{if(!pre.isConnected){alive=false;return}f()},ms);timers.push(id);return id};
+// cartes : horaires qui s'éclairent, visuels qui se fondent, grade qui change
+if(!STATIC){
+ let vi=0;vs[0]&&vs[0].classList.add('on');
+ const cardLoop=()=>{if(!pre.isConnected){alive=false;return}
+  if(vs.length){vs[vi].classList.remove('on');vi=(vi+1)%vs.length;vs[vi].classList.add('on')}
+  const rows=[...document.querySelectorAll('.fpt .pt')][0];if(rows){const ch=[...rows.children];const names=[0,2,4,6,8];const k=(window.__apt=((window.__apt||0)+1)%5);ch.forEach(e=>e.classList.remove('now','lit'));[names[k],names[k]+1].forEach(i=>ch[i].classList.add('lit'))}
+  if(hg){hg.style.opacity=0;setTimeout(()=>{hg.textContent=['sahih','hasan','sahih'][vi%3];hg.style.opacity=1},300)}
+  T(cardLoop,3800)};
+ T(cardLoop,3000);
+}
+// sommaire latéral (PC) : met en évidence la section courante
+const side=document.getElementById('api-side');
+if(side){
+ const links=[...side.querySelectorAll('a[data-s]')];const secs=links.map(a=>document.getElementById(a.dataset.s));
+ const upd=()=>{if(!side.isConnected){removeEventListener('scroll',upd);return}
+  side.classList.toggle('on',scrollY>520);
+  let cur=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.4)cur=i});
+  links.forEach((a,i)=>a.classList.toggle('cur',i===cur))};
+ addEventListener('scroll',upd,{passive:true});upd();
+}
+if(STATIC)return;
+let si=0;
+function play(){
+ if(!alive||!pre.isConnected)return;
+ const s=SC[si%SC.length];si++;
+ if(barTxt)barTxt.textContent=s.t;
+ const total=len(s.cmd);let n=0;pre.classList.add('typing');pre.innerHTML='';
+ const typeCmd=()=>{n+=1+(Math.random()>.7?1:0);pre.innerHTML=W(reveal(s.cmd,n));if(n<total)T(typeCmd,24+Math.random()*30);else T(showOut,420)};
+ let li=0;
+ const showOut=()=>{pre.innerHTML=W(s.cmd+'\n\n'+s.out.slice(0,li+1).join('\n'));li++;if(li<s.out.length)T(showOut,li===1?380:170);else{pre.classList.remove('typing');T(erase,4200)}};
+ const erase=()=>{const w=pre.firstElementChild;if(w)w.style.opacity=0;T(()=>{pre.innerHTML='';play()},520)};
+ typeCmd();
+}
+play();
+})();</script>
+<script src="assets/js/config.js"></script>
 <script src="assets/js/radio.js"></script>
 <script src="assets/js/persist.js"></script><script src="assets/js/api.js"></script><script src="assets/js/config.js"></script><script src="assets/js/fonct.js"></script></body></html>
