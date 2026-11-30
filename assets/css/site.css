@@ -540,3 +540,5 @@ body.has-bg section:not(.hero),body.has-bg footer{background:color-mix(in srgb,v
 body.has-bg .hero .wrap{position:relative}
 body.has-bg .hero h1,body.has-bg .hero .lead{text-shadow:0 1px 22px color-mix(in srgb,var(--bg) 70%,transparent)}
 @media(prefers-reduced-motion:reduce){.bt-bg canvas{will-change:auto}}
+/* pages intérieures : verre plus léger (sans flou sur les grandes surfaces, pour rester fluide sur iPad/iPhone) */
+body.bg-lite section:not(.hero),body.bg-lite footer{background:color-mix(in srgb,var(--bg) 74%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none}

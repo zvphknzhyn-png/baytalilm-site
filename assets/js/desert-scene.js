@@ -3,7 +3,7 @@
    Montage : <canvas class="desert" data-desert></canvas>. Passe par le planificateur partagé window.__btAni (30 i/s, pause hors écran).
    Essais : ?h=21.5 (heure) ?lune=0.5 (phase) ?vitesse=600 (temps accéléré). */
 (function(){
-var Q=new URLSearchParams(location.search),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var Q=new URLSearchParams(location.search),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||Q.get('static')==='1';
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))},mixn=function(a,b,t){return a+(b-a)*t},sstep=function(a,b,v){var t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
 var mixc=function(a,b,t){return[mixn(a[0],b[0],t),mixn(a[1],b[1],t),mixn(a[2],b[2],t)]};
 var rgba=function(c,a){return'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')'};
@@ -44,10 +44,10 @@ function palm(c,px,py,s,lean,t,id,wind,col){c.strokeStyle=col;c.fillStyle=col;c.
 
 function mount(cv){
  if(cv.__btDesert)return;var host=cv.parentElement;if(!host)return;var ctx=cv.getContext('2d');if(!ctx)return;
- var dpr=Math.min(devicePixelRatio||1,1.5),W=0,H=0,U=1,t0=performance.now(),seed=17,stars=[],sand=[],cars=[],nextCar=0,shoot=null,nextShoot=12,dead=false;
+ var dpr=cv.hasAttribute('data-lite')?1:Math.min(devicePixelRatio||1,1.5),W=0,H=0,U=1,t0=performance.now(),seed=17,stars=[],sand=[],cars=[],nextCar=0,shoot=null,nextShoot=12,dead=false;
  var rnd=function(){seed=(seed*16807)%2147483647;return(seed-1)/2147483646},R=Math.random;
  var SR=sunTimes(),PH=moonPhase(),speed=Q.has('vitesse')?parseFloat(Q.get('vitesse')):1,startH=Q.has('h')?parseFloat(Q.get('h')):null;
- var SY=0,PYF=[.02,.04,.07,.11],MQ=matchMedia('(max-width:760px)'),starsOnly=cv.dataset.mobile==='stars',fstars=[],fkey='',onScroll=function(){SY=Math.min(scrollY,1400)};if(!reduce)addEventListener('scroll',onScroll,{passive:true});
+ var lite=cv.hasAttribute('data-lite'),SY=0,PYF=[.02,.04,.07,.11],MQ=matchMedia('(max-width:760px)'),starsOnly=cv.dataset.mobile==='stars',fstars=[],fkey='',onScroll=function(){SY=Math.min(scrollY,1400)};if(!reduce)addEventListener('scroll',onScroll,{passive:true});
  var ph1=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],ph2=[rnd()*6,rnd()*6,rnd()*6,rnd()*6],OX=[0,0,0,0];
  function nowH(t){var d=new Date(),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;if(startH!=null)h=startH;return((h+t*speed/3600)%24+24)%24}
  var LAY=[{b:.37,a:.07,n:[3,7],s:.8},{b:.46,a:.09,n:[4,9],s:1.05},{b:.55,a:.1,n:[3,8],s:1.35},{b:.67,a:.11,n:[2,6],s:1.8}],PANF=[.25,.5,1,1.8];
@@ -118,7 +118,7 @@ function mount(cv){
    /* arête : or gravé + liseré lumineux côté éclairé */
    ctx.beginPath();for(var x2=0;x2<N;x2++){x2?ctx.lineTo(xs[x2],ys[x2]):ctx.moveTo(xs[x2],ys[x2])}ctx.strokeStyle=rgba([201,164,92],(.16+.22*(night*.6+.4*Math.max(0,1-Math.abs(alt)*2)))*(1-li*.15));ctx.lineWidth=1;ctx.stroke();
    if(lt>.03){ctx.strokeStyle=rgba(rim,.7*lt);ctx.lineWidth=1.5;for(var e=0;e<N-1;e++){if((ys[e+1]-ys[e])*lsd>0){ctx.beginPath();ctx.moveTo(xs[e],ys[e]);ctx.lineTo(xs[e+1],ys[e+1]);ctx.stroke()}}}
-   if(li===2){oasis(t,night,wind,ink,L,S,mn,moonL);camp(t,night,ink)}
+   if(li===2&&!lite){oasis(t,night,wind,ink,L,S,mn,moonL);camp(t,night,ink)}
    for(var ci=0;ci<cars.length;ci++){var cr=cars[ci];if(cr.lane!==li)continue;
     for(var k=0;k<cr.n+1;k++){var cxk=cr.x-cr.dir*k*cr.gap;if(cxk<-cr.s||cxk>W+cr.s)continue;
      var yk=crest(li,cxk)+2*U,sl=Math.atan2(crest(li,cxk+5)-crest(li,cxk-5),10)*.7,phk=t*(2.6+cr.sp*.02)+k*.9+cr.ph;
@@ -135,7 +135,7 @@ function mount(cv){
    ctx.strokeStyle=rgba(sc,sa*(.35+.65*d.z));ctx.lineWidth=d.r;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-vx*(3+4*wind),d.y+.4);ctx.stroke()}
   /* caravanes : déplacement, apparition aléatoire */
   if(!reduce){for(var m=cars.length-1;m>=0;m--){var c2=cars[m];c2.x+=c2.dir*c2.sp/30;if((c2.dir>0&&c2.x-c2.span>W+40)||(c2.dir<0&&c2.x+c2.span<-40))cars.splice(m,1)}
-   nextCar-=1/30;if(nextCar<0&&cars.length<3){spawn(false);nextCar=R()<.2?2+R()*3:7+R()*15}}
+   nextCar-=1/30;if(nextCar<0&&cars.length<(lite?2:3)){spawn(false);nextCar=lite?12+R()*20:(R()<.2?2+R()*3:7+R()*15)}}
  }
  function oasis(t,night,wind,ink,L,S,mn,moonL){var X0=W*(W>900?.3:.36),px=X0-OX[2],py=crest(2,X0)+H*.028,rx=Math.min(W*.15,210*U+40),ry=H*.013;
   var wg=ctx.createLinearGradient(0,py-ry,0,py+ry);wg.addColorStop(0,rgba(mixc(mixc(S[1],[200,225,240],L?.5:.25),[110,160,215],night*.55),.95));wg.addColorStop(1,rgba(mixc(S[0],[30,60,100],.5),.95));
