@@ -15,7 +15,7 @@ window.btSiteEnhance=function(box){
  const tn=[];while(tw.nextNode())tn.push(tw.currentNode);
  tn.forEach(n=>{RE.lastIndex=0;const t=n.textContent,f=document.createDocumentFragment();let last=0,m;RE.lastIndex=0;while((m=RE.exec(t))){const ch=m[1];if((BL.includes(ch)&&!m[0].includes('\uFE0F'))||/[\u2190-\u21FF©®™]/.test(ch))continue;f.appendChild(document.createTextNode(t.slice(last,m.index)));const im=document.createElement('img');im.className='emo';im.alt=ch;im.src=(document.documentElement.dataset.base||'')+'assets/emoji/'+[...ch].map(c=>c.codePointAt(0).toString(16)).join('-')+'.png';im.onerror=()=>im.replaceWith(document.createTextNode(ch));f.appendChild(im);last=m.index+m[0].length}if(last){f.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(f)}});
  // menu mobile
- all('.burger').forEach(b=>{if(bound(b,'burger'))return;b.addEventListener('click',()=>document.body.classList.toggle('menu-open'))});
+ /* bouton menu : géré par délégation dans persist.js (robuste iOS, indépendant des erreurs ci-dessous) */
  // reveal on scroll
  const rv=all('.rv').filter(e=>!e.classList.contains('in')||!e.getAttribute('data-bt-rv'));rv.forEach(e=>e.setAttribute('data-bt-rv','1'));
  if(STATIC) rv.forEach(e=>e.classList.add('in')); else {const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});rv.forEach((e,i)=>{e.style.transitionDelay=(e.dataset.d||0)+'ms';io.observe(e)})}

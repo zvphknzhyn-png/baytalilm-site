@@ -69,9 +69,14 @@ function setState(txt){const e=elFull();if(e&&e.pst)e.pst.textContent=txt}
 
 function persist(){
  if(!cur)return;
- try{sessionStorage.setItem(SK,JSON.stringify({id:cur.id,trk,t:audio.currentTime||0,vol,play:!audio.paused&&!audio.error,mode:isLive(cur)?'l':'p'}))}catch(e){}
+ try{sessionStorage.setItem(SK,JSON.stringify({id:cur.id,trk,t:audio.currentTime||0,vol,play:(blocked||!audio.paused)&&!audio.error,mode:isLive(cur)?'l':'p'}))}catch(e){}
 }
-function loadSrc(url){audio.src=url;const p=audio.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){paused(true);setState('Prêt — appuie sur lecture');persist()}})}
+/* Lecture bloquée par le navigateur (Safari/iOS après un changement de page) : on garde l'intention
+   de lecture et on relance au premier geste de l'utilisateur, n'importe où sur la page. */
+let blocked=false;
+function unblock(ev){if(!blocked)return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.pp'))return;blocked=false;const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
+['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,unblock,{capture:true,passive:true}));
+function loadSrc(url){audio.src=url;const p=audio.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){blocked=true;paused(true);setState('Prêt — appuie sur lecture');persist();syncCompact()}})}
 
 async function startStation(s,autoplay){
  cur=s;errs=0;srcTry=0;trk=0;tracks=null;audio.pause();
@@ -114,7 +119,7 @@ function toggle(){
   if(isLive(cur)){srcTry=0;setState('Connexion…');loadSrc(cands[0]||liveCands(cur.u)[0])}
   else if(audio.getAttribute('src')&&!audio.error){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
   else playTrack(trk,true)}
- else{audio.pause();if(isLive(cur)){audio.removeAttribute('src');audio.load()}}
+ else{blocked=false;audio.pause();if(isLive(cur)){audio.removeAttribute('src');audio.load()}}
  persist();
 }
 
@@ -228,7 +233,7 @@ function syncTimes(){
  if(audio.duration){prog=audio.currentTime/audio.duration;if(e.t2)e.t2.textContent=fmt(audio.currentTime);if(e.t3)e.t3.textContent=fmt(audio.duration)}
 }
 
-audio.addEventListener('playing',()=>{paused(false);errs=0;setState(isLive(cur)?'En direct':'En lecture');if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub)e.psub.textContent=((cur.f||[]).includes('theme')?'Radio thématique : ':'Récitation en direct : ')+cur.n}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
+audio.addEventListener('playing',()=>{blocked=false;paused(false);errs=0;setState(isLive(cur)?'En direct':'En lecture');if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub)e.psub.textContent=((cur.f||[]).includes('theme')?'Radio thématique : ':'Récitation en direct : ')+cur.n}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
 audio.addEventListener('waiting',()=>{if(!audio.paused)setState('Mise en mémoire…')});
 audio.addEventListener('pause',()=>{if(!audio.ended){paused(true);setState('En pause')}persist();syncCompact()});
 audio.addEventListener('play',()=>{paused(false);syncCompact()});

@@ -13,7 +13,24 @@ const PAGE_INIT={
  'simulateur.js':'btSimInit',
  'auth-ui.js':'btAuthInit'
 };
+/* Menu mobile (bouton ☰) — délégation unique sur le document, posée avant tout le reste :
+   fonctionne même si un autre script plante, pas de double écouteur, fermeture sur lien/Échap/retour arrière. */
+if(!window.__btBurger){window.__btBurger=1;
+ const setMenu=open=>{document.body.classList.toggle('menu-open',open);document.querySelectorAll('.burger').forEach(b=>b.setAttribute('aria-expanded',String(open)))};
+ document.addEventListener('click',e=>{
+  const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('.burger')){e.preventDefault();setMenu(!document.body.classList.contains('menu-open'));return}
+  if(t.closest('.mmenu a[href]'))setMenu(false);
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body&&document.body.classList.contains('menu-open'))setMenu(false)});
+ addEventListener('pageshow',()=>{if(document.body)setMenu(false)});
+}
 const SKIN_ID='bt-persist-skin';
+/* Navigation sans rechargement désactivée (30/11/2026) : elle cassait les pages (CSS de page partiel,
+   tableau de bord vide, scripts non réinitialisés, compteurs radio faux). Chaque lien fait un chargement
+   normal ; la radio reprend toute seule sur la page suivante (état en sessionStorage, radio.js).
+   Pour réactiver : window.BT_SPA=true avant ce script. */
+const SPA=window.BT_SPA===true;
 const SKIN=`#bt-dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:39;width:min(560px,calc(100% - 24px));display:none}
 #bt-dock.on{display:block}
 #bt-dock .player.big{margin:0;max-width:none;text-align:left}
@@ -172,7 +189,7 @@ async function go(url,push){
  }finally{navLock=false}
 }
 
-document.addEventListener('click',e=>{
+if(SPA)document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  const a=e.target.closest&&e.target.closest('a');
  if(!isInternal(a))return;
@@ -182,7 +199,7 @@ document.addEventListener('click',e=>{
  go(u.href,true);
 },true);
 
-addEventListener('popstate',()=>{go(location.href,false)});
+if(SPA)addEventListener('popstate',()=>{go(location.href,false)});
 
 document.addEventListener('bt:playing',syncDock);
 ensureSkin();
@@ -190,5 +207,5 @@ function boot(){wrapView();ensureDock();syncDock();if(window.BaytRadio&&window.B
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
 else boot();
 
-window.BaytPersist={go,syncDock};
+window.BaytPersist={go:SPA?go:(url)=>{location.href=new URL(url,location.href).href},syncDock};
 })();
