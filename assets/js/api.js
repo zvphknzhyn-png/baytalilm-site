@@ -1,4 +1,4 @@
-/* BAYT AL-ILM — catalogue des endpoints de l'API Bayt Al-Ilm (données : assets/data/api-docs.json, tirées de openapi.json).
+/* BAYT AL-ILM — catalogue des endpoints de l'API Bayt Al-Ilm (données privées : servies par le backend aux abonnés API, voir compte.js).
    « Envoyer » appelle l'API réelle quand BAYT_API_BASE est renseignée dans config.js ; sinon il affiche l'exemple de réponse. */
 (function(){
 window.btApiInit=function(){
@@ -44,7 +44,7 @@ async function send(d,e){
  else{meta.style.color='var(--gold)';meta.textContent='L’API en ligne s’ouvre prochainement';out.textContent=e.method==='POST'?'Envoyez ce corps JSON :\n'+JSON.stringify(e.body||{},null,2):'Pas encore d’exemple pour cet endpoint.'}}
 function toggle(d,open){const b=$('.ep-b',d),h=$('.ep-h',d),i=$('.ep-h i',d),o=open===undefined?!d.classList.contains('open'):open;d.classList.toggle('open',o);b.hidden=!o;h.setAttribute('aria-expanded',o);if(i)i.textContent=o?'⌃':'⌄'}
 (async function(){
- try{DOC=await (await fetch('assets/data/api-docs.json')).json()}catch(e){host.textContent='Catalogue indisponible pour le moment.';return}
+ DOC=window.BAYT_API_DOC;if(!DOC)return; /* doc privée : chargée par compte.js depuis le backend (/api/membre/docs) */
  const lead=document.getElementById('api-lead');if(lead)lead.textContent=`${DOC.categories.length} catégories et ${DOC.total} endpoints : le Coran et son tafsîr, les hadiths avec leur source, les horaires de prière et le calendrier hégirien, les douas, les 99 noms d’Allah, la zakât, la radio Coran… Chaque réponse est en JSON, en arabe, français, anglais ou espagnol (paramètre lang), avec la source du contenu.`;
  const bar=document.createElement('div');bar.style.cssText='display:flex;flex-direction:column;gap:14px;margin:6px 0 34px';
  bar.innerHTML=`<div class="tf" style="grid-template-columns:1fr"><div><label>RECHERCHER UN ENDPOINT</label><input class="in" id="api-q" type="search" placeholder="ex. hadith, qibla, /api/radio…" style="width:100%;color:var(--text)" autocomplete="off"></div></div><div id="api-cats" style="display:flex;gap:8px;flex-wrap:wrap"></div>`;

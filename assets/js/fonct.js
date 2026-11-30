@@ -101,7 +101,7 @@ if(/^legal/.test(pageOf())){
 if(pageOf()==='dashboard'){
  const card=t=>$$('.card,section').find(c=>{const h=$('h2,h3',c);return h&&new RegExp('^'+t,'i').test(h.textContent.trim())});
  const go=el=>el&&el.scrollIntoView({behavior:'smooth',block:'start'});
- const MAP={'vue d’ensemble':()=>scrollTo({top:0,behavior:'smooth'}),'mes bots':()=>go(card('Activité des bots')),'publications':()=>go(card('Prochaines publications')),'radio':()=>go(card('Stations écoutées')),'tokens api':()=>go(card('Tokens API')),'clés api':()=>go(card('Clé API')),'factures':()=>go(card('Factures')),'paramètres':()=>{const b=$('.pbtn');b&&b.click()},'documentation':()=>{location.href='api.html#demarrage'}};
+ const MAP={'vue d’ensemble':()=>scrollTo({top:0,behavior:'smooth'}),'mes bots':()=>go(card('Activité des bots')),'publications':()=>go(card('Prochaines publications')),'radio':()=>go(card('Stations écoutées')),'tokens api':()=>go(card('Tokens API')),'clés api':()=>go(card('Clé API')),'factures':()=>go(card('Factures')),'paramètres':()=>{const b=$('.pbtn');b&&b.click()},'documentation':()=>{location.href='documentation-api.html'}};
  const side=$$('.side a').filter(a=>!a.getAttribute('href')||a.getAttribute('href')==='#');
  side.forEach(a=>{const k=a.textContent.trim().toLowerCase();if(MAP[k]){a.href='#';a.addEventListener('click',e=>{e.preventDefault();$$('.side a').forEach(x=>x.classList.toggle('on',x===a));MAP[k]()})}});
  const demo='Aperçu de démonstration : cette action sera active avec les comptes clients.';
