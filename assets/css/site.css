@@ -529,3 +529,14 @@ body.gd-lock{overflow:hidden}
 @media (max-width:560px){.offers{grid-template-columns:1fr}.offer .o-p b{font-size:38px}.offer.hl{animation:none}}
 @media (prefers-reduced-motion:reduce){.offer.hl{animation:none}.offer,.offer .o-glint{transition:none}}
 .offer .o-p{flex-wrap:wrap;column-gap:8px;row-gap:0}.offer .o-p b{font-size:clamp(32px,3.3vw,44px);white-space:nowrap}
+
+/* ===== Scène en arrière-plan fixe de toute la page (accueil : mer ; connexion : désert) ===== */
+.bt-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.bt-bg canvas{position:absolute;left:0;top:0;display:block;will-change:transform}
+body.has-bg{background:transparent}
+body.has-bg .hero{background:transparent!important}
+body.has-bg .nav{background:color-mix(in srgb,var(--bg) 46%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
+body.has-bg section:not(.hero),body.has-bg footer{background:color-mix(in srgb,var(--bg) 54%,transparent)!important;-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
+body.has-bg .hero .wrap{position:relative}
+body.has-bg .hero h1,body.has-bg .hero .lead{text-shadow:0 1px 22px color-mix(in srgb,var(--bg) 70%,transparent)}
+@media(prefers-reduced-motion:reduce){.bt-bg canvas{will-change:auto}}

@@ -6,7 +6,11 @@
 window.btHeroInit=function(){
 if(window.__btHeroStop){try{window.__btHeroStop()}catch(e){}}
 
-const host=document.querySelector('.hero .m-bg');if(!host)return;
+const heroBg=document.querySelector('.hero .m-bg');if(!heroBg)return;
+/* la scène est l'arrière-plan fixe de TOUTE la page (caméra : légère parallaxe au défilement) */
+let host=document.getElementById('bt-bg');if(!host){host=document.createElement('div');host.id='bt-bg';host.className='bt-bg';host.setAttribute('aria-hidden','true');document.body.prepend(host)}
+heroBg.style.display='none';document.body.classList.add('has-bg');
+let VH=0,KH=1.22,lastW=0,lastVH=0;
 const cv=document.createElement('canvas');cv.className='skycv';cv.setAttribute('aria-hidden','true');host.prepend(cv);
 const ctx=cv.getContext('2d');
 const Q=new URLSearchParams(location.search);
@@ -48,9 +52,11 @@ function skyAt(h,th){let ks=keys();ks=ks.map(k=>[k[0]-24,k[1]]).concat(ks,ks.map
 
 /* ---------- dimensions ---------- */
 let W=0,H=0,hz=0,seaH=0,U=1,dpr=1;
-function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=host.clientWidth;H=host.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
- seaH=clamp(H*.34,200,300);hz=H-seaH;U=clamp(W/1100,.55,1.15);ctx.setTransform(dpr,0,0,dpr,0,0);buildStars();buildRidge();measureText()}
-let txT=0,txB=0;function measureText(){txT=txB=0;if(W>=760)return;const hb=host.getBoundingClientRect(),a=document.querySelector('.hero h1'),b=document.querySelector('.hero .lead');if(a&&b){txT=a.getBoundingClientRect().top-hb.top-26;txB=b.getBoundingClientRect().bottom-hb.top+16}}
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=host.clientWidth;VH=host.clientHeight;KH=W<760?1.16:1.22;H=Math.round(VH*KH);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ seaH=clamp(H*.34,200,300);hz=H-seaH;U=clamp(W/1100,.55,1.15);ctx.setTransform(dpr,0,0,dpr,0,0);buildStars();buildRidge();measureText();par()}
+function par(){if(!cv.isConnected)return;const mx=Math.max(0,H-VH),de=document.documentElement,p=Math.min(1,Math.max(0,scrollY/Math.max(1,de.scrollHeight-innerHeight)));cv.style.transform='translate3d(0,'+(-p*mx).toFixed(1)+'px,0)'}
+addEventListener('scroll',par,{passive:true});
+let txT=0,txB=0;function measureText(){txT=txB=0;return;const hb=host.getBoundingClientRect(),a=document.querySelector('.hero h1'),b=document.querySelector('.hero .lead');if(a&&b){txT=a.getBoundingClientRect().top-hb.top-26;txB=b.getBoundingClientRect().bottom-hb.top+16}}
 const behindText=(y,r)=>txB>txT?1-.95*sstep(0,r*2.2,Math.min(y-(txT-r),(txB+r)-y)):1;
 let stars=[];function buildStars(){seed=11;stars=[];const n=Math.round(clamp(W/8,60,190));for(let i=0;i<n;i++)stars.push({x:rnd()*W,y:rnd()*hz*.92,r:.4+rnd()*1.1,p:rnd()*6.3,s:.6+rnd()*1.6,g:rnd()<.12})}
 let ridge=[];function buildRidge(){ridge=[];const n=Math.ceil(W/6)+2;for(let i=0;i<n;i++){const x=i*6,u=x/W;
@@ -236,14 +242,14 @@ function frame(now){
 /* ---------- boucle ---------- */
 let running=false,last=0,vis=true;
 let dead=false,ro,io,mo,rIv,spawnT;
-function kill(){dead=true;running=false;try{ro.disconnect();io.disconnect();mo.disconnect()}catch(e){}document.removeEventListener('visibilitychange',onVis);clearInterval(rIv);clearTimeout(spawnT);if(cv.parentNode)cv.remove()}
+function kill(){removeEventListener('scroll',par);dead=true;running=false;try{ro.disconnect();io.disconnect();mo.disconnect()}catch(e){}document.removeEventListener('visibilitychange',onVis);clearInterval(rIv);clearTimeout(spawnT);if(cv.parentNode)cv.remove()}
 const onVis=()=>{if(host.isConnected)document.hidden?stop():start();else kill()};
 function loop(now){if(!running)return;if(dead||!host.isConnected){kill();return}requestAnimationFrame(loop);if(now-last<33)return;last=now;frame(now)}
 function start(){if(dead||reduce||running||!vis||document.hidden)return;running=true;requestAnimationFrame(loop)}
 function stop(){running=false}
 window.__btHeroStop=kill;
-size();initBoats();birds=[];seed=5;flock(true);nextFlock=30;
-ro=new ResizeObserver(()=>{if(dead)return;size();if(reduce||!running)frame(performance.now())});ro.observe(host);
+size();lastW=host.clientWidth;lastVH=host.clientHeight;initBoats();birds=[];seed=5;flock(true);nextFlock=30;
+ro=new ResizeObserver(()=>{if(dead)return;if(host.clientWidth===lastW&&Math.abs(host.clientHeight-lastVH)<150)return;lastW=host.clientWidth;lastVH=host.clientHeight;size();if(reduce||!running)frame(performance.now())});ro.observe(host);
 io=new IntersectionObserver(e=>{if(dead)return;if(!host.isConnected){kill();return}vis=e[0].isIntersecting;vis?start():stop()});io.observe(host);
 document.addEventListener('visibilitychange',onVis);
 mo=new MutationObserver(()=>{if(dead)return;if(!host.isConnected){kill();return}if(!running)frame(performance.now())});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
