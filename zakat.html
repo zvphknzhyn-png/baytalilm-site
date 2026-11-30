@@ -34,11 +34,12 @@
 <section class="zhero" data-dust="1"><div class="inkfog"><i></i><i></i></div><div class="wrap"><div class="ar shine rv in">الزكاة</div><h1 class="serif rv in">Calculateur de zakât</h1>
 <p class="lead rv in">Renseignez vos avoirs : la zakât est de 2,5 % du patrimoine net dès qu’il atteint le nisab (85 g d’or ou 595 g d’argent) et qu’il est détenu depuis un an lunaire.</p></div></section>
 <section><div class="wrap zwrap"><div class="card zform rv"><h2 class="serif">Vos avoirs</h2><p class="muted" style="font-size:14.5px">Les calculs se font dans votre navigateur : rien n’est envoyé ni enregistré.</p>
-<div class="ztoggle" id="basis" role="group" aria-label="Base du nisab"><button class="on" data-b="gold">Nisab en or</button><button data-b="silver">Nisab en argent</button></div>
-<div class="zrow"><div class="zf"><label for="cur">Devise</label><select id="cur"><option value="EUR">Euro (€)</option><option value="USD">Dollar US ($)</option></select></div><div class="zf"><label for="cash">Espèces et comptes bancaires</label><input id="cash" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div></div>
-<div class="zrow"><div class="zf"><label for="gold">Or (grammes, 24 carats)</label><input id="gold" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div><div class="zf"><label for="silver">Argent (grammes)</label><input id="silver" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div></div>
-<div class="zrow"><div class="zf"><label for="inv">Investissements et marchandises</label><input id="inv" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><small>Valeur marchande actuelle.</small></div><div class="zf"><label for="debt">Dettes exigibles à déduire</label><input id="debt" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><small>Ce que vous devez à court terme.</small></div></div>
-<div class="zrow"><div class="zf"><label for="pg">Prix de l’or (par gramme)</label><input id="pg" type="number" min="0" step="any" inputmode="decimal"><small id="pgs">Prix indicatif, modifiable.</small></div><div class="zf"><label for="ps">Prix de l’argent (par gramme)</label><input id="ps" type="number" min="0" step="any" inputmode="decimal"><small>Prix indicatif, modifiable.</small></div></div></div>
+<p class="muted" id="zprice" style="font-size:14.5px">Cours de l’or et de l’argent : chargement…</p>
+<div class="zrow"><div class="zf"><label for="cash">Liquidités et épargne</label><input id="cash" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><small>Espèces, comptes bancaires et livrets.</small></div><div class="zf"><label for="gold">Or et argent possédés</label><input id="gold" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><div class="ztoggle" id="gunit" role="group" aria-label="Unité" style="margin-top:4px"><button type="button" class="on" data-u="val">Valeur</button><button type="button" data-u="g">Grammes d’or</button></div></div></div>
+<div class="zrow"><div class="zf"><label for="inv">Investissements et marchandises</label><input id="inv" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><small>Valeur marchande actuelle.</small></div><div class="zf"><label for="debt">Dettes à déduire</label><input id="debt" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><small>Ce que vous devez à court terme.</small></div></div>
+<details class="zf" style="margin-top:18px"><summary class="muted" style="cursor:pointer;font-size:14.5px">Plus de détails (devise, argent en grammes, nisab en argent)</summary>
+<div class="zrow"><div class="zf"><label for="cur">Devise</label><select id="cur"><option value="EUR">Euro (€)</option><option value="USD">Dollar US ($)</option></select></div><div class="zf"><label for="silver">Argent (grammes)</label><input id="silver" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><small>À ajouter si l’argent n’est pas compté plus haut.</small></div></div>
+<div class="ztoggle" id="basis" role="group" aria-label="Base du nisab"><button type="button" class="on" data-b="gold">Nisab en or (85 g)</button><button type="button" data-b="silver">Nisab en argent (595 g)</button></div></details></div>
 <aside class="card zres rv" data-d="120" aria-live="polite"><div class="lab">Zakât à verser</div><div class="amt" id="zamt">0 €</div><span class="st no" id="zst">Renseignez vos avoirs</span>
 <div class="zbar" aria-hidden="true"><i id="zbar"></i></div><div class="lab" style="text-align:right" id="zbl">0 % du nisab</div>
 <div class="zdet"><div><span>Patrimoine net</span><b id="znet">0 €</b></div><div><span>Nisab (<span id="zbn">or</span>)</span><b id="znis">0 €</b></div><div><span>Taux</span><b>2,5 %</b></div></div>
@@ -57,21 +58,36 @@ const F={EUR:{s:'€'},USD:{s:'$'}};
 const fmt=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cur=()=>$('cur').value, sym=()=>F[cur()].s;
 const money=n=>fmt(n)+' '+sym();
+let gunit='val',P=null;
+/* dernier cours connu (30/11/2026, gold-api.com) si le site de cours ne répond pas */
+const LAST={gUSD:125.36,sUSD:1.477,eur:.86,t:'2026-11-30T22:00:00Z'};
+const pr=()=>{const k=cur()==='EUR'?P.eur:1;return{pg:P.gUSD*k,ps:P.sUSD*k}};
 function calc(){const v=id=>Math.max(0,parseFloat($(id).value)||0);
- const pg=v('pg'),ps=v('ps');
- const net=Math.max(0,v('cash')+v('gold')*pg+v('silver')*ps+v('inv')-v('debt'));
+ if(!P)return;const {pg,ps}=pr();
+ const metal=gunit==='g'?v('gold')*pg:v('gold');
+ const net=Math.max(0,v('cash')+metal+v('silver')*ps+v('inv')-v('debt'));
  const nis=basis==='gold'?GOLD_G*pg:SILVER_G*ps;
  const due=net>=nis&&nis>0&&net>0?net*0.025:0;
  $('zamt').textContent=money(due);$('znet').textContent=money(net);$('znis').textContent=money(nis);$('zbn').textContent=basis==='gold'?'85 g d’or':'595 g d’argent';
  const pct=nis>0?Math.min(100,net/nis*100):0;$('zbar').style.width=pct+'%';$('zbl').textContent=Math.round(net/(nis||1)*100)+' % du nisab';
  const st=$('zst');if(net===0){st.className='st no';st.textContent='Renseignez vos avoirs'}else if(due>0){st.className='st ok';st.textContent='Nisab atteint : la zakât est due'}else{st.className='st no';st.textContent='Nisab non atteint : pas de zakât due'}}
-async function prices(){try{const [g,s,r]=await Promise.all([fetch('https://api.gold-api.com/price/XAU').then(r=>r.json()),fetch('https://api.gold-api.com/price/XAG').then(r=>r.json()),fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR').then(r=>r.json())]);
-  window.__p={gUSD:g.price/OZ,sUSD:s.price/OZ,eur:r.rates.EUR};setP();$('pgs').textContent='Cours du jour de l’or et de l’argent selon gold-api.com (mis à jour à chaque visite).'}catch(e){window.__p={gUSD:3500/OZ,sUSD:40/OZ,eur:.91};setP();$('pgs').textContent='Cours indicatif hors ligne : saisissez le prix du jour.'}}
-function setP(){const p=window.__p,k=cur()==='EUR'?p.eur:1;$('pg').value=(p.gUSD*k).toFixed(2);$('ps').value=(p.sUSD*k).toFixed(2);calc()}
+function showP(note){const {pg,ps}=pr(),u=sym()+'/g',d=new Date(P.t);
+ const when=isNaN(d)?'':d.toLocaleString('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ $('zprice').textContent='Or : '+fmt(pg)+' '+u+' · Argent : '+fmt(ps)+' '+u+(note||(', selon gold-api.com, mis à jour le '+when+'.'));calc()}
+async function prices(){const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ let c=null;try{c=JSON.parse(localStorage.getItem('bt-zakat-cours')||'null')}catch(e){}
+ try{const [g,s]=await Promise.all([j('https://api.gold-api.com/price/XAU'),j('https://api.gold-api.com/price/XAG')]);
+  if(!(g.price>0&&s.price>0))throw 0;
+  let eur=null;try{const r=await j('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR');eur=r.rates.EUR}catch(e){}
+  P={gUSD:g.price/OZ,sUSD:s.price/OZ,eur:eur||(c&&c.eur)||LAST.eur,t:g.updatedAt||new Date().toISOString()};
+  try{localStorage.setItem('bt-zakat-cours',JSON.stringify(P))}catch(e){}showP()}
+ catch(e){P=c&&c.gUSD?c:LAST;const d=new Date(P.t);
+  showP(', dernier cours connu ('+(isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+') : gold-api.com ne répond pas pour le moment.')}}
 document.querySelectorAll('.zform input,.zform select').forEach(e=>e.addEventListener('input',calc));
-$('cur').addEventListener('change',()=>window.__p&&setP());
+$('cur').addEventListener('change',()=>P&&showP());
+$('gunit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gunit=b.dataset.u;$('gunit').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));calc()});
 $('basis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;basis=b.dataset.b;$('basis').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));calc()});
-prices();calc();
+prices();
 })();</script><script src="assets/js/config.js"></script>
 <script src="assets/js/radio.js"></script>
 <script src="assets/js/persist.js"></script><script src="assets/js/fonct.js"></script></body></html>
