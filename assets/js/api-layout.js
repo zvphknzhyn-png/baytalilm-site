@@ -8,7 +8,7 @@ function build(host,sec){
  var blocks=[].slice.call(host.querySelectorAll('.cblk')),bar=host.firstElementChild;
  if(bar&&!bar.classList.contains('cblk')&&bar.querySelector('#api-q'))bar.style.display='none';
  var wrap=host.parentElement,lay=document.createElement('div');lay.className='apix';
- var side=document.createElement('aside');side.className='apix-side';side.id='api-side';side.setAttribute('aria-label','Documentation de l’API');
+ var side=document.createElement('aside');side.className='apix-side';side.id='apix-side';side.setAttribute('aria-label','Documentation de l’API');
  var main=document.createElement('div');main.className='apix-main';
  var intro=document.createElement('div');intro.className='apix-intro';
  intro.innerHTML='<div class="gs" id="gs-overview"><h3 class="serif">Vue d’ensemble</h3><p class="muted">Une API REST en JSON : le Coran et son tafsîr, les hadiths avec leur source, les horaires de prière, les douas, les 99 noms d’Allah, la zakât et la radio.</p><div class="gs-base"><span>URL de base</span><code>https://api.baytalilm.info</code></div></div>'
