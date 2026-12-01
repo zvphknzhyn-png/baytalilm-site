@@ -587,7 +587,7 @@ body.has-bg .nav{background:color-mix(in srgb,var(--bg) 82%,transparent)}
 
 /* ===== Voile bleu nuit opaque sur le désert (pages intérieures sauf accueil et contact) ===== */
 .bt-bg::after{content:none;position:absolute;inset:0;pointer-events:none}
-body.bg-veil .bt-bg::after{content:"";background:color-mix(in srgb,var(--bg) 85%,transparent)}
+body.bg-veil .bt-bg::after{content:"";background:color-mix(in srgb,var(--bg) 92%,transparent)}
 body.bg-veil.bg-lite section:not(.hero),body.bg-veil.bg-lite footer{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* ===== Anti-décalage horizontal (iPad/iPhone Safari) : rien ne dépasse, pas de glissement latéral ===== */
@@ -616,4 +616,112 @@ img,video,svg,iframe,table,pre{max-width:100%}
  body.has-bg .nav,.nav{background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
  .live{background:color-mix(in srgb,var(--bg) 84%,transparent)!important}
  .card,.glass,.cap{background-clip:padding-box}
+}
+
+/* ===== Lot visuel 01/12 (retours iPad) ===== */
+
+/* 1. Fin de la bande bleue au tirage (overscroll Safari iPad/iPhone) sur toutes les pages */
+html{background:var(--bg)!important;overscroll-behavior-y:none}
+body{background:var(--bg);overscroll-behavior-y:none}
+.bt-bg{inset:-90px 0!important;height:auto!important;min-height:calc(100vh + 180px)!important}
+@supports (height:100lvh){.bt-bg{bottom:-90px!important;height:auto!important;min-height:calc(100lvh + 180px)!important}}
+footer{margin-bottom:0!important}
+
+/* 2. Page d'accueil : voile légèrement plus opaque à partir de "Installez votre bot en trois étapes" */
+body.has-bg .liveup + section{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 68%,transparent) 0%,color-mix(in srgb,var(--bg) 93%,transparent) 150px)!important}
+body.has-bg .liveup ~ section:not(.liveup + section),
+body.has-bg .liveup ~ footer{background:color-mix(in srgb,var(--bg) 93%,transparent)!important}
+
+/* 3. Accueil : 3 boutons sous "Choisir mon bot" légèrement abaissés et agrandis */
+.botmenu .bm{top:calc(100% + 18px)!important;gap:11px!important}
+.botmenu .bm a{padding:10px 20px 10px 10px!important;font-size:15.5px!important;gap:11px!important}
+.botmenu .bm .plogo{width:34px!important;height:34px!important;border-radius:10px!important}
+
+/* 4. Mini-barre radio flottante en bas (#bt-dock) : opaque, compacte, ne masque plus les boutons */
+#bt-dock{bottom:max(14px,env(safe-area-inset-bottom))!important;width:min(440px,calc(100% - 28px))!important;z-index:60!important}
+#bt-dock .player.big{padding:10px 16px 10px 12px!important;border-radius:999px!important;background:#0d213d!important;border:1px solid rgba(201,164,92,.45)!important;box-shadow:0 18px 44px -10px rgba(0,0,0,.78),0 0 0 1px rgba(255,255,255,.06) inset!important}
+[data-theme=light] #bt-dock .player.big{background:#fbfcfe!important;border-color:rgba(11,30,54,.2)!important;box-shadow:0 16px 38px -12px rgba(11,30,54,.32)!important}
+#bt-dock .player.big .row{gap:12px!important;align-items:center!important}
+#bt-dock .player.big .row > div:not(.pp){min-width:0}
+#bt-dock .player.big .pp{width:42px!important;height:42px!important;box-shadow:0 6px 18px -6px rgba(201,164,92,.65)}
+#bt-dock .player.big .bt-dock-meta{font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bt-dock .player.big .bt-dock-name{font-size:15px!important;line-height:1.25!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bt-dock .player.big .bdg{flex:none}
+body:has(#bt-dock.on){padding-bottom:84px}
+
+/* 5. Page Radio : boutons lecture (direct & préenregistrée) structurés sur 2 rangées propres */
+.ctrl2{justify-content:center!important;align-items:center!important;gap:16px!important;row-gap:16px!important;margin-top:24px!important}
+.ctrl2 .cb{width:46px;height:46px;background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+[data-theme=light] .ctrl2 .cb{background:rgba(11,30,54,.05)}
+.ctrl2 .pp{width:68px!important;height:68px!important;box-shadow:0 14px 32px -10px rgba(201,164,92,.78),inset 0 1px 0 rgba(255,255,255,.45)}
+.ctrl2 .pp:before,.ctrl2 .pp:after{inset:-7px}
+.ctrl2 .vol{flex:1 0 100%!important;max-width:290px!important;margin:4px auto 0!important;padding:9px 16px!important;border-radius:999px;background:var(--chip);border:1px solid var(--line);justify-content:center}
+.ctrl2 .vol .vr{flex:1;width:auto!important;max-width:200px}
+.where{margin-top:18px!important}
+.where .btn{padding:0 18px!important;gap:10px!important;border-radius:999px!important}
+
+/* 6. Page Facturation / Paiement & case CGV compacte */
+.pswitch{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:6px!important;border-radius:18px!important}
+.pswitch button{padding:9px 10px!important;text-align:center;font-size:13.5px!important;border-radius:12px!important}
+@media (max-width:520px){.pswitch{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.pms{gap:12px!important;margin-top:10px!important}
+.pms .pm-opt:last-child:nth-child(odd){grid-column:1 / -1}
+.psec{padding-bottom:8px!important;row-gap:10px!important}
+#pay-root .card{padding-bottom:32px}
+.arow{margin:12px 0 14px!important;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip)}
+.arow label{display:block!important;position:relative;padding-left:26px;font-size:12.5px!important;line-height:1.45;color:var(--muted);cursor:pointer;font-weight:500;text-align:left}
+.arow input[type=checkbox]{position:absolute;left:0;top:2px;width:16px;height:16px;accent-color:var(--gold);cursor:pointer;margin:0}
+.arow a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+
+/* 7. Confirmation animée page Contact (prête pour le branchement JS) */
+.bt-contact-ok,.contact-ok{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:32px 24px;border-radius:20px;border:1px solid rgba(201,164,92,.55);background:radial-gradient(120% 90% at 50% 0%,rgba(201,164,92,.14),transparent 65%),var(--surf-solid);animation:btOkIn .55s var(--ease) both}
+.bt-contact-ok .bt-ok-ico,.contact-ok .bt-ok-ico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(86,198,144,.14);border:1.5px solid rgba(86,198,144,.6);color:#56c690;animation:btOkPop .5s cubic-bezier(.2,1.4,.4,1) .1s both}
+.bt-contact-ok .bt-ok-ico svg,.contact-ok .bt-ok-ico svg{width:28px;height:28px;stroke-dasharray:48;stroke-dashoffset:48;animation:btOkDraw .55s ease .25s forwards}
+@keyframes btOkIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes btOkPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes btOkDraw{to{stroke-dashoffset:0}}
+
+/* 8. Barre radio Accueil : badge EN DIRECT à droite, texte défilant aligné et uniforme, vert En écoute */
+.live > div:nth-child(2){min-width:0}
+.live > div:nth-child(2) > div:first-child{display:flex!important;align-items:center!important;gap:10px!important;width:100%;margin-bottom:6px!important}
+.live > div:nth-child(2) > div:first-child > b,.live .live-title{order:1;font-family:var(--serif)!important;font-size:19px!important;font-weight:400!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live > div:nth-child(2) > div:first-child > .faint{order:2;white-space:nowrap}
+.live > div:nth-child(2) > div:first-child > .bdg{order:3;margin-left:auto!important;flex:none}
+.live .marq-in{align-items:center!important;gap:28px!important;font-family:var(--sans)!important;font-size:13.5px!important;line-height:1.45!important}
+.live .marq-in span{display:inline-flex!important;align-items:center!important;gap:6px;font-family:var(--sans)!important;font-size:13.5px!important;line-height:1.45!important}
+.live .marq-in b{font-family:var(--sans)!important;font-size:13.5px!important;font-weight:600!important;letter-spacing:0!important;line-height:1.45!important;color:var(--text)!important}
+.live .marq-in .en-ecoute,.bdg-playing{color:#4fd18b!important;font-weight:600}
+.bdg-playing{background:rgba(79,209,139,.14)!important;border-color:rgba(79,209,139,.45)!important}
+.bdg-playing i{background:#4fd18b!important}
+
+/* 9. Motion design : transition glissée pour changement de sourate / page / verset */
+.bt-roll{display:inline-flex;overflow:hidden;vertical-align:bottom;line-height:1.2;height:1.2em}
+.bt-roll-num{display:inline-block;animation:btRollUp .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes btRollUp{from{opacity:0;transform:translateY(85%)}to{opacity:1;transform:translateY(0)}}
+/* 10. Centrage & responsive mobile (toutes les pages, iPhone 375–430 px) */
+@media (max-width:760px){
+ .hero .wrap,.hero .hgrid{padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}
+ .hero h1{font-size:clamp(27px,7.4vw,36px)!important;line-height:1.16!important;max-width:100%;margin-inline:auto}
+ .hero h1 .ar{font-size:clamp(34px,9.2vw,44px)!important;margin-left:auto!important;margin-right:auto!important}
+ .hero .lead{font-size:15.5px!important;line-height:1.6!important;max-width:100%;margin-inline:auto}
+ .botmenu .bm{max-width:calc(100vw - 32px)!important;flex-wrap:wrap!important;justify-content:center!important}
+ .live{padding:14px 16px!important;gap:12px!important}
+ .live > div:nth-child(2) > div:first-child > b,.live .live-title{font-size:16.5px!important}
+ .thero{padding-left:20px!important;padding-right:20px!important}
+ .trial{max-width:calc(100% - 8px);margin-left:auto;margin-right:auto;padding:10px 16px!important}
+ .life{grid-template-columns:1fr!important;padding:28px 22px!important;gap:22px!important}
+ .pay{grid-template-columns:1fr!important}
+}
+@media (max-width:980px){
+ .pgrid{grid-template-columns:minmax(0,1fr)!important}
+ .pgrid > *{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+}
+@media (max-width:560px){
+ .pcard{padding:20px 16px!important}
+ .promo-row{flex-wrap:wrap}
+ .promo-row input{min-width:0;flex:1 1 160px}
+ .ztoggle{width:100%!important;max-width:100%!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;box-sizing:border-box}
+ .ztoggle button{height:auto!important;min-height:36px;padding:6px 10px!important;font-size:13px!important;white-space:normal;line-height:1.2}
+ .aprov{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .aprov button{width:100%!important;min-width:0!important;justify-content:center!important;padding:11px 10px!important;font-size:13.5px!important}
 }

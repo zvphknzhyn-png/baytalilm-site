@@ -62,10 +62,10 @@ if(pageOf()==='contact'){(function(){
  function done(){
   /* carte de confirmation : celle de la page si elle existe ([data-contact-ok], #contact-ok, .contact-ok), sinon un message simple sous le bouton */
   form.classList.add('sent');form.dispatchEvent(new CustomEvent('bt:contact-sent',{bubbles:true}));
-  let ok=document.querySelector('[data-contact-ok],#contact-ok,.contact-ok');
+  let ok=document.querySelector('[data-contact-ok],#contact-ok,.contact-ok,.bt-contact-ok');
   if(ok){ok.hidden=false;ok.removeAttribute('hidden');requestAnimationFrame(()=>ok.classList.add('on','in','show'));try{ok.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
-  else{ok=document.createElement('div');ok.setAttribute('role','status');ok.className='contact-ok';ok.style.cssText='margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid rgba(201,164,92,.55);text-align:center;opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease';
-   ok.innerHTML='<b style="display:block;font-size:17px;margin-bottom:4px">Message bien envoyé, merci !</b><span class="muted" style="font-size:14px">Nous vous répondons par e-mail sous 48 h.</span>';err.after(ok);requestAnimationFrame(()=>requestAnimationFrame(()=>{ok.style.opacity='1';ok.style.transform='none'}))}
+  else{ok=document.createElement('div');ok.setAttribute('role','status');ok.className='bt-contact-ok contact-ok';ok.style.marginTop='16px';
+   ok.innerHTML='<div class="bt-ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b style="display:block;font-size:17px">Message bien envoyé, merci !</b><span class="muted" style="font-size:14px">Nous vous répondons par e-mail sous 48 h.</span>';err.after(ok)}
   msg.value='';btn.textContent='Message envoyé ✓';setTimeout(()=>{btn.textContent=label},6000)}
  async function submit(){
   if(busy)return;err.textContent='';const m=mail.value.trim(),t=msg.value.trim(),n=nom.value.trim();

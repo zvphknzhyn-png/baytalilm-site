@@ -8,7 +8,7 @@ window.setTheme=t=>{root.setAttribute('data-theme',t);try{localStorage.setItem('
 if(!window.__btAni)window.__btAni=(function(){const set=new Set();let on=false,last=0;
  /* tactile : on laisse 100 % du GPU au défilement (pas de redessin de canvas pendant et 120 ms après un scroll) */
  const TOUCH=matchMedia('(hover:none)').matches;window.__btTouch=TOUCH;window.__btSc=0;if(TOUCH)addEventListener('scroll',()=>{window.__btSc=performance.now()},{passive:true});
- function loop(t){if(!set.size){on=false;return}requestAnimationFrame(loop);if(document.hidden||t-last<32)return;if(TOUCH&&performance.now()-window.__btSc<120)return;last=t;
+ function loop(t){if(!set.size){on=false;return}requestAnimationFrame(loop);const step=(TOUCH&&performance.now()-window.__btSc<140)?42:32;if(document.hidden||t-last<step)return;last=t;
   set.forEach(a=>{if(!a.el.isConnected){a.io&&a.io.disconnect();set.delete(a);return}if(a.vis)a.fn(t)})}
  return{add(el,fn){const a={el,fn,vis:true,io:null};if('IntersectionObserver' in window){a.io=new IntersectionObserver(e=>{a.vis=e[e.length-1].isIntersecting},{rootMargin:'80px'});a.io.observe(el)}set.add(a);if(!on){on=true;requestAnimationFrame(loop)}}}})();
 window.btSiteEnhance=function(box){
