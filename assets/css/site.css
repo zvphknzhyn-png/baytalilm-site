@@ -814,3 +814,17 @@ html[data-premium-mode="on"] [data-free-only]{display:none!important}
 @media (max-width:480px){.sim-win{height:380px}.sim-ac .ai span{display:none}}
 .docs .doc.doc-hi{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.35);transition:box-shadow .3s,border-color .3s}
 .sim-body{position:relative}
+
+/* ===== GBBA-21 (retours iPad t388u/t389u) ===== */
+/* 1. Barre radio accueil : zéro chevauchement texte / badge / onde, états En écoute · En pause · En direct */
+.live{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center}
+.live > div:nth-child(2){min-width:0;overflow:hidden}
+.live > div:nth-child(2) > div:first-child{min-width:0;overflow:hidden;flex-wrap:nowrap!important}
+.live > div:nth-child(2) > div:first-child > b,.live .live-title{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live > div:nth-child(2) > div:first-child > .faint{flex:0 100 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live > div:nth-child(2) > div:first-child > .bdg{flex:0 0 auto!important;white-space:nowrap}
+.live .wave{flex-shrink:0;min-width:0;margin-left:6px}
+.live.is-paused .wave i{animation-play-state:paused;opacity:.55}
+.bdg-paused{color:#e0a940!important;background:rgba(224,169,64,.14)!important;border:1px solid rgba(224,169,64,.5)!important}
+.bdg-paused i{width:7px;height:7px;border-radius:50%;background:#e0a940!important;animation:none!important;box-shadow:none!important}
+@media (max-width:1180px){.live .wave{width:110px!important}.live > div:nth-child(2) > div:first-child > .faint{display:none}}

@@ -101,7 +101,7 @@ const ROW=(ic,b,sp,x)=>'<div class="h"><div class="cv">'+ic+'</div><div><b>'+b+'
 const TABLE=(head,rows)=>'<div class="tscroll"><table class="t tcompact" style="margin-top:4px"><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table></div>';
 const EMPTY=(t,s)=>ROW('·',t,s||'');
 function initDashboard(){const root=$('[data-page="dashboard"]');if(!root)return;if(!store.get())return needLogin();
- const D=k=>$('[data-d="'+k+'"]');const put=(k,v)=>{const e=D(k);if(e)e.innerHTML=v};const txt=(k,v)=>{const e=D(k);if(e)e.textContent=v};
+ const D=k=>$('[data-d="'+k+'"],[data-list="'+k+'"]');const put=(k,v)=>{const e=D(k);if(e)e.innerHTML=v};const txt=(k,v)=>{const e=D(k);if(e)e.textContent=v};
  let me=null,data=null;
  function show(tab,push){if(!TABS[tab])tab='overview';$$('section[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==tab);
   $$('.side a[data-tabk]').forEach(a=>a.classList.toggle('on',a.dataset.tabk===tab));$$('.mnav a[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===tab));
@@ -116,10 +116,14 @@ function initDashboard(){const root=$('[data-page="dashboard"]');if(!root)return
   if(data&&data.non_lues)call('/me/notifications/read',{body:{}}).then(()=>{const nb=bell.querySelector('.nb');if(nb)nb.remove();data.non_lues=0}).catch(()=>{})},true)}
  function botsHtml(d,short){const b=d.bots;
   if(!b){return EMPTY('Aucun bot connecté','Ajoutez le bot Discord à votre serveur ou abonnez-vous au bot Telegram.')}
-  const rows=[];(b.processus||[]).forEach(p=>rows.push(ROW(p.statut==='online'?'●':'○',esc(p.nom),(p.statut==='online'?'En ligne':'Arrêté ('+esc(p.statut)+')')+(p.depuis?' · depuis le '+dt(p.depuis):'')+(short?'':' · '+fmt(p.redemarrages)+' redémarrage(s) · '+(p.memoire_mo!=null?p.memoire_mo+' Mo':'—')))));
-  if(!b.processus)rows.push(EMPTY('Processus des bots','état indisponible pour le moment'));
-  rows.push(ROW('D','Discord',b.discord?fmt(b.discord.serveurs)+' serveur(s) · '+fmt(b.discord.membres)+' membres':'—'));
-  rows.push(ROW('T','Telegram',b.telegram?fmt(b.telegram.abonnes)+' abonné(s)'+(b.telegram.actif===false?' · workflow arrêté':''):'—'));
+  const pr=b.processus||[],on=pr.filter(p=>p.statut==='online').length,wf=b.workflows||[];
+  const pubw=wf.find(w=>/publication/i.test(w.nom)&&!/test/i.test(w.nom));
+  const st=(ok,txt)=>'<span class="'+(ok?'bst-on':'bst-off')+'">'+txt+'</span>';
+  const rows=[];
+  rows.push(ROW(pr.length&&on===pr.length?'●':'○','Discord <small class="faint">V5.1.5</small>',(pr.length?st(on===pr.length,on===pr.length?'En ligne':on+'/'+pr.length+' en ligne'):st(false,'État indisponible'))+(b.discord?' · '+fmt(b.discord.serveurs)+' serveur(s) · '+fmt(b.discord.membres)+' membres':'')));
+  if(!short)pr.forEach(p=>rows.push(ROW(p.statut==='online'?'·':'○','<span class="faint">↳</span> '+esc(p.nom),(p.statut==='online'?'En ligne':'Arrêté ('+esc(p.statut)+')')+(p.depuis?' · depuis le '+dt(p.depuis):'')+' · '+fmt(p.redemarrages)+' redémarrage(s)'+(p.memoire_mo!=null?' · '+p.memoire_mo+' Mo':''))));
+  const tg=b.telegram;rows.push(ROW(tg&&tg.actif!==false?'●':'○','Telegram <small class="faint">V4</small>',tg?st(tg.actif!==false,tg.actif===false?'Workflow arrêté':'En ligne')+' · '+fmt(tg.abonnes)+' abonné(s) en MP':st(false,'État indisponible')));
+  rows.push(ROW(pubw&&pubw.actif?'●':'○','X <small class="faint">V3</small>',pubw?st(pubw.actif,pubw.actif?'Actif':'Arrêté')+' · publications auto (n8n)'+(pubw.prochaine?' · prochaine : '+dt(pubw.prochaine):'')+' · '+fmt(pubw.executions_7j)+' sur 7 j':st(false,'Workflow introuvable')));
   return rows.join('')}
  function render(d){data=d;const u=d.user;me=u;fillIdentity(u);
   if(u.role==='admin'){const side=$('.side .sh');if(side&&!$('.side a[href="admin.html"]')){const a=document.createElement('a');a.href='admin.html';a.innerHTML='<i>★</i>Administration';side.parentNode.insertBefore(a,side)}
@@ -141,9 +145,11 @@ function initDashboard(){const root=$('[data-page="dashboard"]');if(!root)return
   // publications
   const pubs=d.publications;
   put('pubs',pubs&&pubs.length?pubs.map(w=>ROW(w.actif?'●':'○',esc(w.nom),(w.actif?'Actif':'Arrêté')+' · prochaine : '+(w.prochaine?dt(w.prochaine):'—')+' · dernière : '+(w.derniere?dt(w.derniere.date)+' ('+esc(w.derniere.statut)+')':'aucune')+' · '+fmt(w.executions_7j)+' sur 7 j')).join(''):EMPTY('Aucune publication planifiée','Les publications automatiques de vos bots apparaîtront ici.'));
-  if(pubs&&pubs.length){const days=pubs[0].par_jour.map(x=>x.jour);const tot=days.map((j,i)=>pubs.reduce((a,w)=>a+(w.par_jour[i]?w.par_jour[i].n:0),0));
-   put('freq',TABLE(['Jour','Exécutions'],days.map((j,i)=>[new Date(j+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}),fmt(tot[i])])))}
-  else put('freq',EMPTY('Aucune publication cette semaine',''));
+  const allw=(d.bots&&d.bots.workflows)||pubs||[];
+  if(allw.length&&allw[0].par_jour){const days=allw[0].par_jour.map(x=>x.jour);const sum=(L,i)=>(L||[]).reduce((a,w)=>a+(w.par_jour&&w.par_jour[i]?w.par_jour[i].n:0),0);
+   put('freq',TABLE(['Jour','Publi.','Total n8n'],days.map((j,i)=>[new Date(j+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'2-digit'}),fmt(sum(pubs,i)),fmt(sum(allw,i))]))+
+    '<p class="faint" style="font-size:12.5px;margin-top:10px">Source : base n8n du VPS (exécutions conservées 7 jours). Prochaine publication : '+(()=>{const n=(pubs||[]).map(w=>w.prochaine).filter(Boolean).sort()[0];return n?dt(n):'—'})()+'.</p>')}
+  else put('freq',EMPTY('Aucune exécution cette semaine',''));
   // radio
   radioPicker();
   const r=d.radio;put('radio',r?ROW('📻',r.active?'En diffusion':'Arrêtée',esc(r.station||'—'))+ROW('🎧','Auditeurs dans le salon',r.active?(r.auditeurs_presents?'Au moins une personne en écoute':'Personne en ce moment'):'—'):EMPTY('Radio','état indisponible'));
@@ -159,10 +165,10 @@ function initDashboard(){const root=$('[data-page="dashboard"]');if(!root)return
   const draw=()=>{const list=window.BaytRadioList||[];const cur=R.current&&R.current(),pl=R.playing&&R.playing();const q=rpQ.trim().toLowerCase();
    const nm=cur?esc(cur.n):'Aucune station';const ns=D('radio-now');if(ns)ns.innerHTML=cur?'<b>'+nm+'</b><span>'+(pl?'En écoute':'En pause')+' · '+(cur.t==='l'?'en direct 24h/24':'Coran préenregistré')+'</span>':'<b>Choisissez un récitant ci-dessous</b><span>La lecture continue quand vous changez de page.</span>';
    const pp=D('radio-pp');if(pp){pp.textContent=pl?'❚❚ Pause':'▶ Écouter';pp.disabled=!cur}
-   const items=list.filter(s=>!q||(s.n+' '+(s.a||'')).toLowerCase().includes(q)).slice(0,q?120:60);
+   const cat=(D('radio-cat')||{}).value||'all';const POP=/Dosari|Sudais|Shuraim|Minshawi|Husary|Hussary|Afasy|Alafasy|Muaiqly|Ghamdi|Ajmi|Basfar|Abdul ?Basit|Abdelbasset|Shatri|Rifai|Qatami|Juhany|Jibreel/i;const okc=s=>cat==='all'||(cat==='theme'?(s.f||[]).includes('theme'):cat==='fav'?POP.test(s.n+' '+(s.a||'')):cat==='l'?s.t==='l'&&!(s.f||[]).includes('theme'):s.t!=='l');const items=list.filter(s=>okc(s)&&(!q||(s.n+' '+(s.a||'')).toLowerCase().includes(q))).slice(0,q||cat!=='all'?200:60);
    box.innerHTML=items.map(s=>'<button type="button" class="rp-it'+(cur&&cur.id===s.id?' on':'')+'" data-play-st="'+esc(s.id)+'"><span class="rp-n">'+esc(s.n)+'</span><span class="rp-t">'+(s.t==='l'?'Direct':'Préenr.')+'</span></button>').join('')||'<p class="faint">Aucun résultat.</p>'};
   if(!rpWired){rpWired=true;
-   const inp=D('radio-q');if(inp)inp.addEventListener('input',()=>{rpQ=inp.value;draw()});
+   const inp=D('radio-q');if(inp)inp.addEventListener('input',()=>{rpQ=inp.value;draw()});const sc=D('radio-cat');if(sc)sc.addEventListener('change',draw);
    document.addEventListener('click',e=>{const b=e.target.closest('[data-play-st]');if(b){R.play(b.dataset.playSt);setTimeout(draw,80);return}
     if(e.target.closest('[data-d="radio-pp"]')){R.toggle();setTimeout(draw,80)}});
    document.addEventListener('bt:playing',draw);if(R.audio){R.audio.addEventListener('pause',draw);R.audio.addEventListener('play',draw)}
@@ -235,12 +241,17 @@ function initAdmin(){const root=$('[data-page="admin"]');if(!root)return;if(!sto
  const loadMsg=()=>call('/admin/messages').then(m=>{set('messages-nonlus',fmt(m.non_lus)+' non lu(s) · '+fmt(m.total)+' au total');MSG={};m.messages.forEach(x=>MSG[x.id]=x);const box=$('[data-list="messages"]');if(!box)return;
   box.innerHTML=m.messages.length?m.messages.map(x=>'<div class="h msg'+(x.lu?'':' unread')+'" data-open-msg="'+x.id+'" role="button" tabindex="0"'+(x.lu?' style="opacity:.7"':'')+'><div class="cv">'+(x.lu?'✓':'✉')+'</div><div style="min-width:0"><b>'+esc(x.subject)+' · '+esc(x.name)+'</b><span class="ex">'+dt(x.created)+' · '+esc(x.message.slice(0,140))+'</span></div></div>').join(''):row('·','Aucun message','Les messages envoyés depuis la page Contact arrivent ici.')}).catch(()=>set('messages-nonlus','indisponible'));
  const mm=$('#msg-modal');
+ const dtM=v=>{try{return new Date(v).toLocaleString('fr-FR',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' (heure de Madrid)'}catch(e){return dt(v)}};
  const openMsg=id=>{const x=MSG[id];if(!x||!mm)return;const q=k=>mm.querySelector('[data-mm="'+k+'"]');
-  q('subject').textContent=x.subject;q('name').textContent=x.name;q('email').textContent=x.email;q('email').href='mailto:'+x.email;q('date').textContent=dt(x.created);
-  q('extra').textContent=x.extra?Object.entries(x.extra).map(([k,v])=>k+' : '+v).join(' · '):'';q('message').textContent=x.message;
-  q('reply').href='mailto:'+x.email+'?subject='+encodeURIComponent('Re: '+x.subject);const lb=q('lu');lb.dataset.id=x.id;lb.dataset.v=x.lu?'0':'1';lb.textContent=x.lu?'Marquer comme non lu':'Marquer comme lu';lb.disabled=false;
-  if(mm.showModal)mm.showModal();else mm.setAttribute('open','')};
- document.addEventListener('click',e=>{const o=e.target.closest('[data-open-msg]');if(o){if(!MSG[o.dataset.openMsg])loadMsg().then(()=>openMsg(o.dataset.openMsg));else openMsg(o.dataset.openMsg);return}
+  q('subject').textContent=x.subject||'(sans objet)';q('subject2').textContent=x.subject||'—';q('name').textContent=x.name||'—';q('email').textContent=x.email?'<'+x.email+'>':'';q('email').href='mailto:'+(x.email||'');q('date').textContent=dtM(x.created);
+  const ex=x.extra&&Object.keys(x.extra).length?Object.entries(x.extra).map(([k,v])=>k+' : '+v).join(' · '):'';q('extra').textContent=ex;q('extra').hidden=!ex;q('extra-l').hidden=!ex;q('message').textContent=x.message||'';
+  const quote='\n\n---\nLe '+dtM(x.created)+', '+(x.name||'')+' a écrit :\n'+String(x.message||'').split('\n').map(l=>'> '+l).join('\n');
+  q('reply').href='mailto:'+(x.email||'')+'?subject='+encodeURIComponent('Re: '+(x.subject||''))+'&body='+encodeURIComponent(quote.slice(0,1500));const lb=q('lu');lb.dataset.id=x.id;lb.dataset.v=x.lu?'0':'1';lb.textContent=x.lu?'Marquer comme non lu':'Marquer comme lu';lb.disabled=false;
+  if(mm.open)return;try{if(typeof mm.showModal==='function'){mm.showModal();mm.scrollTop=0;return}}catch(e){}
+  mm.classList.add('mm-fb');mm.setAttribute('open','');mm.scrollTop=0};
+ if(mm){if(typeof mm.close!=='function')mm.close=()=>{mm.removeAttribute('open');mm.classList.remove('mm-fb')};
+  mm.addEventListener('submit',e=>{if(!mm.showModal||mm.classList.contains('mm-fb')){e.preventDefault();mm.close()}})}
+ document.addEventListener('click',e=>{const o=e.target.closest('[data-open-msg]');if(o){e.preventDefault();if(!MSG[o.dataset.openMsg])loadMsg().then(()=>openMsg(o.dataset.openMsg));else openMsg(o.dataset.openMsg);return}
   const b=e.target.closest('[data-mm="lu"]');if(b){b.disabled=true;call('/admin/messages/lu',{method:'POST',body:{id:+b.dataset.id,lu:b.dataset.v==='1'}}).then(()=>{if(mm.close)mm.close();loadMsg();loadNotifs()}).catch(()=>{b.disabled=false})}
   if(e.target===mm&&mm.close)mm.close()});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open-msg]')){e.preventDefault();openMsg(e.target.dataset.openMsg)}});

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 38" width="96" height="38" role="img" aria-label="SEPA">
+  <rect x="0.75" y="0.75" width="94.5" height="36.5" rx="9" fill="#102544" stroke="#C9A45C" stroke-opacity="0.55" stroke-width="1.2"/>
+  <g transform="translate(15, 11)">
+    <circle cx="8" cy="8" r="7" fill="none" stroke="#C9A45C" stroke-width="1.3" stroke-dasharray="1.8 2.6"/>
+    <circle cx="8" cy="8" r="2.2" fill="#C9A45C"/>
+    <text x="21" y="13.5" font-family="'Inter', -apple-system, sans-serif" font-size="15.5" font-weight="700" letter-spacing="0.09em" fill="#F5F8FC">SEPA</text>
+  </g>
+</svg>

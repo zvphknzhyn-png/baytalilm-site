@@ -207,7 +207,7 @@ function openSurahPicker(){
 const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,'');
 const roll=v=>'<span class="bt-roll"><span class="bt-roll-num">'+v+'</span></span>';
 let AYT=null,aytP=null,ayah={k:'',list:null,cur:0};
-function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261201g').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
+function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261201h').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
 function preSub(n,v){const so=SUR[n-1];return 'Sourate '+esc2(so?so.tr:'')+' '+n+' · '+(v?'Verset '+roll(v):'Préenregistré')}
 function loadAyat(s,n){const k=s.id+'|'+n;ayah={k,list:null,cur:0};
  aytMap().then(m=>{const rd=m[s.id];if(!rd||ayah.k!==k)return;return fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+n+'&read='+rd).then(r=>r.json()).then(a=>{
@@ -235,8 +235,10 @@ function syncMarq(){const ms=$$('.marq-in');if(!ms.length||!ST.length)return;con
  ms.forEach(m=>{if(m.dataset.btNow===key)return;m.dataset.btNow=key;const h=one+one+one;m.innerHTML=h+h});
  $$('.live a.play[href^="radio.html"]').forEach(a=>{a.href='radio.html?station='+encodeURIComponent(s.id)+'#ecouter';a.setAttribute('aria-label',playing?'Mettre la radio en pause':'Écouter '+s.n);
   const sv=a.querySelector('svg path');if(sv)sv.setAttribute('d',playing?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4v16l13-8z')});
- $$('.live .live-title').forEach(t=>{if(t.textContent!==s.n)t.textContent=s.n});
- $$('.live .bdg-live').forEach(b=>{b.classList.toggle('bdg-playing',playing);const tx=playing?'En écoute':'En direct';const n=[...b.childNodes].find(x=>x.nodeType===3);if(n){if(n.nodeValue!==tx)n.nodeValue=tx}else b.append(tx)});
+ const short=String(s.n||'').split(' · ')[0].trim()||s.n;const isPaused=!!(cur&&cur.id===s.id&&audio.paused);
+ $$('.live .live-title').forEach(t=>{if(t.textContent!==short)t.textContent=short;t.title=s.n});
+ $$('.live').forEach(l=>{l.classList.toggle('is-playing',playing);l.classList.toggle('is-paused',!playing)});
+ $$('.live .bdg-live,.live .bdg-state').forEach(b=>{b.classList.add('bdg-state');b.classList.toggle('bdg-live',!playing&&!isPaused);b.classList.toggle('bdg-playing',playing);b.classList.toggle('bdg-paused',isPaused);const tx=playing?'En écoute':(isPaused?'En pause':(live?'En direct':'À l’antenne'));const n=[...b.childNodes].find(x=>x.nodeType===3);if(n){if(n.nodeValue!==tx)n.nodeValue=tx}else b.append(tx)});
  try{if(cur)localStorage.setItem(LASTK,cur.id)}catch(e){}}
 
 function syncCompactIcons(playing){
@@ -258,7 +260,7 @@ function syncCompact(){
   if(meta)meta.textContent='Station n° '+cur.id+(isLive(cur)?'':' · ')+(!isLive(cur)&&tracks&&tracks.length?subText():(isLive(cur)?' · en direct':''));
   if(isLive(cur)&&meta)meta.textContent='Station n° '+cur.id+' · en direct';
   if(!isLive(cur)&&meta)meta.textContent='Station n° '+cur.id+' · '+subText();
-  if(bdg){bdg.className='bdg '+(isLive(cur)?'bdg-live':'bdg-pre');bdg.innerHTML=isLive(cur)?'<i></i>En direct':'Préenr.'}
+  if(bdg){const ps=audio.paused;bdg.className='bdg '+(ps?'bdg-paused':(isLive(cur)?'bdg-live':'bdg-pre'));bdg.innerHTML=ps?'<i></i>En pause':(isLive(cur)?'<i></i>En direct':'Préenr.')}
  });
  syncCompactIcons(cur&&!audio.paused);try{syncMarq()}catch(x){}
  const dock=document.getElementById('bt-dock');
