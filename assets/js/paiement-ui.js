@@ -76,8 +76,8 @@ async function submit(){if(busy)return;if($('#pay-submit').dataset.fallback==='1
 
 /* secours tant que le paiement intégré ne peut pas se charger (ex. clé publique invalide) : page de paiement sécurisée créée par le serveur,
    déjà reliée au compte connecté (aucun pseudo à taper) — Apple Pay / Google Pay / carte / SEPA y restent disponibles. */
-function fallback(msg){gen++;try{ece&&ece.destroy()}catch(e){}try{pel&&pel.destroy()}catch(e){}ece=pel=elements=null;
- $('#pay-express-wrap').hidden=true;$('#pay-element').innerHTML='<p class="pnote" style="justify-content:center;text-align:center">'+esc(msg||'Le paiement intégré est momentanément indisponible : vous serez redirigé vers la page de paiement sécurisée, déjà reliée à votre compte.')+'</p>';
+function fallback(msg){if($('#pay-submit').dataset.fallback==='1')return;gen++;
+ $('#pay-express-wrap').hidden=true;[...$('#pay-element').children].forEach(c=>c.style.display='none');$('#pay-element').insertAdjacentHTML('beforeend','<p class="pnote pfb" style="justify-content:center;text-align:center">'+esc(msg||'Le paiement intégré est momentanément indisponible : vous serez redirigé vers la page de paiement sécurisée, déjà reliée à votre compte.')+'</p>');
  const b=$('#pay-submit');b.disabled=false;b.dataset.fallback='1';status('')}
 async function submitFallback(){busy=true;const b=$('#pay-submit');b.classList.add('busy');b.disabled=true;status('Ouverture du paiement sécurisé…');
  try{const r=await api('/stripe/checkout',{body:{offre:offer}});if(!r.url)throw new Error('Paiement indisponible pour le moment.');location.href=r.url}
