@@ -6,6 +6,26 @@ if(!document.getElementById('index'))return;
 
 const W='https://en.wikipedia.org/wiki/';
 const BIO={
+'Nasser Alqatami':['Nasser ibn Ali Al-Qatami (né en 1980) est un récitateur saoudien, imam et prédicateur de la mosquée Abdallah ibn Nasser Al-Muhaini à Riyad. Sa récitation est très écoutée dans le Golfe et dans le monde arabe.','ناصر_القطامي','ar'],
+'Idrees Abkr':['Idriss ibn Muhammad Abkar (né en 1975) est un récitateur d’origine yéménite, de nationalité émiratie. Il est imam de la mosquée Cheikh Zayed aux Émirats arabes unis, après avoir dirigé la prière dans plusieurs mosquées d’Arabie saoudite.','إدريس_أبكر','ar'],
+'Fares Abbad':['Fares Abbad est un récitateur yéménite né le 11 avril 1980. Formé dans les cercles de mémorisation de la mosquée Bilal ibn Rabah à Sanaa, il a été imam dans l’Est de l’Arabie saoudite ; ses récitations sont diffusées notamment sur la chaîne Al-Majd Coran.','فارس_عباد','ar'],
+'Salah Bukhatir':['Salah Bukhatir est un récitateur et imam émirien, également homme d’affaires. Il préside le conseil d’administration de la Fondation du Saint Coran et de la Sunna de Charjah.','صلاح_بو_خاطر','ar'],
+'Abdullah Khayyat':['Abdallah ibn Abd al-Ghani Khayyat (1908-1995) fut imam de la Grande Mosquée de La Mecque (Masjid al-Haram) et membre du Conseil des grands oulémas d’Arabie saoudite.','عبد_الله_عبد_الغني_خياط','ar'],
+'Adel Al-Khalbany':['Adel ibn Salim Al-Kalbani (né en 1959 à Riyad) est un imam et prédicateur saoudien. Il a dirigé pendant une vingtaine d’années la mosquée du Roi Khalid à Riyad et a participé à la prière des tarawih à la Grande Mosquée de La Mecque pendant le Ramadan 2008.','Adil_al-Kalbani'],
+'Hazza Al-Balushi':['Hazza Al-Balushi (né en 1995) est un récitateur et hâfiz omanais. Ses récitations sont devenues très populaires dans les pays du Golfe et cumulent des millions de vues en ligne.','Hazza_Al_Balushi'],
+'Ibrahim Al-Akdar':['Ibrahim Al-Akhdar est un récitateur du Coran et imam saoudien.','إبراهيم_الأخضر','ar'],
+'Mohammed Al-Muhasny':['Muhammad ibn Soulayman Al-Muhaisni (né en 1965) est un récitateur et imam saoudien. Il dirige la prière à la mosquée Aïcha Al-Rajhi à La Mecque, après avoir été imam à La Mecque, à Buraydah et à Riyad.','محمد_المحيسني','ar'],
+'Tawfeeq As-Sayegh':['Tawfiq ibn Saïd As-Sayegh (né en 1974 en Érythrée) est un récitateur, prédicateur et imam de nationalité bahreïnienne, qui a vécu plus de trente ans en Arabie saoudite. Élève du cheikh Ibn Outhaymine, il a été imam de la mosquée Al-Lami à Djeddah.','توفيق_الصائغ','ar'],
+'Zaki Daghistani':['Muhammad Zaki Daghistani, né à La Mecque, est l’un des premiers récitateurs de l’Arabie saoudite moderne, très présent à la radio, à la télévision et lors des cérémonies officielles du royaume.','زكي_داغستاني','ar'],
+'Khalid Algamdi':['Khalid ibn Ali Al-Ghamdi est un récitateur saoudien, ancien imam et prédicateur de la Grande Mosquée de La Mecque (Masjid al-Haram), fonction qu’il a exercée à partir de 2008.','خالد_الغامدي','ar'],
+'Muftah Alsaltany':['Muftah Muhammad As-Saltani (né le 21 mai 1973 à Benghazi) est un récitateur libyen, connu pour ses enregistrements du Coran dans plusieurs lectures (riwâyât).','مفتاح_السلطني','ar'],
+'Omar Al-Qazabri':['Omar Al-Qazabri (né le 4 août 1974 à Marrakech) est un récitateur marocain, imam de la mosquée Hassan II à Casablanca. Il a appris le Coran auprès de son père, savant de Marrakech, puis a étudié à La Mecque et été imam à Djeddah.','عمر_القزابري','ar'],
+'Mahmoud Al-Rifai':['Mahmoud Ar-Rifa‘i est un récitateur koweïtien, lauréat du premier prix du 10e grand concours koweïtien de mémorisation et de psalmodie du Coran. Il est imam d’une mosquée du quartier d’Az-Zahra au Koweït.','محمود_الرفاعي','ar'],
+'Mohammed Al-Barrak':['Muhammad Al-Barrak (né en 1981) est un récitateur et imam koweïtien. Diplômé de l’université Umm al-Qura de La Mecque, il est titulaire d’un master de l’université du Koweït.','محمد_البراك','ar'],
+'Ahmad Alhuthaifi':['Ahmad ibn Ali Al-Hudhaifi est un récitateur saoudien, imam et prédicateur de la Mosquée du Prophète à Médine, après avoir été imam de la mosquée de Qouba. Il est le fils du cheikh Ali Al-Hudhaifi et docteur de l’Université islamique de Médine.','أحمد_علي_الحذيفي','ar'],
+'Abdulrasheed Soufi':['Abdul Rashid Ali Soufi (né en 1962) est un récitateur somalien, également de nationalité qatarie. Spécialiste des dix lectures du Coran, il a été mufti en Somalie ; il est connu pour ses enregistrements en plusieurs riwâyât.','Abdul_Rachid_Soufi'],
+'Noreen Mohammad Siddiq':['Noreen Muhammad Siddiq était un imam et récitateur soudanais, connu pour ses récitations du Coran. Il a dirigé la prière dans de grandes mosquées de Khartoum, dont la Grande Mosquée de Khartoum et la mosquée Al-Nour.','Noreen_Muhammad_Siddiq'],
+'Abdulmohsen Al-Qasim':['Abdulmohsen Al-Qasim est un savant, imam et prédicateur saoudien, imam et khatîb de la Mosquée du Prophète à Médine, et auteur de plusieurs ouvrages.','Abdulmohsen_Al-Qasim'],
 'Mishary Alafasy':['Mishary bin Rashid Alafasy est un récitateur (qāri’), imam, prédicateur et chanteur de nashid koweïtien. Il a étudié à la faculté du Saint Coran de l’Université islamique de Médine, où il s’est spécialisé dans les dix lectures (qirâ’ât) et dans le tafsir.','Mishari_bin_Rashid_Alafasy'],
 'Abdulrahman Al-Sudais':['Abdurrahman ibn Abdulaziz As-Sudais est l’imam principal de la Grande Mosquée de La Mecque (Masjid al-Haram) et président général des affaires des deux Saintes Mosquées. Récitateur écouté dans le monde entier, il a reçu en 2005 le titre de « personnalité islamique de l’année » du Prix international du Saint Coran de Dubaï.','Abdul-Rahman_Al-Sudais'],
 'Saud Al-Shuraim':['Saoud ibn Ibrahim Ach-Chouraïm est un récitateur et savant saoudien, ancien imam et prédicateur (khatîb) de la Mosquée sacrée de La Mecque. Docteur en jurisprudence islamique (fiqh) de l’université Umm al-Qura, il a enseigné cette matière à l’université.','Saud_Al-Shuraim'],
@@ -81,9 +101,9 @@ function open(item){const nm=item.querySelector('b').textContent.trim(),ar=(item
  let bio='',src='';
  if(sec==='them'){const t=THEME.find(x=>x[0].test(nm));bio=t?t[1]:'Radio thématique de Bayt Al-Ilm, diffusée en continu.'}
  else if(BIO[b]){bio=BIO[b][0];if(BIO[b][1])src=BIO[b][1]}
- else bio='Voix présente sur la radio de Bayt Al-Ilm. La biographie détaillée de ce récitateur est en cours de rédaction.';
+ else bio='Récitateur dont les enregistrements sont diffusés sur la radio BAYT AL-ILM (source audio : mp3quran.net). Nous n’avons pas encore de biographie vérifiée pour lui : plutôt que de publier des informations incertaines, nous affichons seulement ce qui est sûr (ses récitations disponibles, ci-dessous).';
  $('.fp').textContent=bio;
- $('.fs').innerHTML=src?'Source : <a href="'+W+encodeURI(src)+'" target="_blank" rel="noopener">Wikipédia (en)</a>':'';
+ const arw=BIO[b]&&BIO[b][2]==='ar';$('.fs').innerHTML=src?'Source : <a href="'+(arw?'https://ar.wikipedia.org/wiki/':W)+encodeURI(src)+'" target="_blank" rel="noopener">Wikipédia ('+(arw?'ar':'en')+')</a>':'';
  // entrées liées dans les trois listes
  const all=[...document.querySelectorAll('.ix-i')].filter(i=>base(i.querySelector('b').textContent)===b);
  const sty=new Set();all.forEach(i=>{const t=i.querySelector('b').textContent.replace(/&#x27;/g,'’');Object.keys(STYLE).forEach(k=>{if(t.includes(k))sty.add(k)});});

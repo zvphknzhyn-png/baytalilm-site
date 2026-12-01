@@ -725,3 +725,17 @@ body:has(#bt-dock.on){padding-bottom:84px}
  .aprov{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
  .aprov button{width:100%!important;min-width:0!important;justify-content:center!important;padding:11px 10px!important;font-size:13.5px!important}
 }
+
+/* GBBA-16 (01/12) : bouton déconnexion rouge, liaison absente en rouge, tableaux compacts défilants, avatars photo */
+.btn.btn-out,a.btn-out,button.btn-out{background:#c0392b!important;border:1px solid #c0392b!important;color:#fff!important;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.btn.btn-out:hover{background:#a93226!important;border-color:#a93226!important}
+.nolink{color:#e05555!important;font-weight:600;font-style:normal}
+.tscroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.t.tcompact{width:100%;min-width:0;display:table!important;white-space:normal}
+table.t.tcompact td,table.t.tcompact th{padding:9px 10px;font-size:13px;vertical-align:top}
+table.t.tcompact code.ep{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.has-photo{color:transparent!important}
+.cvt{padding:18px 20px;margin:0 auto 28px;border:1px solid rgba(201,164,92,.45)!important}
+.cvt-h{font-weight:700;font-size:15.5px;margin-bottom:10px}
+.cvt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cvt-g b{display:block;font-size:14.5px}.cvt-g p{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:4px}
+@media (max-width:760px){.cvt-g{grid-template-columns:1fr}}
