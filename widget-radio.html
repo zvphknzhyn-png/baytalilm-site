@@ -1,0 +1,89 @@
+<!doctype html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio Coran · Mini-widget — BAYT AL-ILM بيت العلم</title>
+<meta name="description" content="Mini-widget BAYT AL-ILM : radio Coran en direct 24h/24, lecture en un clic et récitateurs populaires.">
+<meta name="theme-color" content="#0B1E36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bayt Al-Ilm">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261201i"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261201i">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201i"><link rel="stylesheet" href="assets/css/widgets.css?v=20261201i">
+<script src="assets/js/widgets-common.js?v=20261201i"></script>
+<style>
+.rd-now{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.rd-play{width:64px;height:64px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-t);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px -12px var(--btn);flex:none}
+.rd-play:active{transform:scale(.96)}
+.rd-play svg{width:26px;height:26px}
+.rd-play .pa,.on .rd-play .pl{display:none}.on .rd-play .pa{display:block}
+.rd-play.load{opacity:.75}
+.rd-st{min-width:0}
+.rd-st .rd-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.rd-st .rd-live i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.on .rd-st .rd-live i{background:#e5484d;box-shadow:0 0 0 0 rgba(229,72,77,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.rd-st b{display:block;font-size:clamp(17px,5vw,20px);font-weight:600;line-height:1.2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-st .ar{display:block;text-align:left;font-size:16px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-wave{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:12px}
+.rd-wave i{flex:1;background:var(--line2);border-radius:2px;height:20%;transition:height .2s}
+.on .rd-wave i{background:var(--acc);animation:wv 1.1s ease-in-out infinite alternate}
+@keyframes wv{0%{height:15%}100%{height:100%}}
+.rd-ctl{display:flex;align-items:center;gap:8px;margin-top:12px}
+.rd-ctl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.rd-list{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.rd-list button{flex:none;scroll-snap-align:start;font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--line2);background:var(--chip);color:var(--muted);border-radius:999px;padding:7px 12px;white-space:nowrap}
+.rd-list button.cur{border-color:var(--acc);color:var(--text)}
+.rd-err{font-size:12.5px;color:var(--faint);margin-top:8px;min-height:0}.rd-err:empty{display:none}
+</style></head>
+<body class="wg-body">
+<main class="wg" id="w">
+ <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261201i" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b>Radio Coran 24h/24</b><span>إذاعة القرآن الكريم</span></div>
+  <button class="wg-ic" type="button" id="prev" aria-label="Station précédente" title="Station précédente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button class="wg-ic" type="button" id="next" aria-label="Station suivante" title="Station suivante"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button class="wg-ic" type="button" onclick="WG.toggleTheme()" aria-label="Thème jour/nuit" title="Thème jour/nuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+ <div class="rd-now">
+  <button class="rd-play" id="play" type="button" aria-label="Lecture"><svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="pa" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></button>
+  <div class="rd-st"><span class="rd-live"><i></i><span id="state">En pause</span></span><b id="nm">Mishary Alafasy</b><span class="ar wg-ar" id="ar">مشاري العفاسي</span></div>
+ </div>
+ <div class="rd-wave" aria-hidden="true" id="wave"></div>
+ <div class="rd-ctl wg-hide-embed"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--faint)"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div>
+ <div class="rd-list" id="list" role="listbox" aria-label="Stations populaires"></div>
+ <div class="rd-err" id="err"></div>
+ <div class="wg-ft"><span>Source : mp3quran.net</span><a href="/radio.html" target="_top">Les 470 stations ↗</a></div>
+</main>
+<audio id="au" preload="none"></audio>
+<script>
+(function(){
+'use strict';
+const $=WG.$,au=$('#au'),W=$('#w'),LK='bt-pwa-radio';
+/* stations populaires (identifiants de assets/data/stations.json) — secours intégré si le JSON est indisponible */
+const POP=['258','228','66','15','367','455','402','301','340','53'];
+const FALL={'258':['Mishary Alafasy','مشاري العفاسي','https://backup.qurango.net/radio/mishary_alafasi'],'228':['Maher Al-Muaiqly','ماهر المعيقلي','https://backup.qurango.net/radio/maher'],'66':['Abdulrahman Al-Sudais','عبدالرحمن السديس','https://backup.qurango.net/radio/abdulrahman_alsudaes'],'15':['Abdulbasit Abdulsamad','عبدالباسط عبدالصمد','https://backup.qurango.net/radio/abdulbasit_abdulsamad'],'367':['Saad Al-Ghamdi','سعد الغامدي','https://backup.qurango.net/radio/saad_alghamdi'],'455':['Yasser Al-Dosari','ياسر الدوسري','https://backup.qurango.net/radio/yasser_aldosari'],'402':['Saud Al-Shuraim','سعود الشريم','https://backup.qurango.net/radio/saud_alshuraim'],'301':['Mohammed Siddiq Al-Minshawi','محمد صديق المنشاوي','https://backup.qurango.net/radio/mohammed_siddiq_alminshawi'],'340':['Nasser Alqatami','ناصر القطامي','https://backup.qurango.net/radio/nasser_alqatami'],'53':['Abdulmohsen Al-Obaikan','عبدالمحسن العبيكان','https://backup.qurango.net/radio/abdulmohsin_alobaikan']};
+let S=POP.map(id=>({id,n:FALL[id][0],a:FALL[id][1],u:FALL[id][2]})),cur=0,want=false;
+$('#wave').innerHTML=Array.from({length:28},(_,i)=>'<i style="animation-delay:'+(-(i*137%1000)/1000).toFixed(2)+'s"></i>').join('');
+function list(){$('#list').innerHTML=S.map((s,i)=>'<button type="button" role="option" data-i="'+i+'"'+(i===cur?' class="cur" aria-selected="true"':' aria-selected="false"')+'>'+s.n.replace(/ · .*/,'')+'</button>').join('')}
+function show(){const s=S[cur];$('#nm').textContent=s.n;$('#ar').textContent=s.a||'';document.querySelectorAll('#list button').forEach((b,i)=>{b.classList.toggle('cur',i===cur);b.setAttribute('aria-selected',String(i===cur))});
+ const c=$('#list .cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest',inline:'nearest'});
+ if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:s.n,artist:'BAYT AL-ILM · بيت العلم',album:'Radio Coran 24h/24',artwork:[{src:'/assets/img/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}}
+function ui(){const on=want&&!au.paused;W.classList.toggle('on',on);$('#play').classList.toggle('load',want&&au.paused);$('#play').setAttribute('aria-label',on?'Pause':'Lecture');$('#state').textContent=on?'En direct':(want?'Connexion…':'En pause')}
+function play(){const s=S[cur];want=true;$('#err').textContent='';if(au.dataset.u!==s.u){au.src=s.u;au.dataset.u=s.u}
+ ui();const p=au.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){want=false;$('#err').textContent='Touchez ▶ pour lancer la lecture.'}ui()})}
+function pause(){want=false;au.pause();/* coupe le flux direct pour ne pas consommer de données */au.removeAttribute('src');au.dataset.u='';au.load();ui()}
+function pick(i){cur=(i+S.length)%S.length;try{localStorage.setItem(LK,S[cur].id)}catch(e){}show();if(want)play()}
+$('#play').addEventListener('click',()=>want?pause():play());
+$('#prev').addEventListener('click',()=>pick(cur-1));$('#next').addEventListener('click',()=>pick(cur+1));
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;if(i===cur){want?pause():play();return}cur=i;try{localStorage.setItem(LK,S[cur].id)}catch(_){}show();play()});
+$('#vol').addEventListener('input',e=>{au.volume=+e.target.value});
+['playing','pause','waiting','stalled'].forEach(ev=>au.addEventListener(ev,ui));
+au.addEventListener('error',()=>{if(!want)return;want=false;$('#err').textContent='Station momentanément indisponible : essayez une autre récitation.';ui()});
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('play',play);navigator.mediaSession.setActionHandler('pause',pause);navigator.mediaSession.setActionHandler('nexttrack',()=>pick(cur+1));navigator.mediaSession.setActionHandler('previoustrack',()=>pick(cur-1))}catch(e){}}
+function restore(){let id=WG.q.get('station');if(!id){try{id=localStorage.getItem(LK)||localStorage.getItem('bt-radio-last')}catch(e){}}
+ let i=S.findIndex(s=>s.id===id);if(i<0&&id&&window.__ALL){const s=window.__ALL.find(x=>x.id===id&&x.t==='l'&&x.u);if(s){S.unshift({id:s.id,n:s.n,a:s.a,u:s.u});i=0}}
+ cur=Math.max(0,i);list();show()}
+restore();ui();
+/* données réelles du site (mêmes stations que la radio et le bot Discord) */
+fetch('assets/data/stations.json').then(r=>r.json()).then(j=>{const all=(j.stations||[]).filter(s=>s.t==='l'&&s.u&&s.id!=='227');window.__ALL=all;
+ let fav=[];try{fav=JSON.parse(localStorage.getItem('bt-radio-fav')||'[]')}catch(e){}
+ const ids=[...new Set([...(Array.isArray(fav)?fav.map(String):[]),...POP])];
+ const nx=ids.map(id=>all.find(s=>s.id===id)).filter(Boolean).map(s=>({id:s.id,n:s.n,a:s.a,u:s.u}));
+ if(nx.length&&!want){S=nx;restore()}}).catch(()=>{});
+})();
+</script>
+<script src="assets/js/pwa-install.js?v=20261201i" defer></script>
+</body></html>

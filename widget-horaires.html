@@ -1,0 +1,83 @@
+<!doctype html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Horaires de prière · Mini-widget — BAYT AL-ILM بيت العلم</title>
+<meta name="description" content="Mini-widget BAYT AL-ILM : prochaine prière, compte à rebours en direct et les 5 horaires du jour pour votre ville.">
+<meta name="theme-color" content="#0B1E36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bayt Al-Ilm">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261201i"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261201i">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201i"><link rel="stylesheet" href="assets/css/widgets.css?v=20261201i">
+<script src="assets/js/widgets-common.js?v=20261201i"></script>
+<style>
+.hz-next{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--line)}
+.hz-ring{width:84px;height:84px;position:relative}.hz-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hz-ring .bg{stroke:var(--line2);fill:none;stroke-width:5}.hz-ring .fg{stroke:var(--acc);fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:226;transition:stroke-dashoffset .6s}
+.hz-ring .ar{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
+.hz-nm{font-size:clamp(22px,6vw,28px);font-weight:600;line-height:1.1;font-family:var(--serif,Fraunces,serif)}
+.hz-at{font-size:13px;color:var(--muted);margin-top:2px}
+.hz-cd{font-size:clamp(28px,9vw,40px);line-height:1;margin-top:6px;letter-spacing:.02em}
+.hz-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hz-list li{border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;background:var(--chip);transition:opacity .3s}
+.hz-list li .ar{display:block;font-size:14px;line-height:1.3}
+.hz-list li .n{display:block;font-size:11.5px;color:var(--muted)}
+.hz-list li .t{display:block;font-size:15px;margin-top:2px}
+.hz-list li.past{opacity:.5}
+.hz-list li.now{border-color:var(--acc);box-shadow:0 0 0 1px rgba(201,164,92,.35),0 0 28px -10px rgba(201,164,92,.55)}
+.hz-list li.now .t{color:var(--acc)}
+.hz-sun{font-size:12px;color:var(--faint);margin-top:8px;text-align:center}
+@media (max-width:330px){.hz-list{grid-template-columns:repeat(3,1fr)}.hz-ring{width:66px;height:66px}}
+</style></head>
+<body class="wg-body">
+<main class="wg" aria-live="polite">
+ <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261201i" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b id="city">Paris</b><span id="date">Horaires de prière</span></div>
+  <button class="wg-ic" type="button" id="cityBtn" aria-label="Changer de ville" title="Changer de ville"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
+  <button class="wg-ic" type="button" onclick="WG.toggleTheme()" aria-label="Thème jour/nuit" title="Thème jour/nuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+ <div class="hz-next">
+  <div class="hz-ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="rg" cx="40" cy="40" r="36" style="stroke-dashoffset:226"/></svg><span class="ar wg-ar" id="na">الفجر</span></div>
+  <div><div class="wg-lab">Prochaine prière</div><div class="hz-nm" id="nn">—</div><div class="hz-at" id="nt"></div><div class="hz-cd wg-mono" id="cd" aria-label="Compte à rebours">--:--:--</div></div>
+ </div>
+ <ul class="hz-list" id="list"></ul>
+ <div class="hz-sun" id="sun"></div>
+ <form class="wg-city" id="cityForm" hidden><input type="search" placeholder="Ville (ex. Lyon, Alger…)" aria-label="Ville" autocomplete="address-level2"><button class="wg-btn p" type="submit">OK</button><button class="wg-btn" type="button" data-geo aria-label="Utiliser ma position">📍</button><span class="wg-msg"></span></form>
+ <div class="wg-ft"><span id="src">Méthode UOIF</span><a href="/prieres.html" target="_top">Ouvrir les horaires ↗</a></div>
+</main>
+<script>
+(function(){
+'use strict';
+const K=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],FR=['Fajr','Lever du soleil','Dhuhr','Asr','Maghrib','Isha'],AR=['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'];
+const METH={'12':'UOIF (France)','3':'Ligue islamique mondiale','4':'Umm al-Qura','5':'Égypte'};
+const SAMPLE={Fajr:'06:39',Sunrise:'08:16',Dhuhr:'12:49',Asr:'15:03',Maghrib:'17:00',Isha:'18:36'};
+const $=WG.$,TK='bt-pwa-times';const method=METH[WG.q.get('method')]?WG.q.get('method'):'12';
+let C=WG.city(),T=null,TZ=C.tz||'Europe/Paris',day='',FMT={};
+const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const parts=tz=>{const f=FMT[tz]||(FMT[tz]=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}));const p=f.formatToParts(new Date()),g=k=>+p.find(x=>x.type===k).value;return{y:g('year'),mo:g('month'),d:g('day'),h:g('hour'),mi:g('minute'),s:g('second')}};
+const nowMin=()=>{const p=parts(TZ);return p.h*60+p.mi+p.s/60};
+const today=()=>{const p=parts(TZ);return String(p.d).padStart(2,'0')+'-'+String(p.mo).padStart(2,'0')+'-'+p.y};
+function list(){$('#list').innerHTML=[0,2,3,4,5].map(i=>'<li data-i="'+i+'"><span class="ar wg-ar">'+AR[i]+'</span><span class="n">'+FR[i]+'</span><span class="t wg-mono">'+T[K[i]]+'</span></li>').join('');$('#sun').textContent='Lever du soleil · '+T.Sunrise}
+function render(){if(!T)return;if(today()!==day){load();return}
+ const n=nowMin(),mins=K.map(k=>toMin(T[k]));let ni=[0,2,3,4,5].find(i=>mins[i]>n),tomorrow=false;if(ni===undefined){ni=0;tomorrow=true}
+ let pi=[5,4,3,2,0].find(i=>mins[i]<=n);if(pi===undefined)pi=5;
+ const target=mins[ni]+(tomorrow?1440:0),prev=mins[pi]-(pi===5&&!tomorrow&&n<mins[0]?1440:0);
+ const left=Math.max(0,(target-n)*60),h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=Math.floor(left%60);
+ $('#cd').textContent=[h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+ $('#nn').textContent=FR[ni];$('#na').textContent=AR[ni];$('#nt').textContent='à '+T[K[ni]]+(tomorrow?' (demain)':'');
+ const k=Math.min(1,Math.max(0,(n-prev)/(target-prev)));$('#rg').style.strokeDashoffset=(226*(1-k)).toFixed(1);
+ document.querySelectorAll('#list li').forEach(li=>{const i=+li.dataset.i;li.classList.toggle('now',i===ni);li.classList.toggle('past',!tomorrow&&mins[i]<=n)});
+ document.title=FR[ni]+' dans '+(h?h+' h ':'')+m+' min · Bayt Al-Ilm'}
+function show(d,note){T=d.t;TZ=d.tz||TZ;day=d.day;$('#city').textContent=C.name;$('#date').textContent=d.date+(d.hijri?' · '+d.hijri:'');$('#src').textContent=note||('Méthode '+METH[method].replace(' (France)',''));list();render()}
+async function load(){day=today();const key=[day,C.lat.toFixed(3),C.lng.toFixed(3),method].join('|');$('#city').textContent=C.name;
+ try{const r=await fetch(`https://api.aladhan.com/v1/timings/${day}?latitude=${C.lat}&longitude=${C.lng}&method=${method}`);const j=await r.json();if(j.code!==200)throw 0;
+  const t={};K.forEach(k=>t[k]=j.data.timings[k].slice(0,5));const hj=j.data.date.hijri,tz=j.data.meta.timezone;TZ=tz;
+  const d={key,t,tz,day:today(),hijri:`${hj.day} ${hj.month.en} ${hj.year}`,date:new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:tz})};
+  try{localStorage.setItem(TK,JSON.stringify(d))}catch(e){}
+  if(!C.tz){C.tz=tz;WG.saveCity(C)}show(d)}
+ catch(e){let c=null;try{c=JSON.parse(localStorage.getItem(TK)||'null')}catch(_){}
+  if(c&&c.key===key)show(c,'Hors ligne · horaires enregistrés');
+  else show({t:SAMPLE,tz:'Europe/Paris',day:today(),date:'Exemple',hijri:''},'Connexion impossible · horaires d’exemple (Paris)')}}
+WG.onCity=c=>{C=c;load()};
+WG.bindCity($('#cityForm'),c=>{C=c;$('#cityForm').hidden=true;load()});
+$('#cityBtn').addEventListener('click',()=>{const f=$('#cityForm');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()});
+load();setInterval(render,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+})();
+</script>
+<script src="assets/js/pwa-install.js?v=20261201i" defer></script>
+</body></html>

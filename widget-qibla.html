@@ -1,0 +1,93 @@
+<!doctype html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boussole Qibla · Mini-widget — BAYT AL-ILM بيت العلم</title>
+<meta name="description" content="Mini-widget BAYT AL-ILM : direction exacte de la Qibla (La Mecque), angle et distance depuis votre ville.">
+<meta name="theme-color" content="#0B1E36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bayt Al-Ilm">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261201i"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261201i">
+<link rel="stylesheet" href="assets/css/site.css?v=20261201i"><link rel="stylesheet" href="assets/css/widgets.css?v=20261201i">
+<script src="assets/js/widgets-common.js?v=20261201i"></script>
+<style>
+.qb-wrap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+.qb-dial{width:min(240px,64vw);aspect-ratio:1;position:relative}
+.wg-embed .qb-dial{width:min(240px,58vh,80vw)}
+.qb-dial svg{width:100%;height:100%;display:block}
+#rose{transition:transform .25s linear;transform-origin:120px 120px}
+#needle{transition:transform .25s linear;transform-origin:120px 120px}
+.qb-dial .ring{fill:none;stroke:var(--line2);stroke-width:1.5}
+.qb-dial .tick{stroke:var(--faint);stroke-width:1}
+.qb-dial .tick.b{stroke:var(--muted);stroke-width:2}
+.qb-dial text{fill:var(--muted);font:600 13px Inter,sans-serif;text-anchor:middle;dominant-baseline:central}
+.qb-dial text.n{fill:var(--acc)}
+.qb-dial .nd{fill:var(--acc);filter:drop-shadow(0 0 8px rgba(201,164,92,.6))}
+.qb-dial .nt{fill:var(--line2)}
+.qb-dial .hub{fill:var(--bg);stroke:var(--acc);stroke-width:2}
+.qb-dial .top{fill:var(--text)}
+.qb-dial.ok .top{fill:var(--acc)}
+.qb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+.qb-stats div{border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;background:var(--chip)}
+.qb-stats b{display:block;font-size:clamp(14px,4.4vw,19px);font-weight:600;white-space:nowrap}
+.qb-stats span{font-size:11.5px;color:var(--muted)}
+.qb-msg{font-size:12.5px;color:var(--faint);text-align:center;min-height:1.2em}
+</style></head>
+<body class="wg-body">
+<main class="wg">
+ <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261201i" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b>Boussole Qibla</b><span id="city">Paris</span></div>
+  <button class="wg-ic" type="button" id="cityBtn" aria-label="Changer de ville" title="Changer de ville"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
+  <button class="wg-ic" type="button" onclick="WG.toggleTheme()" aria-label="Thème jour/nuit" title="Thème jour/nuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+ <div class="qb-wrap">
+  <div class="qb-dial" id="dial" role="img" aria-label="Boussole Qibla">
+   <svg viewBox="0 0 240 240" aria-hidden="true">
+    <path class="top" d="M120 2 l7 11 h-14z"/>
+    <g id="rose"><circle class="ring" cx="120" cy="120" r="104"/><g id="ticks"></g>
+     <text class="n" x="120" y="34">N</text><text x="206" y="120">E</text><text x="120" y="206">S</text><text x="34" y="120">O</text>
+     <g id="needle"><path class="nt" d="M120 120 L112 128 L120 196 L128 128z"/><path class="nd" d="M120 30 L130 112 L120 124 L110 112z"/>
+      <g transform="translate(120 52)"><rect x="-9" y="-9" width="18" height="18" rx="2.5" fill="#0B1E36" stroke="#C9A45C" stroke-width="1.4"/><path d="M-9 -3.5h18" stroke="#C9A45C" stroke-width="1.6"/></g></g>
+     <circle class="hub" cx="120" cy="120" r="7"/></g>
+   </svg>
+  </div>
+  <div class="qb-stats"><div><b class="wg-mono" id="ang">—</b><span>depuis le nord</span></div><div><b id="card">—</b><span id="cardl">direction</span></div><div><b class="wg-mono" id="dist">—</b><span>jusqu’à La Mecque</span></div></div>
+  <button class="wg-btn p" type="button" id="sens">Activer la boussole</button>
+  <div class="qb-msg" id="msg">Sans boussole : le nord est en haut, l’aiguille d’or indique la Qibla.</div>
+ </div>
+ <form class="wg-city" id="cityForm" hidden><input type="search" placeholder="Ville (ex. Lyon, Alger…)" aria-label="Ville" autocomplete="address-level2"><button class="wg-btn p" type="submit">OK</button><button class="wg-btn" type="button" data-geo aria-label="Utiliser ma position">📍</button><span class="wg-msg"></span></form>
+ <div class="wg-ft"><span>Ka‘ba · 21,4225° N · 39,8262° E</span><a href="/prieres.html#qibla" target="_top">Boussole complète ↗</a></div>
+</main>
+<script>
+(function(){
+'use strict';
+const $=WG.$,KAABA={lat:21.4225,lng:39.8262},D2R=Math.PI/180;
+const CARD=['nord','nord-nord-est','nord-est','est-nord-est','est','est-sud-est','sud-est','sud-sud-est','sud','sud-sud-ouest','sud-ouest','ouest-sud-ouest','ouest','ouest-nord-ouest','nord-ouest','nord-nord-ouest'];
+const card=b=>CARD[Math.round(b/22.5)%16];
+function bearing(a,b){const f1=a.lat*D2R,f2=b.lat*D2R,dl=(b.lng-a.lng)*D2R;const y=Math.sin(dl)*Math.cos(f2),x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);return (Math.atan2(y,x)/D2R+360)%360}
+function dist(a,b){const f1=a.lat*D2R,f2=b.lat*D2R,dl=(b.lng-a.lng)*D2R,dp=f2-f1;const h=Math.sin(dp/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+const sdiff=(a,b)=>((b-a+540)%360)-180;
+let t='';for(let i=0;i<72;i++){const a=i*5*D2R,big=i%6===0,r1=104,r2=big?94:99;t+='<line class="tick'+(big?' b':'')+'" x1="'+(120+r1*Math.sin(a)).toFixed(1)+'" y1="'+(120-r1*Math.cos(a)).toFixed(1)+'" x2="'+(120+r2*Math.sin(a)).toFixed(1)+'" y2="'+(120-r2*Math.cos(a)).toFixed(1)+'"/>'}
+$('#ticks').innerHTML=t;
+let C=WG.city(),Q=0,heading=null,roseRot=0,needleRot=0;
+function set(c){C=c;Q=bearing(C,KAABA);const d=dist(C,KAABA);
+ $('#city').textContent=C.name;$('#ang').textContent=Q.toFixed(1).replace('.',',')+'°';$('#card').textContent=card(Q).replace(/(^|-)([a-z])[a-z]+/g,(m,a,b)=>a+b.toUpperCase()).replace(/-/g,'');$("#cardl").textContent=card(Q);
+ $('#dist').textContent=d<1?'< 1 km':Math.round(d).toLocaleString('fr-FR')+' km';
+ $('#dial').setAttribute('aria-label','Qibla à '+Q.toFixed(1)+' degrés depuis le nord ('+card(Q)+'), à '+Math.round(d)+' km');draw()}
+/* rotation cumulée (jamais de saut 359° → 0°) */
+function draw(){const rose=heading==null?0:-heading;roseRot+=sdiff(roseRot,rose);needleRot+=sdiff(needleRot,Q);
+ $('#rose').style.transform='rotate('+roseRot.toFixed(2)+'deg)';$('#needle').style.transform='rotate('+needleRot.toFixed(2)+'deg)';
+ $('#dial').classList.toggle('ok',heading!=null&&Math.abs(sdiff(heading,Q))<4)}
+function onOri(e){let hd=null;if(typeof e.webkitCompassHeading==='number')hd=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))hd=(360-e.alpha)%360;if(hd==null)return;
+ const sa=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0);hd=(hd+sa+360)%360;
+ const first=heading==null;heading=first?hd:(heading+sdiff(heading,hd)*.25+360)%360;
+ if(first){$('#msg').textContent='Boussole active : pivotez jusqu’à ce que l’aiguille d’or pointe vers le haut.';$('#sens').textContent='Boussole active';$('#sens').disabled=true}draw()}
+$('#sens').addEventListener('click',async()=>{const m=$('#msg');try{
+ if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){m.textContent='Accès à la boussole refusé : l’aiguille indique la direction depuis le nord.';return}}
+ if(typeof DeviceOrientationEvent==='undefined'){m.textContent='Pas de boussole sur cet appareil : le nord est en haut.';return}
+ if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOri);else addEventListener('deviceorientation',onOri);
+ m.textContent='Recherche de la boussole… tenez l’appareil à plat.';
+ setTimeout(()=>{if(heading==null)m.textContent='Aucune boussole détectée (ordinateur ?) : le nord est en haut.'},3500)
+}catch(e){m.textContent='Boussole indisponible ici (dans un cadre intégré, ouvrez le widget en plein écran).'}});
+WG.onCity=set;
+WG.bindCity($('#cityForm'),c=>{$('#cityForm').hidden=true;set(c)});
+$('#cityBtn').addEventListener('click',()=>{const f=$('#cityForm');f.hidden=!f.hidden;if(!f.hidden)f.querySelector('input').focus()});
+set(C);
+})();
+</script>
+<script src="assets/js/pwa-install.js?v=20261201i" defer></script>
+</body></html>

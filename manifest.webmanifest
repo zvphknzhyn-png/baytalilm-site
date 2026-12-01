@@ -1,0 +1,84 @@
+{
+  "id": "/accueil.html?source=pwa",
+  "name": "BAYT AL-ILM · بيت العلم",
+  "short_name": "Bayt Al-Ilm",
+  "description": "Horaires de prière, boussole Qibla, radio Coran 24h/24 et bots islamiques sourcés.",
+  "lang": "fr",
+  "dir": "auto",
+  "start_url": "/accueil.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#0B1E36",
+  "background_color": "#0B1E36",
+  "categories": [
+    "lifestyle",
+    "education",
+    "music"
+  ],
+  "icons": [
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Horaires de prière",
+      "short_name": "Prières",
+      "description": "Prochaine prière et horaires du jour",
+      "url": "/prieres.html?source=pwa",
+      "icons": [
+        {
+          "src": "/assets/img/apple-touch-icon.png",
+          "sizes": "180x180",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Radio Coran",
+      "short_name": "Radio",
+      "description": "Radio Coran en direct 24h/24",
+      "url": "/radio.html?source=pwa",
+      "icons": [
+        {
+          "src": "/assets/img/apple-touch-icon.png",
+          "sizes": "180x180",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Widgets",
+      "short_name": "Widgets",
+      "description": "Mini-widgets Horaires, Qibla et Radio",
+      "url": "/widgets.html?source=pwa",
+      "icons": [
+        {
+          "src": "/assets/img/apple-touch-icon.png",
+          "sizes": "180x180",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

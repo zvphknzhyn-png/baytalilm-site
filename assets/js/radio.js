@@ -196,7 +196,7 @@ function swipeGo(dir){if(!cur)return;
  const pool=swipePool();if(pool.length<2)return;const i=Math.max(0,pool.indexOf(cur));swipeFx(dir);startStation(pool[(i+dir+pool.length)%pool.length],true)}
 function swipeable(el){if(!el||el.dataset.btSwipe==='1')return;el.dataset.btSwipe='1';
  let sx=null,sy=0,st=0,pid=null;
- const down=(x,y)=>{if(!cur||!isLive(cur))return false;sx=x;sy=y;st=performance.now();return true};
+ const down=(x,y)=>{if(!cur||(!isLive(cur)&&audio.duration))return false;/* préenregistré avec durée connue : géré par scrubbable (glissé lent = déplacer, geste rapide = sourate) */sx=x;sy=y;st=performance.now();return true};
  const up=(x,y)=>{if(sx===null)return;const dx=x-sx,dy=y-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&performance.now()-st<900)swipeGo(dx<0?1:-1)};
  if(window.PointerEvent){el.addEventListener('pointerdown',ev=>{if(ev.button&&ev.button!==0)return;if(down(ev.clientX,ev.clientY))pid=ev.pointerId});
   el.addEventListener('pointerup',ev=>{if(ev.pointerId!==pid)return;pid=null;up(ev.clientX,ev.clientY)});el.addEventListener('pointercancel',()=>{sx=null;pid=null})}
