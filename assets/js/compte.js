@@ -15,7 +15,7 @@ async function call(path,opt){opt=opt||{};const h={'Content-Type':'application/j
  if(!r.ok){const x=new Error(j.error||'Erreur '+r.status);x.status=r.status;if(r.status===401&&t&&path!=='/auth/login')store.clear();throw x}
  return j}
 let cfgP=null;const authCfg=()=>cfgP||(cfgP=call('/auth/config').catch(()=>({})));
-const nextPage=u=>{const n=new URLSearchParams(location.search).get('next')||sessionStorage.getItem('bt-next');sessionStorage.removeItem('bt-next');
+const nextPage=u=>{const n=new URLSearchParams(location.search).get('next')||new URLSearchParams(location.search).get('retour')||sessionStorage.getItem('bt-next');sessionStorage.removeItem('bt-next');
  if(n&&/^[a-z0-9-]+\.html(\?offre=[\w-]+)?(#[\w-]*)?$/i.test(n))return n;return u&&u.role==='admin'?'admin.html':'dashboard.html'};
 function cacheUser(u){try{localStorage.setItem('bt-user',JSON.stringify({name:u.name,role:u.role}))}catch(e){}}
 function done(j,remember){store.set(j.token,remember!==false);cacheUser(j.user);location.href=nextPage(j.user)}
@@ -60,7 +60,7 @@ document.addEventListener('bayt:auth:provider',e=>{e.preventDefault();provider(e
 
 function initAuthPage(){const main=$('main[data-auth]');if(!main)return;
  const f=$('#auth-forgot');if(f){f.href='contact.html';f.title='Écrivez-nous : nous réinitialisons votre mot de passe'}
- const nx=new URLSearchParams(location.search).get('next');if(nx)sessionStorage.setItem('bt-next',nx);
+ const nx=new URLSearchParams(location.search).get('next')||new URLSearchParams(location.search).get('retour');if(nx)sessionStorage.setItem('bt-next',nx);
  const pc=$('#auth-provider-note');
  oauthReturn().then(handled=>{if(handled)return;if(store.get()&&!new URLSearchParams(location.search).get('lier'))call('/me').then(j=>location.replace(nextPage(j.user))).catch(()=>{});
   const l=new URLSearchParams(location.search).get('lier');if(l&&store.get())provider(l)});}
@@ -279,41 +279,43 @@ function initHeader(){if(!store.get())return;let u=null;try{u=JSON.parse(localSt
   $$('a[href="connexion.html"]').forEach(a=>{if(a.closest('main[data-auth]'))return;if(/Se connecter/.test(a.textContent))a.hidden=true})};
  apply(u);if(!u||!sessionStorage.getItem('bt-me-ok'))call('/me').then(j=>{cacheUser(j.user);sessionStorage.setItem('bt-me-ok','1');apply(j.user)}).catch(e=>{if(e.status===401)location.reload()})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-logout]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.BaytCompte.logout()},true);
-/* ---------- paiement : relier l'achat au compte Discord (client_reference_id = bayt[_u<compte>][_d<id Discord>][_p<pseudo>]) ---------- */
-function initPay(){const root=$('#pay-root'),em=$('#pay-email'),pf=em&&em.closest('.pf');if(!root||!pf)return;
- const box=document.createElement('div');box.className='pf';box.id='pay-discord';
- box.innerHTML='<label for="pay-discord-id">Relier mon compte Discord</label><p class="pnote" data-pd="state">Vérification de votre compte…</p>'+
-  '<div data-pd="manual" hidden><button type="button" class="btn btn-g btn-sm" data-pd="connect" style="margin:2px 0 10px">Connecter Discord</button>'+
-  '<input id="pay-discord-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="ou votre pseudo Discord (ex. adam_92) / identifiant numérique"></div>'+
-  '<p class="pnote" data-pd="help">Votre achat sera relié automatiquement à ce compte Discord : rôle Premium et crédits sur le serveur, sans démarche de votre part.</p>';
- pf.before(box);
- const P=k=>$('[data-pd="'+k+'"]',box),inp=$('#pay-discord-id',box);let user=null,did='';
- const norm=v=>String(v||'').trim().replace(/^@+/,'').replace(/#\d{4}$/,'').toLowerCase();
- const valid=v=>!v||/^(\d{15,21}|[a-z0-9_.]{2,32})$/.test(v);
- const refresh=()=>{try{em.dispatchEvent(new Event('input'))}catch(e){}};
- window.BaytPayRef=()=>{let r='bayt';if(user)r+='_u'+user.id;if(did)r+='_d'+did;else{const v=norm(inp.value);if(/^\d{15,21}$/.test(v))r+='_d'+v;else if(valid(v)&&v)r+='_p'+v.replace(/\./g,'-')}return r==='bayt'?'':r};
- const showManual=msg=>{P('state').innerHTML=msg;P('manual').hidden=false};
- const apply=()=>{const d=user&&(user.providers||[]).find(x=>x.provider==='discord');
-  if(d&&d.pid){did=String(d.pid);P('manual').hidden=true;P('state').innerHTML='✓ Compte Discord connecté : <b>'+esc(d.username||d.pid)+'</b>';}
-  else{did='';if(user&&user.discord_pseudo&&!inp.value)inp.value=user.discord_pseudo;
-   showManual(user?'Connecté en tant que <b>'+esc(user.name)+'</b>. Reliez Discord en un clic, ou indiquez votre pseudo.':'Connectez Discord en un clic (cela ouvre aussi votre espace BAYT AL-ILM), ou indiquez simplement votre pseudo Discord.')}
-  if(user&&user.email&&!em.value.trim())em.value=user.email;refresh()};
- P('connect').addEventListener('click',()=>{sessionStorage.setItem('bt-next','paiement.html?offre='+encodeURIComponent(root.dataset.plan||'annuel'));provider('discord')});
- let saveT=0;inp.addEventListener('input',()=>{const v=norm(inp.value);inp.setCustomValidity(valid(v)?'':'Pseudo Discord invalide');P('help').textContent=valid(v)?'Votre achat sera relié automatiquement à ce compte Discord : rôle Premium et crédits sur le serveur, sans démarche de votre part.':'Pseudo Discord : lettres minuscules, chiffres, « _ » et « . » (2 à 32), ou l’identifiant numérique.';refresh();
-  if(user&&valid(v)){clearTimeout(saveT);saveT=setTimeout(()=>call('/me/profile',{method:'PATCH',body:{discord_pseudo:v}}).then(j=>{user=j.user}).catch(()=>{}),900)}});
- document.addEventListener('click',e=>{const b=e.target.closest('#pay-submit,#pm-stripe-checkout-btn,#pm-applepay-btn,#pm-googlepay-btn');if(!b)return;
-  const l=$('#pm-stripe-checkout-btn');if(l&&l.href&&l.href!=='#'&&window.BaytPayRef){try{const u=new URL(l.href);const r=window.BaytPayRef();if(r)u.searchParams.set('client_reference_id',r);l.href=u.toString()}catch(x){}}
-  if(!valid(norm(inp.value))&&!did){e.preventDefault();e.stopImmediatePropagation();inp.focus();P('help').textContent='Corrigez le pseudo Discord (ou laissez le champ vide) avant de payer.'}},true);
- /* paiement intégré (Stripe Checkout Session créée par le backend : Apple Pay / Google Pay automatiques, compte déjà relié,
-    pas de champ « pseudo » à ressaisir). Actif seulement quand le backend a la clé Stripe ; sinon lien de paiement Stripe classique. */
- let SC=false;call('/stripe/config').then(c=>{SC=!!(c&&c.checkout)}).catch(()=>{});
- document.addEventListener('click',e=>{if(!SC)return;const b=e.target.closest('#pay-submit,#pm-stripe-checkout-btn,#pm-applepay-btn,#pm-googlepay-btn');if(!b||e.defaultPrevented)return;
-  e.preventDefault();e.stopImmediatePropagation();const old=b.textContent;b.textContent='Ouverture du paiement sécurisé…';
-  call('/stripe/checkout',{body:{offre:root.dataset.plan||new URLSearchParams(location.search).get('offre')||'annuel',email:em.value.trim()}}).then(r=>{location.href=r.url})
-   .catch(()=>{b.textContent=old;SC=false;b.click()})});
- if(!store.get()){apply();return}
- call('/me').then(j=>{user=j.user||j;cacheUser(user);apply()}).catch(()=>{user=null;apply()})}
+/* ---------- GBBA-23 : « Supprimer mon compte » (dashboard › Paramètres) ---------- */
+function initDelete(){const z=$('#zone-sensible');if(!z)return;
+ const box=$('[data-del-box]',z),inp=$('[data-del-input]',z),fin=$('[data-del-final]',z),msg=$('[data-d="del-msg"]',z),opn=$('[data-del-open]',z);
+ const say=(t,c)=>{msg.textContent=t;msg.className='faint'+(c?' '+c:'')};
+ opn.addEventListener('click',()=>{box.hidden=false;opn.hidden=true;inp.value='';fin.disabled=true;say('');inp.focus()});
+ $('[data-del-cancel]',z).addEventListener('click',()=>{box.hidden=true;opn.hidden=false;inp.value='';fin.disabled=true;say('')});
+ inp.addEventListener('input',()=>{fin.disabled=inp.value.trim()!=='SUPPRIMER'});
+ fin.addEventListener('click',async()=>{if(inp.value.trim()!=='SUPPRIMER')return;const t=store.get();if(!t){say('Session expirée : reconnectez-vous puis recommencez.','err');return}
+  fin.disabled=true;fin.textContent='Suppression…';let r,j={};
+  try{r=await fetch('https://api.baytalilm.info/api/auth/me',{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({confirm:'SUPPRIMER'})});try{j=await r.json()}catch(e){}}
+  catch(e){fin.disabled=false;fin.textContent='Supprimer définitivement';say('Serveur injoignable. Vérifiez votre connexion et réessayez.','err');return}
+  if(r.ok){store.clear();box.hidden=true;say('Votre compte a bien été supprimé. Redirection vers l’accueil…','ok');setTimeout(()=>location.replace('accueil.html'),1800);return}
+  fin.textContent='Supprimer définitivement';fin.disabled=inp.value.trim()!=='SUPPRIMER';
+  if(r.status===401){say('Session expirée : reconnectez-vous puis recommencez.','err');return}
+  say(j.error||j.message||('Suppression impossible (erreur '+r.status+').'),'err')})}
 
-const boot=()=>{initHeader();initAuthPage();initDashboard();initAdmin();initDocs();initPay()};
+/* ---------- accès (admin / Premium / À vie) partagé par tout le site : window.BAYT_ACCESS + événement « bayt:access » ---------- */
+function accessOf(u){u=u||{};const p=u.premium&&typeof u.premium==='object'?u.premium:null;const off=String((p&&p.offre)||u.plan||'').toLowerCase();
+ const admin=u.role==='admin',life=admin||['a_vie','a-vie','lifetime','vie'].includes(off);
+ const premium=admin||life||!!p||['premium','annuel','mensuel'].includes(off)||u.premium===true||u.premium_actif===true;
+ return {connected:!!u.id,admin,premium,life,offre:off,label:admin?'Administrateur':life?'Membre à vie':premium?((p&&p.nom)||'Premium'):''}}
+function publishAccess(a){window.BAYT_ACCESS=a;try{document.dispatchEvent(new CustomEvent('bayt:access',{detail:a}))}catch(e){}}
+function initAccess(){if(!store.get())return publishAccess(accessOf(null));call('/me').then(j=>publishAccess(accessOf(j.user||j))).catch(()=>publishAccess(accessOf(null)))}
+window.BaytAccessOf=accessOf;
+
+/* ---------- abonnements : bandeau « Accès complet actif » et plus de bouton pour racheter ce qu'on possède déjà ---------- */
+function initAboAccess(){if(!$('#plans')||!$('#vie'))return;
+ const onA=a=>{if(!a||!a.premium||$('#acc-banner'))return;const hero=$('.thero');
+  const bn=document.createElement('div');bn.id='acc-banner';bn.className='acc-banner';bn.setAttribute('role','status');
+  bn.innerHTML='<b>✅ Accès complet actif — '+esc(a.label)+'</b><span>'+(a.life?'Toutes les fonctionnalités sont débloquées, à vie.':'Toutes les fonctionnalités Premium sont débloquées sur votre compte.')+'</span><a class="btn btn-g btn-sm" href="'+(a.admin?'admin.html':'dashboard.html')+'">'+(a.admin?'Espace admin':'Mon espace')+' →</a>';
+  if(hero)hero.insertBefore(bn,hero.querySelector('h1')||hero.firstChild);
+  const own=k=>a.life||k==='gratuit'||k===a.offre||(k!=='vie'&&(a.offre==='annuel'||a.offre==='mensuel'));
+  const inc=b=>{if(!b)return;const t=document.createElement('span');t.className='btn btn-g acc-inc';t.setAttribute('aria-disabled','true');t.textContent=a.life||b.closest('[data-p="gratuit"]')?'✓ Inclus dans votre accès':'✓ Votre formule actuelle';b.replaceWith(t)};
+  $$('#plans .plan').forEach(p=>{if(own(p.dataset.p))inc($$('a.btn',p).pop())});
+  if(own('vie'))inc($('#vie .life a.btn'))};
+ if(window.BAYT_ACCESS)onA(window.BAYT_ACCESS);document.addEventListener('bayt:access',e=>onA(e.detail))}
+
+const boot=()=>{initHeader();initAuthPage();initDashboard();initAdmin();initDocs();initDelete();initAboAccess();initAccess()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

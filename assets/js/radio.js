@@ -163,24 +163,45 @@ function toggle(){
 let scrub=false;
 function scrubbable(el){
  if(!el||el.dataset.btScrub==='1')return;el.dataset.btScrub='1';
- el.style.touchAction=cur&&isLive(cur)?'':'none';el.style.cursor='pointer';el.style.webkitUserSelect='none';el.style.userSelect='none';
+ el.style.touchAction=cur&&isLive(cur)?'pan-y':'none';el.style.cursor='pointer';el.style.webkitUserSelect='none';el.style.userSelect='none';
  /* glissé fluide (iPad Safari) : le visuel suit le doigt à chaque image (rAF), le son ne saute qu'au plus 4 fois/s (fastSeek), puis position exacte au lâcher */
  let id=null,ratio=0,lastSeek=0,raf=0,rect=null,prevTr='';
  const at=ev=>{const r=rect||el.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/(r.width||1)))};
  const paint=()=>{raf=0;prog=ratio;const e=elFull();if(e&&e.t2&&audio.duration)e.t2.textContent=fmt(ratio*audio.duration);if(cv&&ctx)draw(performance.now())};
  const schedule=()=>{if(!raf)raf=requestAnimationFrame(paint)};
  const softSeek=()=>{const now=performance.now();if(now-lastSeek<250)return;lastSeek=now;const t=ratio*audio.duration;try{if(audio.fastSeek)audio.fastSeek(t);else audio.currentTime=t}catch(x){}};
- el.addEventListener('pointerdown',ev=>{if(!cur||isLive(cur)||!audio.duration||(ev.button&&ev.button!==0))return;id=ev.pointerId;scrub=true;rect=el.getBoundingClientRect();
+ let fx0=0,ft0=0,fr0=0;
+ el.addEventListener('pointerdown',ev=>{if(!cur||isLive(cur)||!audio.duration||(ev.button&&ev.button!==0))return;id=ev.pointerId;scrub=true;rect=el.getBoundingClientRect();fx0=ev.clientX;ft0=performance.now();fr0=audio.duration?audio.currentTime/audio.duration:0;
   prevTr=el.style.transition;el.style.transition='none';try{el.setPointerCapture(id)}catch(x){}ratio=at(ev);schedule();ev.preventDefault()});
  el.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const L=ev.getCoalescedEvents?ev.getCoalescedEvents():null;ratio=at(L&&L.length?L[L.length-1]:ev);schedule();softSeek();ev.preventDefault()},{passive:false});
- const end=ev=>{if(id!==ev.pointerId)return;id=null;if(ev.type==='pointerup')ratio=at(ev);if(raf){cancelAnimationFrame(raf);raf=0}paint();seekTo(ratio);el.style.transition=prevTr;rect=null;
+ const end=ev=>{if(id!==ev.pointerId)return;id=null;
+  /* geste swipe (onde du lecteur principal) : un geste horizontal rapide (> 45 px en moins de 350 ms) change de sourate au lieu de déplacer la lecture */
+  const fdx=(ev.clientX||fx0)-fx0;if(el===cv&&ev.type==='pointerup'&&Math.abs(fdx)>45&&performance.now()-ft0<350){if(raf){cancelAnimationFrame(raf);raf=0}ratio=fr0;prog=fr0;el.style.transition=prevTr;rect=null;scrub=false;swipeGo(fdx<0?1:-1);return}
+  if(ev.type==='pointerup')ratio=at(ev);if(raf){cancelAnimationFrame(raf);raf=0}paint();seekTo(ratio);el.style.transition=prevTr;rect=null;
   /* on laisse le temps à l'audio d'arriver à la position avant de reprendre la mise à jour par timeupdate */
   setTimeout(()=>{if(id===null)scrub=false},120)};
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',ev=>{if(id===ev.pointerId)end(ev)});
  el.addEventListener('touchmove',ev=>{if(id!==null)ev.preventDefault()},{passive:false});
  el.addEventListener('click',ev=>ev.preventDefault());
 }
-function scrubMode(){$$('[data-bt-scrub="1"]').forEach(el=>{el.style.touchAction=cur&&isLive(cur)?'':'none'})}
+function scrubMode(){$$('[data-bt-scrub="1"]').forEach(el=>{el.style.touchAction=cur&&isLive(cur)?'pan-y':'none'})}
+/* ---------- geste swipe sur l'onde sonore (inspiration quranguessr.app) ----------
+   gauche = sourate suivante (Coran préenregistré) ou station suivante (direct) ; droite = précédente. Seuil ~45 px horizontal. */
+function swipePool(){const th=x=>(x.f||[]).includes('theme'),live=isLive(cur);return ST.filter(x=>isLive(x)===live&&th(x)===th(cur))}
+function swipeFx(dir){const el=cv;if(!el||!el.animate)return;try{el.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX('+(-dir*38)+'px)',opacity:.25,offset:.45},{transform:'translateX('+(dir*24)+'px)',opacity:.25,offset:.55},{transform:'translateX(0)',opacity:1}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(x){}
+ const P=el.parentNode;if(!P)return;let h=P.querySelector('.bt-swipe-hint');if(!h){h=document.createElement('div');h.className='bt-swipe-hint';h.setAttribute('aria-hidden','true');P.insertBefore(h,el.nextSibling)}
+ h.textContent=dir>0?(isLive(cur)?'Station suivante →':'Sourate suivante →'):(isLive(cur)?'← Station précédente':'← Sourate précédente');h.classList.remove('on');void h.offsetWidth;h.classList.add('on')}
+function swipeGo(dir){if(!cur)return;
+ if(!isLive(cur)){if(!tracks||!tracks.length)return;swipeFx(dir);playTrack(trk+dir,true);return}
+ const pool=swipePool();if(pool.length<2)return;const i=Math.max(0,pool.indexOf(cur));swipeFx(dir);startStation(pool[(i+dir+pool.length)%pool.length],true)}
+function swipeable(el){if(!el||el.dataset.btSwipe==='1')return;el.dataset.btSwipe='1';
+ let sx=null,sy=0,st=0,pid=null;
+ const down=(x,y)=>{if(!cur||!isLive(cur))return false;sx=x;sy=y;st=performance.now();return true};
+ const up=(x,y)=>{if(sx===null)return;const dx=x-sx,dy=y-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&performance.now()-st<900)swipeGo(dx<0?1:-1)};
+ if(window.PointerEvent){el.addEventListener('pointerdown',ev=>{if(ev.button&&ev.button!==0)return;if(down(ev.clientX,ev.clientY))pid=ev.pointerId});
+  el.addEventListener('pointerup',ev=>{if(ev.pointerId!==pid)return;pid=null;up(ev.clientX,ev.clientY)});el.addEventListener('pointercancel',()=>{sx=null;pid=null})}
+ else{el.addEventListener('touchstart',ev=>{const t=ev.changedTouches[0];down(t.clientX,t.clientY)},{passive:true});el.addEventListener('touchend',ev=>{const t=ev.changedTouches[0];up(t.clientX,t.clientY)},{passive:true})}
+ el.title='Glissez à gauche ou à droite pour changer de station ou de sourate';el.style.touchAction=cur&&isLive(cur)?'pan-y':'none'}
 function seekTo(ratio){
  if(cur&&!isLive(cur)&&audio.duration){audio.currentTime=Math.max(0,Math.min(1,ratio))*audio.duration}
 }
@@ -207,7 +228,7 @@ function openSurahPicker(){
 const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,'');
 const roll=v=>'<span class="bt-roll"><span class="bt-roll-num">'+v+'</span></span>';
 let AYT=null,aytP=null,ayah={k:'',list:null,cur:0};
-function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261201h').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
+function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261201i').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
 function preSub(n,v){const so=SUR[n-1];return 'Sourate '+esc2(so?so.tr:'')+' '+n+' · '+(v?'Verset '+roll(v):'Préenregistré')}
 function loadAyat(s,n){const k=s.id+'|'+n;ayah={k,list:null,cur:0};
  aytMap().then(m=>{const rd=m[s.id];if(!rd||ayah.k!==k)return;return fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+n+'&read='+rd).then(r=>r.json()).then(a=>{
@@ -300,7 +321,7 @@ function bindFull(){
  if(volIcon){volIcon.style.cursor='pointer';volIcon.setAttribute('role','button');volIcon.tabIndex=0;volIcon.title='Muet';
   const mute=()=>{audio.muted=!audio.muted;volIcon.style.opacity=audio.muted?'.4':'1'};
   volIcon.addEventListener('click',mute);volIcon.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();mute()}})}
- if(cv)scrubbable(cv);
+ if(cv){scrubbable(cv);swipeable(cv)}
  if(e.psub){e.psub.style.cursor='pointer';e.psub.title='Choisir une sourate';e.psub.setAttribute('role','button');e.psub.tabIndex=0;
   e.psub.addEventListener('click',openSurahPicker);e.psub.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openSurahPicker()}})}
  if(e.t2||e.t3){[e.t2,e.t3].forEach(x=>{if(!x)return;x.style.cursor='pointer';x.title='Choisir une sourate';x.addEventListener('click',openSurahPicker)})}
