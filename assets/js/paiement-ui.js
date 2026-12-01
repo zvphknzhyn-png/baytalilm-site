@@ -67,13 +67,21 @@ function mount(){const my=++gen;
  pel=elements.create('payment',{layout:{type:'tabs',defaultCollapsed:false},wallets:{applePay:'never',googlePay:'never'},business:{name:'BAYT AL-ILM'},
   defaultValues:{billingDetails:{email:(user&&user.email)||'',name:(user&&user.name)||''}},terms:{card:'never',sepaDebit:'auto'}});
  pel.on('ready',()=>{if(my!==gen)return;submitBtn.disabled=false});
- pel.on('loaderror',ev=>{if(my!==gen)return;const m=(ev&&ev.error&&ev.error.message)||'';console.error('[paiement] Payment Element',m);status(/api key/i.test(m)?'Clé de paiement invalide : le paiement intégré est momentanément indisponible. Écrivez-nous depuis la page Contact.':'Le formulaire de paiement n’a pas pu se charger. Rechargez la page.',true)});
+ pel.on('loaderror',ev=>{if(my!==gen)return;const m=(ev&&ev.error&&ev.error.message)||'';console.error('[paiement] Payment Element',m);fallback()});
  pel.mount('#pay-element')}
 
-async function submit(){if(busy||!elements)return;busy=true;const b=$('#pay-submit');b.classList.add('busy');b.disabled=true;status('Validation du paiement…');
+async function submit(){if(busy)return;if($('#pay-submit').dataset.fallback==='1')return submitFallback();if(!elements)return;busy=true;const b=$('#pay-submit');b.classList.add('busy');b.disabled=true;status('Validation du paiement…');
  try{const sub=await elements.submit();if(sub.error)throw sub.error;const r=await createIntent();const res=await confirm(r);if(res&&res.error)throw res.error}
  catch(e){if(e&&e.status===401){showLogin();busy=false;return}fail(e)}}
 
+/* secours tant que le paiement intégré ne peut pas se charger (ex. clé publique invalide) : page de paiement sécurisée créée par le serveur,
+   déjà reliée au compte connecté (aucun pseudo à taper) — Apple Pay / Google Pay / carte / SEPA y restent disponibles. */
+function fallback(msg){gen++;try{ece&&ece.destroy()}catch(e){}try{pel&&pel.destroy()}catch(e){}ece=pel=elements=null;
+ $('#pay-express-wrap').hidden=true;$('#pay-element').innerHTML='<p class="pnote" style="justify-content:center;text-align:center">'+esc(msg||'Le paiement intégré est momentanément indisponible : vous serez redirigé vers la page de paiement sécurisée, déjà reliée à votre compte.')+'</p>';
+ const b=$('#pay-submit');b.disabled=false;b.dataset.fallback='1';status('')}
+async function submitFallback(){busy=true;const b=$('#pay-submit');b.classList.add('busy');b.disabled=true;status('Ouverture du paiement sécurisé…');
+ try{const r=await api('/stripe/checkout',{body:{offre:offer}});if(!r.url)throw new Error('Paiement indisponible pour le moment.');location.href=r.url}
+ catch(e){if(e&&e.status===401){showLogin();busy=false;return}fail(e)}}
 function showLogin(){$('#pay-login').hidden=false;$('#pay-form').hidden=true;status('')}
 
 async function showDone(){const o=OFFERS[offer],c=cfg&&cfg.offres&&cfg.offres[SKU[offer]],rs=qs.get('redirect_status');
@@ -95,7 +103,7 @@ async function showDone(){const o=OFFERS[offer],c=cfg&&cfg.offres&&cfg.offres[SK
  $('#pay-step-3').classList.add('on');$('#pay-success').hidden=false;return true}
 
 async function init(){render();
- $$('#pay-offer-switch button').forEach(b=>b.addEventListener('click',()=>{if(busy||b.dataset.offer===offer)return;offer=b.dataset.offer;try{history.replaceState(null,'',location.pathname+'?offre='+offer)}catch(e){}render();status('');if(stripe&&user)mount()}));
+ $$('#pay-offer-switch button').forEach(b=>b.addEventListener('click',()=>{if(busy||b.dataset.offer===offer)return;offer=b.dataset.offer;try{history.replaceState(null,'',location.pathname+'?offre='+offer)}catch(e){}render();status('');if(stripe&&user){$('#pay-submit').dataset.fallback='';mount()}}));
  $('#pay-submit').addEventListener('click',submit);
  const back=qs.get('statut')==='ok';
  if(!token()){showLogin();if(back)showDone();return}
@@ -105,8 +113,8 @@ async function init(){render();
  $('#pay-login').hidden=true;$('#pay-form').hidden=false;
  try{cfg=await api('/stripe/config')}catch(e){status('Paiement indisponible pour le moment. Réessayez dans un instant.',true);return}
  render();
- if(!cfg.elements||!cfg.publishableKey){status('Paiement intégré momentanément indisponible. Écrivez-nous depuis la page Contact.',true);return}
- try{await loadStripeJs();stripe=window.Stripe(cfg.publishableKey,{locale:'fr'})}catch(e){status(e.message,true);return}
+ if(!cfg.elements||!cfg.publishableKey){fallback();return}
+ try{await loadStripeJs();stripe=window.Stripe(cfg.publishableKey,{locale:'fr'})}catch(e){fallback();return}
  if(back&&await showDone())return;
  mount()}
 window.baytPaySuccess=()=>{$('#pay-step-3').classList.add('on');$('#pay-success').hidden=false};
