@@ -10,11 +10,13 @@ function init(){
  function go(el){if(!el)return;el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
  function clone(node){var c=node.cloneNode(true);[].forEach.call(c.querySelectorAll('[id]'),function(e){e.removeAttribute('id')});
   [].forEach.call(c.querySelectorAll('.rv'),function(e){e.classList.add('in')});[].forEach.call(c.querySelectorAll('script,.shead,.fx,svg.fx-waves'),function(e){e.remove()});return c}
+ /* contenus de référence gardés hors de la page (GBBA-20) : <template id="gd-demarrage|gd-commandes"> */
+ function tpl(id){var t=document.getElementById(id);if(!t||!t.content)return null;var w=t.content.querySelector('.wrap');return w?clone(w):null}
  var botName=(document.querySelector('h1')||{textContent:'Bot'}).textContent.trim();
  /* contenus disponibles sur la page */
  var G=[
-  {k:'demarrage',t:'Guide de démarrage',s:'Trois étapes pour être opérationnel',build:function(){var s=sec('étapes')||sec('message privé');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
-  {k:'commandes',t:'Référence des commandes',s:'Toutes les commandes, avec leur effet',build:function(){var s=document.getElementById('commandes');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
+  {k:'demarrage',t:'Guide de démarrage',s:'Trois étapes pour être opérationnel',build:function(){var t=tpl('gd-demarrage');if(t)return t;var s=sec('étapes')||sec('message privé');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
+  {k:'commandes',t:'Référence des commandes',s:'Toutes les commandes, avec leur effet',build:function(){var t=tpl('gd-commandes');if(t)return t;var s=document.getElementById('commandes');if(!s)return null;var w=s.querySelector('.wrap');return w?clone(w):null}},
   {k:'permissions',t:'Permissions et données',s:'Ce que le bot peut faire, ce qu’il conserve',build:function(){var qs=[].slice.call(document.querySelectorAll('.faq .q')),q=qs.filter(function(x){return x.textContent.toLowerCase().indexOf('permission')>-1})[0];
     var d=document.createElement('div');d.className='gd-perm';
     if(q&&q.nextElementSibling&&q.nextElementSibling.classList.contains('a')){var h=document.createElement('h3');h.className='serif';h.textContent=q.firstElementChild.textContent;var p=document.createElement('p');p.textContent=q.nextElementSibling.textContent;d.appendChild(h);d.appendChild(p)}
@@ -41,6 +43,13 @@ function init(){
  cards.forEach(function(c,i){if(!G[i])return;c.setAttribute('role','button');c.tabIndex=0;c.classList.add('doc-link');
   c.addEventListener('click',function(){open(i)});c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})});
  window.__btGuideOpen=open;
+ /* « Voir les commandes » (data-guide) et lien #reference-commandes : défile jusqu'à la carte puis ouvre la Référence des commandes */
+ function openKey(k,fromLink){var i=G.map(function(g){return g.k}).indexOf(k);if(i<0)return;var card=cards[i];
+  if(card){go(card);card.classList.add('doc-hi');setTimeout(function(){card.classList.remove('doc-hi')},1800)}
+  setTimeout(function(){open(i)},fromLink&&!reduce?650:0)}
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-guide],a[href="#reference-commandes"]');if(!a)return;e.preventDefault();
+  try{history.replaceState(null,'','#reference-commandes')}catch(x){}openKey(a.getAttribute('data-guide')||'commandes',true)});
+ if(location.hash==='#reference-commandes')setTimeout(function(){openKey('commandes',true)},350);
 }
 window.btGuidesInit=init;
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

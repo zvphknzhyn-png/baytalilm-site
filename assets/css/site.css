@@ -739,3 +739,78 @@ table.t.tcompact code.ep{display:inline-block;max-width:220px;overflow:hidden;te
 .cvt-h{font-weight:700;font-size:15.5px;margin-bottom:10px}
 .cvt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cvt-g b{display:block;font-size:14.5px}.cvt-g p{font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:4px}
 @media (max-width:760px){.cvt-g{grid-template-columns:1fr}}
+
+/* ===== GBBA-20 (01/12/2026) : mode gratuit réversible + simulateurs compacts et réalistes ===== */
+/* Interrupteur premium : window.BAYT_PREMIUM_PUBLIC (assets/js/config.js) → html[data-premium-mode="on|off"].
+   Par défaut (off ou JS absent) : [data-premium-only] masqué, [data-free-only] visible. */
+html:not([data-premium-mode="on"]) [data-premium-only]{display:none!important}
+html[data-premium-mode="on"] [data-free-only]{display:none!important}
+/* Simulateur : une colonne compacte, puces de commandes au-dessus */
+.sim{display:block;max-width:760px;margin:0 auto}
+.simsec{padding-top:70px;padding-bottom:70px}
+.sim-cmds{flex-direction:row;flex-wrap:wrap;gap:6px;max-height:none;overflow:visible;padding:0;margin-bottom:12px;justify-content:center}
+.sim .sc{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;min-width:0;max-width:none}
+.sim .sc code{font-size:12.5px}.sim .sc .sd{display:none}
+.sim .sc:hover{transform:translateY(-1px)}
+.sim .sc .pb{position:static;font-size:0}
+.sim-win{min-height:0;height:430px;max-height:none;border-radius:14px;position:relative}
+.sim-bar{padding:10px 14px;font-size:14px}
+.sim-bar .av{width:34px;height:34px}
+.sim-bar .st.on{color:#5aa7ff}
+.sim-body{padding:12px 14px 6px;gap:10px;scroll-behavior:auto}
+.sim-win .av{width:34px;height:34px}
+.sim-win .txt,.sim-win .ed,.sim-win .fl>div{font-size:13.5px;line-height:1.45}
+.sim-win .emb{padding:10px 12px 10px 13px;max-width:100%}
+.sim-win .et{font-size:14.5px}
+.sim-win .ef{gap:8px;margin-top:8px}.sim-win .fl>b{font-size:13px}
+.sim-win pre{font-size:12px;padding:8px 10px}
+.sim-win.discord .msg.bot{flex-direction:column;gap:3px}
+.sim-win .mrow{display:flex;gap:12px;align-items:flex-start}
+.sim-win .ireply{display:flex;align-items:center;gap:6px;margin-left:16px;padding-left:28px;position:relative;font-size:12.5px;color:var(--sm)}
+.sim-win .ireply:before{content:"";position:absolute;left:0;top:50%;width:22px;height:9px;border-left:2px solid var(--sl);border-top:2px solid var(--sl);border-top-left-radius:6px}
+.sim-win .ireply b{color:var(--st);font-weight:600}
+.sim-win .ireply code{color:#7289ff;background:rgba(88,101,242,.15)}
+.sim-win .av.mini{width:16px;height:16px;font-size:9px}
+.sim-win .eph{margin-top:2px}.sim-win .eph .sub{margin-top:4px}
+.sim-win .msg.sys{padding-left:46px}
+.sim-win .dbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sim-win .dbt span{font-size:12.5px;padding:5px 10px;border-radius:4px;background:#4e5058;color:#fff}
+[data-theme=light] .sim-win .dbt span{background:#e3e5e8;color:#2e3338}
+.sim-wel{padding:10px 2px 6px;display:grid;gap:4px;color:var(--sm);font-size:13px}
+.sim-wel .wh{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sl);font-size:26px;color:var(--st)}
+.sim-wel b{color:var(--st);font-size:17px}
+.sim-day{display:flex;justify-content:center}.sim-day span{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.25);color:#fff}
+[data-theme=light] .sim-day span{background:rgba(11,30,54,.25)}
+.sim-in{display:flex;align-items:center;gap:8px;margin:6px 12px 8px;padding:4px 6px 4px 14px;border-radius:10px}
+.sim-in input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--st);font:inherit;font-size:14px;padding:7px 0}
+.sim-in input::placeholder{color:var(--sm)}
+.sim-in button{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--sm);display:grid;place-items:center;cursor:pointer}
+.sim-in button:hover{color:var(--gold)}
+.sim-win.telegram .sim-in{border-radius:22px;background:var(--sw2)}
+.sim-win.telegram .sim-in button{border-radius:50%;background:#2AABEE;color:#fff}
+.sim-typ{height:20px;padding:0 16px 4px;font-size:12px;color:var(--sm);display:flex;align-items:center;gap:6px}
+.sim-typ b{color:var(--st);font-weight:600}
+.sim-typ .dots{padding:0}.sim-typ .dots i{width:5px;height:5px}
+.sim-ac{position:absolute;left:12px;right:12px;bottom:56px;z-index:3;max-height:250px;overflow:auto;border-radius:10px;background:var(--sw2);border:1px solid var(--sl);box-shadow:0 14px 40px -12px rgba(0,0,0,.55);padding:6px}
+.sim-win.discord .sim-ac{bottom:76px}
+.sim-ac .ah{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--sm);padding:4px 8px 6px}
+.sim-ac .ai{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--sm)}
+.sim-ac .ai code{font-family:var(--mono);color:var(--st);background:none;padding:0;flex:none}
+.sim-ac .ai span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sim-ac .ai .av{width:24px;height:24px}
+.sim-ac .ai.on,.sim-ac .ai:hover{background:var(--sl)}
+.sim-win .bcol{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:min(480px,86%)}
+.sim-win .bcol .bub{max-width:100%}
+.sim-win .bub{font-size:13.5px;padding:8px 11px 19px}
+.sim-win .kb{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sim-win .kb span{font-size:12.5px;text-align:center;padding:7px 6px;border-radius:9px;background:rgba(42,171,238,.18);color:var(--st)}
+.sim-win .ck{letter-spacing:-3px;margin-right:2px}.sim-win .ck.rd{color:#0B1E36}
+@media (max-width:860px){
+ .sim-cmds{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px;scrollbar-width:none}
+ .sim .sc{flex:none}
+ .sim-win{height:400px}
+ .simsec{padding-top:56px;padding-bottom:56px}
+}
+@media (max-width:480px){.sim-win{height:380px}.sim-ac .ai span{display:none}}
+.docs .doc.doc-hi{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,92,.35);transition:box-shadow .3s,border-color .3s}
+.sim-body{position:relative}

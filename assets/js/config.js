@@ -14,3 +14,11 @@ window.BAYT_CONFIG = window.BAYT_CONFIG || {
   CONTACT_TELEGRAM: "https://t.me/Baytalilmapp",
   DISCORD_ADD_BOT: "https://discord.com/oauth2/authorize?client_id=1533905375030415541&permissions=277028916288&integration_type=0&scope=bot%20applications.commands"
 };
+
+/* ===== Mode Premium du site (GBBA-20, 01/12/2026) =====
+   false = mode gratuit : tout élément marqué data-premium-only est masqué (rien n'est supprimé),
+           data-free-only est affiché, le simulateur cache /premium et les mentions 💎.
+   true  = « active le mode premium » (ordre d'Adam) : tout réapparaît. Penser à incrémenter ?v= puis git push.
+   Procédure complète (Discord + Telegram + Site) : VPS /root/backups/avant-mode-gratuit-20261201/COMMENT_REACTIVER_PREMIUM.md */
+window.BAYT_PREMIUM_PUBLIC = false;
+document.documentElement.setAttribute('data-premium-mode', window.BAYT_PREMIUM_PUBLIC ? 'on' : 'off');

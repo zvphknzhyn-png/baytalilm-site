@@ -207,7 +207,7 @@ function openSurahPicker(){
 const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,'');
 const roll=v=>'<span class="bt-roll"><span class="bt-roll-num">'+v+'</span></span>';
 let AYT=null,aytP=null,ayah={k:'',list:null,cur:0};
-function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261201f').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
+function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261201g').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
 function preSub(n,v){const so=SUR[n-1];return 'Sourate '+esc2(so?so.tr:'')+' '+n+' · '+(v?'Verset '+roll(v):'Préenregistré')}
 function loadAyat(s,n){const k=s.id+'|'+n;ayah={k,list:null,cur:0};
  aytMap().then(m=>{const rd=m[s.id];if(!rd||ayah.k!==k)return;return fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+n+'&read='+rd).then(r=>r.json()).then(a=>{
