@@ -828,3 +828,14 @@ html[data-premium-mode="on"] [data-free-only]{display:none!important}
 .bdg-paused{color:#e0a940!important;background:rgba(224,169,64,.14)!important;border:1px solid rgba(224,169,64,.5)!important}
 .bdg-paused i{width:7px;height:7px;border-radius:50%;background:#e0a940!important;animation:none!important;box-shadow:none!important}
 @media (max-width:1180px){.live .wave{width:110px!important}.live > div:nth-child(2) > div:first-child > .faint{display:none}}
+
+/* 11. Dashboards mobile + netteté (retours 7 déc.) */
+.greet h1{gap:4px .26em!important}
+.greet h1 .wd,.greet h1>span{white-space:nowrap}
+@media(max-width:760px){
+ .online{display:block!important;line-height:1.65;max-width:100%}
+ .online .gdot{display:inline-block;vertical-align:middle;margin-right:7px}
+ .online .rfr{display:inline-flex;margin:6px 0 0;vertical-align:middle}
+ .main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+}
+.avn .avc:first-child span:not(.lk){filter:none!important;opacity:1!important}

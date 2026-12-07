@@ -77,7 +77,7 @@ function render(reset){if(reset){G.innerHTML='';shown=0}
  const next=list.slice(shown,shown+STEP);
  G.insertAdjacentHTML('beforeend',next.map(it=>{const [c,n,f]=it,k=c+'-'+String(n).padStart(3,'0'),lab=NAMES[c]+' n° '+n;
   return f?`<button class="bc" data-k="${k}" data-l="${lab}" aria-label="Voir ${lab}"><img src="assets/banque/${k}.webp" srcset="assets/banque/${k}.webp 480w, assets/banque/${k}-hd.webp 1280w" sizes="(max-width:760px) 48vw, 300px" alt="${lab}" loading="lazy" width="480" height="270"><span class="tag2">${lab}</span></button>`
-   :FULL?`<button class="bc" data-k="${k}" data-l="${lab}" aria-label="Voir ${lab}"><img src="assets/banque/${k}.webp" alt="${lab}" loading="lazy" width="480" height="270" onerror="this.onerror=null;this.src='assets/banque/${k}-p.webp';this.closest('.bc').classList.add('pend')"><span class="tag2">💎 ${lab}</span><span class="pendt">Version HD en cours de mise en ligne</span></button>`
+   :FULL?`<button class="bc" data-k="${k}" data-l="${lab}" aria-label="Voir ${lab}"><img src="assets/banque/${k}.webp" srcset="assets/banque/${k}.webp 480w, assets/banque/${k}-hd.webp 1280w" sizes="(max-width:760px) 48vw, 300px" alt="${lab}" loading="lazy" width="480" height="270" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='assets/banque/${k}-p.webp'"><span class="tag2">💎 ${lab}</span></button>`
    :`<a class="bc p" href="abonnements.html" aria-label="${lab} — réservé aux abonnés"><img src="assets/banque/${k}-p.webp" alt="" loading="lazy" width="64" height="36"><span class="lock">${LOCK}<span>Réservé aux abonnés</span></span><span class="tag2">${lab}</span></a>`}).join(''));
  shown+=next.length;MORE.hidden=shown>=list.length;EM.hidden=list.length>0}
 let cat='all',mode='all';
