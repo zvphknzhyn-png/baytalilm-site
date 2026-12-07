@@ -41,10 +41,10 @@ function tg(html){
  return s.replace(/\n/g,'<br>').replace(/<br>(<\/?(blockquote|pre)>)/g,'$1').replace(/(<\/(blockquote|pre)>)<br>/g,'$1')}
 const HM=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const T=()=>kind==='discord'?'Aujourd’hui à '+HM():HM();
-const LOGO='<span class="av"><img src="assets/img/logo-128.png?v=20261201i" alt=""></span>';
+const LOGO='<span class="av"><img src="assets/img/logo-128.png?v=20261207a" alt=""></span>';
 const LOCK='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const SEND='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>';
-fetch('assets/data-commandes-bots.json?v=20261201i').then(r=>r.json()).then(D=>{
+fetch('assets/data-commandes-bots.json?v=20261207a').then(r=>r.json()).then(D=>{
  const list=(D[kind]||[]).filter(c=>PP||!c.premium_only);
  const ALIAS={};Object.entries(D.alias_telegram||{}).forEach(([k,v])=>k.split(/\s+/).forEach(a=>ALIAS[a.toLowerCase()]=v));
  const ex=c=>(PP&&c.exemple_premium)||c.exemple;

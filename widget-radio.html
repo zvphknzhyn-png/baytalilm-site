@@ -3,9 +3,9 @@
 <meta name="description" content="Mini-widget BAYT AL-ILM : radio Coran en direct 24h/24, lecture en un clic et récitateurs populaires.">
 <meta name="theme-color" content="#0B1E36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bayt Al-Ilm">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261201i"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261201i">
-<link rel="stylesheet" href="assets/css/site.css?v=20261201i"><link rel="stylesheet" href="assets/css/widgets.css?v=20261201i">
-<script src="assets/js/widgets-common.js?v=20261201i"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261207a"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261207a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261207a"><link rel="stylesheet" href="assets/css/widgets.css?v=20261207a">
+<script src="assets/js/widgets-common.js?v=20261207a"></script>
 <style>
 .rd-now{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .rd-play{width:64px;height:64px;border-radius:50%;border:0;background:var(--btn);color:var(--btn-t);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px -12px var(--btn);flex:none}
@@ -33,7 +33,7 @@
 </style></head>
 <body class="wg-body">
 <main class="wg" id="w">
- <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261201i" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b>Radio Coran 24h/24</b><span>إذاعة القرآن الكريم</span></div>
+ <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261207a" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b>Radio Coran 24h/24</b><span>إذاعة القرآن الكريم</span></div>
   <button class="wg-ic" type="button" id="prev" aria-label="Station précédente" title="Station précédente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
   <button class="wg-ic" type="button" id="next" aria-label="Station suivante" title="Station suivante"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
   <button class="wg-ic" type="button" onclick="WG.toggleTheme()" aria-label="Thème jour/nuit" title="Thème jour/nuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
@@ -85,5 +85,5 @@ fetch('assets/data/stations.json').then(r=>r.json()).then(j=>{const all=(j.stati
  if(nx.length&&!want){S=nx;restore()}}).catch(()=>{});
 })();
 </script>
-<script src="assets/js/pwa-install.js?v=20261201i" defer></script>
+<script src="assets/js/pwa-install.js?v=20261207a" defer></script>
 </body></html>

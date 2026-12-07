@@ -114,7 +114,7 @@ function open(item){const nm=item.querySelector('b').textContent.trim(),ar=(item
  const seen=new Set();links=links.filter(u=>{const n=srcName(u);if(seen.has(n))return false;seen.add(n);return true}).slice(0,3);
  $('.fs').innerHTML=links.length?'Source'+(links.length>1?'s':'')+' : '+links.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(srcName(u))+'</a>').join(' · '):'';
  const ph=$('.fph'),fh=$('.fh');ph.onerror=()=>{ph.hidden=true;ph.removeAttribute('src');fh.classList.remove('has-ph')};
- if(R.p){ph.src=R.p+'?v=20261201i';ph.alt='Portrait de '+b;ph.hidden=false;fh.classList.add('has-ph');
+ if(R.p){ph.src=R.p+'?v=20261207a';ph.alt='Portrait de '+b;ph.hidden=false;fh.classList.add('has-ph');
   if(R.ps){$('.fs').innerHTML+=(links.length?'<br>':'')+'<span class="fcred">Portrait : <a href="'+esc(R.ps)+'" target="_blank" rel="noopener">'+esc(/wikimedia/.test(R.ps)?'Wikimedia Commons'+(R.pl?' ('+R.pl+')':''):/assabile/.test(R.ps)?'© Assabile':'source')+'</a></span>'}}
  else{ph.hidden=true;ph.removeAttribute('src');ph.alt='';fh.classList.remove('has-ph')}
  // entrées liées dans les trois listes

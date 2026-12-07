@@ -3,9 +3,9 @@
 <meta name="description" content="Mini-widget BAYT AL-ILM : prochaine prière, compte à rebours en direct et les 5 horaires du jour pour votre ville.">
 <meta name="theme-color" content="#0B1E36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bayt Al-Ilm">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261201i"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261201i">
-<link rel="stylesheet" href="assets/css/site.css?v=20261201i"><link rel="stylesheet" href="assets/css/widgets.css?v=20261201i">
-<script src="assets/js/widgets-common.js?v=20261201i"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261207a"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261207a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261207a"><link rel="stylesheet" href="assets/css/widgets.css?v=20261207a">
+<script src="assets/js/widgets-common.js?v=20261207a"></script>
 <style>
 .hz-next{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--line)}
 .hz-ring{width:84px;height:84px;position:relative}.hz-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -27,7 +27,7 @@
 </style></head>
 <body class="wg-body">
 <main class="wg" aria-live="polite">
- <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261201i" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b id="city">Paris</b><span id="date">Horaires de prière</span></div>
+ <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261207a" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b id="city">Paris</b><span id="date">Horaires de prière</span></div>
   <button class="wg-ic" type="button" id="cityBtn" aria-label="Changer de ville" title="Changer de ville"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
   <button class="wg-ic" type="button" onclick="WG.toggleTheme()" aria-label="Thème jour/nuit" title="Thème jour/nuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
  <div class="hz-next">
@@ -79,5 +79,5 @@ load();setInterval(render,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 })();
 </script>
-<script src="assets/js/pwa-install.js?v=20261201i" defer></script>
+<script src="assets/js/pwa-install.js?v=20261207a" defer></script>
 </body></html>
