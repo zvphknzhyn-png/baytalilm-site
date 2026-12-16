@@ -871,3 +871,8 @@ html:not([data-premium-mode="on"]) #plans.plans{grid-template-columns:minmax(0,5
  nav.nav{padding-top:env(safe-area-inset-top)}
  .mnav{top:env(safe-area-inset-top)!important}
 }
+
+/* §12 Illustration 16/12 : logos ronds, onglets guides mobile */
+img[src*="assets/img/logo-"]:not([src*="logo-complet"]){aspect-ratio:1/1!important;object-fit:cover;border-radius:50%;flex:none!important;height:auto}
+.pav,.pav img,.prof .ph img,.prof .ph>span:first-child{aspect-ratio:1/1;flex:none!important;object-fit:cover;border-radius:50%}
+@media(max-width:760px){.gd-tabs{flex-wrap:wrap;overflow:visible;gap:6px;padding:10px 20px 4px}.gd-tabs{-webkit-mask-image:none;mask-image:none}.gd-tab{flex:1 1 calc(50% - 6px);text-align:center;font-size:13px;padding:8px 10px;white-space:nowrap}}
