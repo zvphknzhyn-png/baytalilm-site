@@ -235,12 +235,13 @@ function loadAyat(s,n){const k=s.id+'|'+n;ayah={k,list:null,cur:0};
   if(ayah.k!==k||!Array.isArray(a))return;const l=a.filter(x=>+x.ayah>0&&isFinite(+x.start_time)).map(x=>[+x.ayah,+x.start_time]).sort((x,y)=>x[1]-y[1]);if(l.length){ayah.list=l;syncAyah(true)}})}).catch(()=>{})}
 function syncAyah(force){if(!cur||isLive(cur)||!tracks||!ayah.list)return;const n=tracks[trk];if(ayah.k!==cur.id+'|'+n)return;
  const t=(audio.currentTime||0)*1000;let v=ayah.list[0][0];for(const x of ayah.list){if(x[1]<=t+120)v=x[0];else break}
- if(v===ayah.cur&&!force)return;ayah.cur=v;const e=elFull();if(e&&e.psub)e.psub.innerHTML=preSub(n,v)}
+ if(v===ayah.cur&&!force)return;ayah.cur=v;const e=elFull();if(e&&e.psub)e.psub.innerHTML=preSub(n,v);try{syncCompact()}catch(x){}}
 function subText(){
  if(!cur)return '';
  if(isLive(cur))return (cur.f||[]).includes('theme')?'Radio thématique · en direct':'En direct';
  if(!tracks||!tracks.length)return 'Coran préenregistré';
- return surLabel(tracks[trk])+(tracks.length>1?` · ${trk+1} sur ${tracks.length}`:'');
+ const vv=(ayah&&ayah.list&&ayah.cur&&ayah.k===cur.id+'|'+tracks[trk])?' · verset '+ayah.cur:'';
+ return surLabel(tracks[trk])+vv+(tracks.length>1?` · ${trk+1} sur ${tracks.length}`:'');
 }
 
 /* bandeau radio de l'accueil (.marq-in) : la station en cours (ou la dernière écoutée, sinon la station par défaut), mise à jour à chaque changement */

@@ -879,3 +879,8 @@ img[src*="assets/img/logo-"]:not([src*="logo-complet"]){aspect-ratio:1/1!importa
 /* Instagram @baytalilm1 (16/12) */
 .pl-ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%);color:#fff}
 .pl-ig svg{fill:none!important}
+/* Radio, « Trouver votre récitation » (16/12) : cœur détaché du bouton lecture, zones tactiles 44 px */
+.st .act{gap:12px!important}
+.st .act .fav{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;line-height:1;font-size:20px;-webkit-tap-highlight-color:transparent}
+.st .act .fav:hover{background:rgba(201,164,92,.1)}
+.st .act .pl{width:44px!important;height:44px!important;flex:none}

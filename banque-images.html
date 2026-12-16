@@ -81,7 +81,9 @@ function render(reset){if(reset){G.innerHTML='';shown=0}
    :`<a class="bc p" href="abonnements.html" aria-label="${lab} — réservé aux abonnés"><img src="assets/banque/${k}-p.webp" alt="" loading="lazy" width="64" height="36"><span class="lock">${LOCK}<span>Réservé aux abonnés</span></span><span class="tag2">${lab}</span></a>`}).join(''));
  shown+=next.length;MORE.hidden=shown>=list.length;EM.hidden=list.length>0}
 let cat='all',mode='all';
-function apply(){list=D.items.filter(it=>(mode==='all'||(mode==='free'&&it[2])||(mode==='prem'&&!it[2]))&&(cat==='all'||it[0]===cat));if(mode==='all'){const f=list.filter(i=>i[2]),p=list.filter(i=>!i[2]);list=f.concat(p)}render(true)}
+/* 16/12 : ordre mélangé à chaque chargement (Fisher-Yates), le même pour toute la visite : « Afficher plus » continue sans doublon, filtres inchangés */
+let ORDER=null;const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function apply(){if(!ORDER)ORDER=shuffle(D.items.slice());list=ORDER.filter(it=>(mode==='all'||(mode==='free'&&it[2])||(mode==='prem'&&!it[2]))&&(cat==='all'||it[0]===cat));if(mode==='all'&&!FULL){const f=list.filter(i=>i[2]),p=list.filter(i=>!i[2]);list=f.concat(p)}render(true)}
 fetch('assets/data-banque.json').then(r=>r.json()).then(d=>{D=d;d.cats.forEach(c=>NAMES[c[0]]=c[1]);
  const DD=document.getElementById('bdd'),DB=document.getElementById('bddb'),DL=document.getElementById('bddl'),SEG=document.getElementById('bseg');
  const opts=[['all','Toutes les catégories'],...d.cats.map(c=>[c[0],c[1]])];
