@@ -118,7 +118,7 @@ function open(item){const nm=item.querySelector('b').textContent.trim(),ar=(item
  const seen=new Set();links=links.filter(u=>{const n=srcName(u);if(seen.has(n))return false;seen.add(n);return true}).slice(0,3);
  $('.fs').innerHTML=links.length?'Source'+(links.length>1?'s':'')+' : '+links.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(srcName(u))+'</a>').join(' · '):'';
  const ph=$('.fph'),fh=$('.fh'),mo=$('.fmono');const showMono=()=>{if(sec==='them'){mo.hidden=true;fh.classList.remove('has-ph');return}mo.textContent=mono(b,ar);mo.classList.toggle('lat',!String(ar||'').trim());mo.hidden=false;fh.classList.add('has-ph')};mo.hidden=true;ph.onerror=()=>{ph.hidden=true;ph.removeAttribute('src');showMono()};
- if(R.p&&SHOWPH){ph.src=R.p+'?v=20261216e';ph.alt='Portrait de '+b;ph.hidden=false;fh.classList.add('has-ph');
+ if(R.p&&SHOWPH){ph.src=R.p+'?v=20261216f';ph.alt='Portrait de '+b;ph.hidden=false;fh.classList.add('has-ph');
   if(R.ps){$('.fs').innerHTML+=(links.length?'<br>':'')+'<span class="fcred">Portrait : <a href="'+esc(R.ps)+'" target="_blank" rel="noopener">'+esc(/wikimedia/.test(R.ps)?'Wikimedia Commons'+(R.pl?' ('+R.pl+')':''):/assabile/.test(R.ps)?'© Assabile':'source')+'</a></span>'}}
  else{ph.hidden=true;ph.removeAttribute('src');ph.alt='';showMono()}
  // entrées liées dans les trois listes
@@ -140,7 +140,7 @@ document.querySelectorAll('.ix-i').forEach(i=>{i.setAttribute('role','button');i
  function paint(c){
   const cv=c.querySelector('.cv');if(!cv)return;
   const b=baseOf(c);const R=REC[b];
-  const want=(SHOWPH&&!/theme/.test(c.dataset.tags||'')&&R&&R.p)?R.p+'?v=20261216e':null;
+  const want=(SHOWPH&&!/theme/.test(c.dataset.tags||'')&&R&&R.p)?R.p+'?v=20261216f':null;
   let im=cv.querySelector('img.cvp');
   /* les cartes sont clonées depuis un modèle : une photo héritée d'un autre récitateur est retirée */
   if(im&&(!want||im.getAttribute('src')!==want)){im.remove();im=null;cv.classList.remove('has-photo')}
