@@ -903,4 +903,4 @@ img[src*="assets/img/logo-"]:not([src*="logo-complet"]){aspect-ratio:1/1!importa
  .main>.top .tact{justify-content:flex-start}
  .kgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
 }
-@media(max-width:400px){.kgrid{grid-template-columns:1fr!important}.kgrid .kc{min-height:0}}
+@media(max-width:360px){.kgrid{grid-template-columns:1fr!important}.kgrid .kc{min-height:0}}
