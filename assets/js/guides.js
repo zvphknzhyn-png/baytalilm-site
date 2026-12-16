@@ -21,7 +21,7 @@ function init(){
     var d=document.createElement('div');d.className='gd-perm';
     if(q&&q.nextElementSibling&&q.nextElementSibling.classList.contains('a')){var h=document.createElement('h3');h.className='serif';h.textContent=q.firstElementChild.textContent;var p=document.createElement('p');p.textContent=q.nextElementSibling.textContent;d.appendChild(h);d.appendChild(p)}
     var l=document.createElement('p');l.innerHTML='Les données conservées et vos droits sont détaillés dans la <a href="legal-confidentialite.html">politique de confidentialité</a>.';d.appendChild(l);return d}},
-  {k:'nouveautes',t:'Nouveautés',s:'Historique des mises à jour',build:function(){var d=document.createElement('div');d.className='gd-soon';d.innerHTML='<div class="gd-moon"></div><h3 class="serif">Bientôt</h3><p>L’historique des mises à jour sera publié ici. En attendant, chaque ajout est annoncé sur le serveur Discord.</p><a class="btn btn-g btn-sm" href="https://discord.gg/x2zw7ed4nM" target="_blank" rel="noopener">Rejoindre le serveur</a>';return d}}
+  {k:'nouveautes',t:'Nouveautés',s:'Historique des mises à jour',build:function(){var d=document.createElement('div');d.className='gd-soon';d.innerHTML='<div class="gd-moon"></div><h3 class="serif">Bientôt</h3><p>L’historique des mises à jour sera publié ici. En attendant, chaque ajout est annoncé sur le serveur Discord.</p><a class="btn btn-g btn-sm" href="https://discord.gg/p4FTrgmnw3" target="_blank" rel="noopener">Rejoindre le serveur</a>';return d}}
  ];
  var ov=null,cur=0,last=null,onKey=null;
  function render(i){cur=i;var g=G[i],body=ov.querySelector('.gd-body'),c=g.build();if(!c){c=document.createElement('p');c.textContent='Contenu en préparation.'}
