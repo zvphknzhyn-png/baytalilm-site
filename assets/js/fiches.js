@@ -110,7 +110,7 @@ function open(item){const nm=item.querySelector('b').textContent.trim(),ar=(item
  let bio='',src='';
  if(sec==='them'){const t=THEME.find(x=>x[0].test(nm));bio=t?t[1]:'Radio thématique de Bayt Al-Ilm, diffusée en continu.'}
  else if(BIO[b]){bio=BIO[b][0];if(BIO[b][1])src=BIO[b][1]}
- else bio='Récitateur dont les enregistrements sont diffusés sur la radio BAYT AL-ILM (source audio : mp3quran.net). Nous n’avons pas encore de biographie vérifiée pour lui : plutôt que de publier des informations incertaines, nous affichons seulement ce qui est sûr (ses récitations disponibles, ci-dessous).';
+ else bio=(function(){const ar=(ar0=>ar0)(String(ar||'').split(' · ')[0].trim());const all=[...document.querySelectorAll('#stations .st')].filter(c=>String(c.dataset.label||'').split(' · ')[0].trim()===b);const live=all.some(c=>c.dataset.kind==='live'&&!/theme/.test(c.dataset.tags||''));const full=all.some(c=>/Coran complet/.test(c.dataset.label||''));const tg=new Set();all.forEach(c=>String(c.dataset.tags||'').split(' ').forEach(t=>tg.add(t)));const riw=tg.has('warsh')?'Warsh d’après Nâfi‘':tg.has('qalun')?'Qâlûn d’après Nâfi‘':'Hafs d’après ‘Âsim';return (ar?ar+' ('+b+')':'Le récitateur '+b)+' récite le Coran selon la riwâya de '+riw+'. '+(full||live?'La radio BAYT AL-ILM diffuse ':'')+[full?'le Coran complet':'',live?'une radio en direct 24h/24':''].filter(Boolean).join(' et ')+(full||live?' de sa voix.':'.')})()
  $('.fp').textContent=bio;
  const lg=BIO[b]&&BIO[b][2]||'en',R=sec!=='them'&&REC[b]||{};
  const srcName=u=>/wikipedia\.org/.test(u)?'Wikipédia ('+((u.match(/\/\/(\w+)\.wikipedia/)||[])[1]||'')+')':/assabile/.test(u)?'Assabile':/midad/.test(u)?'Midad':/wikidata/.test(u)?'Wikidata':(u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]);
@@ -134,6 +134,24 @@ heads.forEach((ix,k)=>{ix.dataset.kind=kinds[k]||'live';ix.classList.add('coll')
 if(!window.__btFichesClick){window.__btFichesClick=e=>{const i=e.target.closest('.ix-i');if(i&&i.closest('#index')&&typeof window.__btFichesOpen==='function')window.__btFichesOpen(i)};document.addEventListener('click',window.__btFichesClick)}
 document.querySelectorAll('.ix-i').forEach(i=>{i.setAttribute('role','button');i.setAttribute('tabindex','0');i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(i)}})});
 // déroulants : les premières lignes, puis tout s'affiche en se déroulant vers le bas
+/* 16/12 : photo du récitateur dans la vignette des cartes de stations (mêmes données que les fiches : REC + recitateurs-data.js, même réglage SHOW_RECITER_PHOTOS). Repli : monogramme. Radios thématiques : icône conservée. */
+(function(){const grid=document.getElementById('stations');if(!grid)return;
+ const baseOf=c=>String(c.dataset.label||'').split(' · ')[0].trim();
+ function paint(c){
+  const cv=c.querySelector('.cv');if(!cv)return;
+  const b=baseOf(c);const R=REC[b];
+  const want=(SHOWPH&&!/theme/.test(c.dataset.tags||'')&&R&&R.p)?R.p+'?v=20261216e':null;
+  let im=cv.querySelector('img.cvp');
+  /* les cartes sont clonées depuis un modèle : une photo héritée d'un autre récitateur est retirée */
+  if(im&&(!want||im.getAttribute('src')!==want)){im.remove();im=null;cv.classList.remove('has-photo')}
+  c.dataset.cvDone='1';
+  if(!want||im)return;
+  im=document.createElement('img');im.className='cvp';im.alt='';im.loading='lazy';im.decoding='async';im.width=96;im.height=96;
+  im.onerror=()=>{im.remove();cv.classList.remove('has-photo')};
+  im.src=want;cv.appendChild(im);cv.classList.add('has-photo')}
+ const all=()=>grid.querySelectorAll('.st').forEach(paint);all();
+ new MutationObserver(all).observe(grid,{childList:true});
+})();
 const SHOW=40;
 document.querySelectorAll('#index .ix-more').forEach((a,k)=>{const ix=a.previousElementSibling&&a.previousElementSibling.classList.contains('ix')?a.previousElementSibling:heads[k];
  const items=[...ix.querySelectorAll('.ix-i')],total=items.length;

@@ -904,3 +904,27 @@ img[src*="assets/img/logo-"]:not([src*="logo-complet"]){aspect-ratio:1/1!importa
  .kgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
 }
 @media(max-width:360px){.kgrid{grid-template-columns:1fr!important}.kgrid .kc{min-height:0}}
+
+/* §15 Radio, cartes de stations (16/12) : favori ☆ et lecture ▶ côte à côte, sans chevauchement (tablette comprise) */
+#stations .st{position:relative}
+#stations .st .act{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:8px!important;position:static!important}
+#stations .st .act .fav{position:static!important;inset:auto!important;top:auto!important;right:auto!important;width:44px!important;height:44px!important;min-width:44px;min-height:44px;flex:none;margin:0!important;transform:none}
+#stations .st .act .pl{position:static!important;width:44px!important;height:44px!important;flex:none}
+#stations .st > div:nth-child(2){min-width:0}
+#stations .st b{padding-inline-end:0}
+/* photo du récitateur dans la vignette (repli : monogramme arabe) */
+#stations .st .cv{overflow:hidden;position:relative}
+#stations .st .cv img.cvp{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;border-radius:inherit}
+#stations .st .cv.has-photo .ar{display:none}
+@media(min-width:761px){#stations .st .cv{width:64px;height:64px}#stations .st{grid-template-columns:64px minmax(0,1fr) auto}}
+/* cartes étroites (tablette portrait, mobile large) : les deux boutons passent sous le texte, côte à côte */
+@media(max-width:1000px){
+ #stations .st{grid-template-columns:64px minmax(0,1fr)!important;row-gap:8px}
+ #stations .st .act{grid-column:2;justify-self:start;margin-top:2px}
+}
+@media(max-width:420px){#stations .st{grid-template-columns:56px minmax(0,1fr)!important}#stations .st .cv{width:56px;height:56px}}
+
+/* §16 Radio mobile (16/12) : l'en-tête translucide laissait voir les titres qui défilent dessous (ex. « Toutes les stations… ») par-dessus le logo. Sur téléphone, en-tête opaque. */
+@media(max-width:760px){
+ .nav,body.has-bg .nav,[data-theme=light] .nav,[data-theme=light] body.has-bg .nav{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
