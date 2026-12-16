@@ -884,3 +884,23 @@ img[src*="assets/img/logo-"]:not([src*="logo-complet"]){aspect-ratio:1/1!importa
 .st .act .fav{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;line-height:1;font-size:20px;-webkit-tap-highlight-color:transparent}
 .st .act .fav:hover{background:rgba(201,164,92,.1)}
 .st .act .pl{width:44px!important;height:44px!important;flex:none}
+
+/* §14 Dashboards (admin + Mon espace), 16/12 : grille propre, en-tête rangé, titre à espacement naturel */
+.greet h1{display:block!important;letter-spacing:-.005em;word-spacing:normal;line-height:1.15}
+.greet h1 .wd{display:inline-block}
+.main>.top{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:20px;row-gap:12px}
+.main>.top .tact{justify-content:flex-end}
+.online{font-size:13px!important;color:var(--muted)}
+.dsec{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:26px 0 12px;display:flex;align-items:center;gap:12px}
+.dsec::after{content:"";flex:1;height:1px;background:var(--line2)}
+.kgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+.kgrid .kc{padding:16px 18px!important;min-height:118px}
+.kgrid .kc .kl{font-size:13px!important}
+.kgrid .kc .ks{font-size:12px!important}
+@media(max-width:1200px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:900px){
+ .main>.top{grid-template-columns:1fr}
+ .main>.top .tact{justify-content:flex-start}
+ .kgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:400px){.kgrid{grid-template-columns:1fr!important}.kgrid .kc{min-height:0}}
