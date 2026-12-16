@@ -305,14 +305,14 @@ const PH=Math.PI/2;cv.style.touchAction='none';
 const ptr=new Map();let pinch0=0,gz0=1;
 const zoomTo=z=>{gz=Math.max(.6,Math.min(1.15,z));if(ST)draw(performance.now())};
 cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2){const p=[...ptr.values()];pinch0=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);gz0=gz;drag=false;return}drag=true;anim=null;lastX=e.clientX;lastY=e.clientY;vx=vy=0;gT=performance.now();cv.setPointerCapture(e.pointerId);e.preventDefault()});
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(gz*Math.exp(-e.deltaY*.0012))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();/* 16/12 : molette PC aussi réactive que le pincement mobile (lignes/pages normalisées) */const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);zoomTo(gz*Math.exp(-Math.max(-240,Math.min(240,dy))*.0034))},{passive:false});
 cv.addEventListener('dblclick',()=>zoomTo(1));
 let gT=0;cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2&&pinch0){const p=[...ptr.values()];zoomTo(gz0*Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])/pinch0);return}if(!drag)return;
  /* le point sous le doigt suit le doigt (sensibilité légèrement amplifiée), vitesse lissée pour une inertie naturelle */
  const L=e.getCoalescedEvents?e.getCoalescedEvents():[];const ex=L.length?L[L.length-1].clientX:e.clientX,ey=L.length?L[L.length-1].clientY:e.clientY;
  const dx=ex-lastX,dy=ey-lastY;lastX=ex;lastY=ey;const now=performance.now(),dt=Math.max(1,now-gT);gT=now;const k=1.15/(S*.43*gz);
  const ax=-dx*k,ay=dy*k;lam0+=ax;phi0=Math.max(-PH,Math.min(PH,phi0+ay));const w=Math.min(1,dt/40);vx=vx*(1-w)+ax*16.67/dt*w;vy=vy*(1-w)+ay*16.67/dt*w;if(ST)draw(performance.now())});
-const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;if(drag&&performance.now()-gT>70){vx=vy=0}const M=.12;vx=Math.max(-M,Math.min(M,vx));vy=Math.max(-M,Math.min(M,vy));drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch0=0;if(drag&&performance.now()-gT>160){vx=vy=0}const M=.22;vx=Math.max(-M,Math.min(M,vx));vy=Math.max(-M,Math.min(M,vy));drag=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('keydown',()=>{});
 size();function onRs(){size();if(ST)draw(performance.now())}addEventListener('resize',onRs);
 if(ST){draw(0)}else{const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){if(!raf)raf=requestAnimationFrame(loop)}else if(raf){cancelAnimationFrame(raf);raf=0}});io.observe(cv)}
