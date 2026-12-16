@@ -340,4 +340,4 @@ fetch('assets/data/stations.json').then(r=>r.json()).then(j=>{const L=j.stations
  st.innerHTML='<option value="">Choisir un récitant…</option>'+g('En direct',L.filter(s=>s.t==='l'&&!th(s)))+g('Préenregistrées',L.filter(s=>s.t!=='l'&&!th(s)))+g('Radios thématiques',L.filter(th))}).catch(()=>{});
 st.addEventListener('change',()=>{const id=st.value;if(!id)return;if(window.BaytRadio&&window.BaytRadio.play){window.BaytRadio.play(id);const p=document.getElementById('player')||document.getElementById('ecouter');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})}else location.href='radio.html?station='+encodeURIComponent(id)+'#ecouter'});
 setTimeout(fill,0);setTimeout(fill,1200);addEventListener('load',fill)})();</script>
-<script src="assets/js/bg-all.js?v=20261216a"></script></body></html>
+<script src="assets/js/bg-all.js?v=20261216b"></script></body></html>
