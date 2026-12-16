@@ -853,10 +853,6 @@ html[data-premium-mode="on"] [data-free-only]{display:none!important}
 /* « À venir » : 4 cartes homogènes, textes nets (plus de flou sale ni de bande violette) */
 .avn .avc b,.avn .avc span:not(.lk),.avn .avc:first-child span:not(.lk){filter:none!important;opacity:1!important}
 .avn .avc:not(:first-child) b{color:var(--muted)}
-/* Abonnements : mode gratuit (window.BAYT_PREMIUM_PUBLIC=false) → offres payantes, essai et remise masqués, code conservé */
-html:not([data-premium-mode="on"]) .abo-paid{display:none!important}
-html[data-premium-mode="on"] .abo-free{display:none!important}
-html:not([data-premium-mode="on"]) #plans.plans{grid-template-columns:minmax(0,520px)!important;justify-content:center}
 /* pages légales mobile : onglets en grille 2×2 homogène */
 @media(max-width:760px){
  .ltabs{display:grid!important;grid-template-columns:1fr 1fr;gap:0 8px}
