@@ -35,6 +35,7 @@ function init(){
   ov.innerHTML='<div class="gd-sheet"><div class="gd-grab"></div><header class="gd-h"><div><div class="gd-bot"></div><h2 class="serif gd-t"></h2><p class="gd-s"></p></div><button type="button" class="gd-x" aria-label="Fermer">×</button></header><nav class="gd-tabs" role="tablist"></nav><div class="gd-body"></div><footer class="gd-f"><button type="button" class="btn btn-g btn-sm gd-prev">← Précédent</button><button type="button" class="btn btn-g btn-sm gd-next">Suivant →</button></footer></div>';
   ov.querySelector('.gd-bot').textContent=botName;
   var tabs=ov.querySelector('.gd-tabs');G.forEach(function(g,j){var b=document.createElement('button');b.type='button';b.className='gd-tab';b.setAttribute('role','tab');b.textContent=g.t;b.addEventListener('click',function(){render(j)});tabs.appendChild(b)});
+  var edge=function(){tabs.classList.toggle('at-end',tabs.scrollLeft+tabs.clientWidth>=tabs.scrollWidth-2)};tabs.addEventListener('scroll',edge,{passive:true});setTimeout(edge,0);
   ov.addEventListener('click',function(e){if(e.target===ov)close()});ov.querySelector('.gd-x').addEventListener('click',close);
   ov.querySelector('.gd-prev').addEventListener('click',function(){render(Math.max(0,cur-1))});ov.querySelector('.gd-next').addEventListener('click',function(){render(Math.min(G.length-1,cur+1))});
   onKey=function(e){if(e.key==='Escape')close();else if(e.key==='ArrowRight'&&cur<G.length-1)render(cur+1);else if(e.key==='ArrowLeft'&&cur>0)render(cur-1)};document.addEventListener('keydown',onKey);

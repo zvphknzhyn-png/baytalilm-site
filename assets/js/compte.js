@@ -273,10 +273,12 @@ function initDocs(){const root=$('[data-page="docs"]');if(!root)return;const gat
 
 
 /* ---------- en-tête : jamais « Créer un compte » quand on est connecté (toutes les pages) ---------- */
-function initHeader(){if(!store.get())return;let u=null;try{u=JSON.parse(localStorage.getItem('bt-user')||'null')}catch(e){}
- const apply=u=>{if(!u)return;const adm=u.role==='admin',href=adm?'admin.html':'dashboard.html',lab=adm?'Espace admin':'Mon espace';
-  $$('a[href="inscription.html"]').forEach(a=>{if(a.closest('main[data-auth]'))return;if(/Créer un compte/.test(a.textContent)){a.textContent=lab+(/→/.test(a.textContent)?' →':'');a.href=href}});
-  $$('a[href="connexion.html"]').forEach(a=>{if(a.closest('main[data-auth]'))return;if(/Se connecter/.test(a.textContent))a.hidden=true})};
+function initHeader(){if(!store.get())return;let u=null;try{u=JSON.parse(localStorage.getItem('bt-user')||sessionStorage.getItem('bt-user')||'null')}catch(e){}
+ const isSignup=a=>/(^|\/)inscription\.html([?#]|$)/.test(a.getAttribute('href')||''),isLogin=a=>/(^|\/)connexion\.html([?#]|$)/.test(a.getAttribute('href')||'');
+ const apply=u=>{const adm=!!(u&&u.role==='admin'),href=adm?'admin.html':'dashboard.html',lab=adm?'Espace admin':'Mon espace';
+  $$('a[href]').forEach(a=>{if(!isSignup(a)||a.closest('main[data-auth]'))return;if(/Créer un compte/.test(a.textContent)){a.textContent=lab+(/→/.test(a.textContent)?' →':'');a.setAttribute('href',href);a.dataset.hdrMember='1'}});
+  $$('a[href]').forEach(a=>{if(!isLogin(a)||a.closest('main[data-auth]'))return;if(/Se connecter/.test(a.textContent))a.hidden=true})};
+ /* session présente : on remplace tout de suite « Créer un compte » (même sans rôle en cache), puis /me précise admin ou membre */
  apply(u);if(!u||!sessionStorage.getItem('bt-me-ok'))call('/me').then(j=>{cacheUser(j.user);sessionStorage.setItem('bt-me-ok','1');apply(j.user)}).catch(e=>{if(e.status===401)location.reload()})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-logout]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.BaytCompte.logout()},true);
 /* ---------- GBBA-23 : « Supprimer mon compte » (dashboard › Paramètres) ---------- */
