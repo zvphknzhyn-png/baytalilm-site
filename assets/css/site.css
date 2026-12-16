@@ -875,3 +875,7 @@ img[src*="assets/img/logo-"]:not([src*="logo-complet"]){aspect-ratio:1/1!importa
 /* §13 Logo mono selon le thème : blanc sur bleu, noir sur clair */
 [data-theme=dark] img[src*="assets/img/logo-128"],[data-theme=dark] img[src*="assets/img/logo-256"],[data-theme=dark] img[src*="assets/img/logo-512"]{content:url(../img/logo-mono/embleme-rond-blanc-256.png)}
 [data-theme=light] img[src*="assets/img/logo-128"],[data-theme=light] img[src*="assets/img/logo-256"],[data-theme=light] img[src*="assets/img/logo-512"]{content:url(../img/logo-mono/embleme-rond-noir-256.png)}
+
+/* Instagram @baytalilm1 (16/12) */
+.pl-ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%);color:#fff}
+.pl-ig svg{fill:none!important}
