@@ -59,7 +59,7 @@ document.addEventListener('bayt:auth:submit',async e=>{e.preventDefault();const 
 document.addEventListener('bayt:auth:provider',e=>{e.preventDefault();provider(e.detail.provider)});
 
 function initAuthPage(){const main=$('main[data-auth]');if(!main)return;
- const f=$('#auth-forgot');if(f){f.href='contact.html';f.title='Écrivez-nous : nous réinitialisons votre mot de passe'}
+ const f=$('#auth-forgot');if(f){f.href='reinitialiser.html';f.removeAttribute('title')}
  const nx=new URLSearchParams(location.search).get('next')||new URLSearchParams(location.search).get('retour');if(nx)sessionStorage.setItem('bt-next',nx);
  const pc=$('#auth-provider-note');
  oauthReturn().then(handled=>{if(handled)return;if(store.get()&&!new URLSearchParams(location.search).get('lier'))call('/me').then(j=>location.replace(nextPage(j.user))).catch(()=>{});
@@ -283,17 +283,21 @@ function initHeader(){if(!store.get())return;let u=null;try{u=JSON.parse(localSt
 document.addEventListener('click',e=>{const a=e.target.closest('[data-logout]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();window.BaytCompte.logout()},true);
 /* ---------- GBBA-23 : « Supprimer mon compte » (dashboard › Paramètres) ---------- */
 function initDelete(){const z=$('#zone-sensible');if(!z)return;
- const box=$('[data-del-box]',z),inp=$('[data-del-input]',z),fin=$('[data-del-final]',z),msg=$('[data-d="del-msg"]',z),opn=$('[data-del-open]',z);
+ const box=$('[data-del-box]',z),inp=$('[data-del-input]',z),pw=$('[data-del-pw]',z),fin=$('[data-del-final]',z),msg=$('[data-d="del-msg"]',z),opn=$('[data-del-open]',z);
+ let u=null;try{u=JSON.parse(localStorage.getItem('bt-user')||sessionStorage.getItem('bt-user')||'null')}catch(e){}
+ const hasPw=()=>!u||u.has_password!==false;
+ const sync=()=>{fin.disabled=inp.value.trim()!=='SUPPRIMER'||(hasPw()&&pw.value.length<1)};
  const say=(t,c)=>{msg.textContent=t;msg.className='faint'+(c?' '+c:'')};
- opn.addEventListener('click',()=>{box.hidden=false;opn.hidden=true;inp.value='';fin.disabled=true;say('');inp.focus()});
- $('[data-del-cancel]',z).addEventListener('click',()=>{box.hidden=true;opn.hidden=false;inp.value='';fin.disabled=true;say('')});
- inp.addEventListener('input',()=>{fin.disabled=inp.value.trim()!=='SUPPRIMER'});
- fin.addEventListener('click',async()=>{if(inp.value.trim()!=='SUPPRIMER')return;const t=store.get();if(!t){say('Session expirée : reconnectez-vous puis recommencez.','err');return}
+ opn.addEventListener('click',()=>{try{u=JSON.parse(localStorage.getItem('bt-user')||sessionStorage.getItem('bt-user')||'null')}catch(e){}
+  $('[data-del-pwrow]',z).hidden=!hasPw();$('[data-del-oauth]',z).hidden=hasPw();box.hidden=false;opn.hidden=true;inp.value='';pw.value='';sync();say('');(hasPw()?pw:inp).focus()});
+ $('[data-del-cancel]',z).addEventListener('click',()=>{box.hidden=true;opn.hidden=false;inp.value='';pw.value='';fin.disabled=true;say('')});
+ inp.addEventListener('input',sync);pw.addEventListener('input',sync);
+ fin.addEventListener('click',async()=>{sync();if(fin.disabled)return;const t=store.get();if(!t){say('Session expirée : reconnectez-vous puis recommencez.','err');return}
   fin.disabled=true;fin.textContent='Suppression…';let r,j={};
-  try{r=await fetch('https://api.baytalilm.info/api/auth/me',{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({confirm:'SUPPRIMER'})});try{j=await r.json()}catch(e){}}
-  catch(e){fin.disabled=false;fin.textContent='Supprimer définitivement';say('Serveur injoignable. Vérifiez votre connexion et réessayez.','err');return}
+  try{r=await fetch(API+'/auth/delete-account',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({confirm:'SUPPRIMER',password:pw.value})});try{j=await r.json()}catch(e){}}
+  catch(e){fin.textContent='Supprimer définitivement';sync();say('Serveur injoignable. Vérifiez votre connexion et réessayez.','err');return}
   if(r.ok){store.clear();box.hidden=true;say('Votre compte a bien été supprimé. Redirection vers l’accueil…','ok');setTimeout(()=>location.replace('accueil.html'),1800);return}
-  fin.textContent='Supprimer définitivement';fin.disabled=inp.value.trim()!=='SUPPRIMER';
+  fin.textContent='Supprimer définitivement';pw.value='';sync();
   if(r.status===401){say('Session expirée : reconnectez-vous puis recommencez.','err');return}
   say(j.error||j.message||('Suppression impossible (erreur '+r.status+').'),'err')})}
 
