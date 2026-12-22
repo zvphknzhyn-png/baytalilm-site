@@ -56,7 +56,7 @@ if(pageOf()==='contact'){(function(){
  const btn=$('a.btn',form);keyable(btn);
  const err=document.createElement('p');err.style.cssText='font-size:13.5px;margin-top:12px;text-align:center;color:#e07070;min-height:1em';btn.after(err);
  /* envoi sur le site (backend du VPS, table contact_messages, lu dans admin.html) : jamais d'ouverture de l'app Mail */
- const EP=CFG.CONTACT_ENDPOINT||'https://77-216-161-127.sslip.io/api/contact';
+ const EP=CFG.CONTACT_ENDPOINT||'https://api.baytalilm.info/api/contact';
  const hp=document.createElement('input');hp.type='text';hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';form.appendChild(hp);
  let busy=false;const label=btn.textContent;
  function done(){
