@@ -995,3 +995,249 @@ html[data-theme] .gd-ov:not(.on) .gd-sheet {
     padding: 10px 8px 0 !important;
     align-items: flex-end !important;
   }
+}
+
+
+/* --------------------------------------------------------------------------
+   8. HOMEPAGE LIVING VISUALS & EDITORIAL MOTION (scoped strictly to body.bt-home)
+   - GPU-accelerated scroll reveals (transform + opacity only, 60/120/240 Hz)
+   - Living SVG micro-illustrations on step cards (.st3) & command cards (.cmd)
+   - Refined golden light-sweep borders & subtle pointer sheen
+   - Dark & Light theme parity, zero layout shift, zero horizontal overflow
+   -------------------------------------------------------------------------- */
+
+/* Editorial GPU-only scroll reveals on homepage (removes blur filter cost) */
+body.bt-home .rv {
+  filter: none !important;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity .72s cubic-bezier(.16, 1, .3, 1),
+    transform .72s cubic-bezier(.16, 1, .3, 1);
+  will-change: opacity, transform;
+}
+
+body.bt-home .rv.in,
+html.static body.bt-home .rv {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Living Hero Arabic calligraphy subtle breathing glow */
+body.bt-home .hero h1 .ar {
+  text-shadow: 0 0 28px rgba(201, 164, 92, .22);
+}
+
+html[data-theme="light"] body.bt-home .hero h1 .ar {
+  text-shadow: 0 2px 18px rgba(154, 114, 42, .16);
+}
+
+/* Live Radio bar subtle ambient refinement */
+body.bt-home .live {
+  position: relative;
+  overflow: hidden;
+  transition: border-color .35s ease, box-shadow .35s ease, transform .35s cubic-bezier(.16, 1, .3, 1);
+}
+
+body.bt-home .live:hover {
+  border-color: rgba(201, 164, 92, .52);
+  box-shadow: 0 18px 46px -18px rgba(4, 12, 24, .65), 0 0 0 1px rgba(201, 164, 92, .18);
+}
+
+/* Step cards (.start3 .st3) — living SVG corner emblem + golden sweep hover */
+body.bt-home .st3 {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform .4s cubic-bezier(.16, 1, .3, 1),
+    border-color .35s ease,
+    box-shadow .4s ease;
+}
+
+body.bt-home .st3::after,
+body.bt-home .cmd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--bt-mx, 50%) var(--bt-my, 50%),
+    rgba(201, 164, 92, .16),
+    transparent 65%
+  );
+  transition: opacity .35s ease;
+}
+
+html[data-theme="light"] body.bt-home .st3::after,
+html[data-theme="light"] body.bt-home .cmd::after {
+  background: radial-gradient(
+    260px circle at var(--bt-mx, 50%) var(--bt-my, 50%),
+    rgba(166, 124, 46, .13),
+    transparent 65%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.bt-home .st3:hover {
+    transform: translate3d(0, -4px, 0);
+    border-color: rgba(201, 164, 92, .55);
+    box-shadow: 0 20px 44px -20px rgba(4, 12, 24, .62), 0 0 0 1px rgba(201, 164, 92, .22);
+  }
+  body.bt-home .st3:hover::after,
+  body.bt-home .cmd:hover::after {
+    opacity: 1;
+  }
+  body.bt-home .cmd:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: rgba(201, 164, 92, .52);
+    box-shadow: 0 14px 32px -16px rgba(4, 12, 24, .55), 0 0 0 1px rgba(201, 164, 92, .18);
+  }
+}
+
+/* Living SVG micro-illustration inside .st3 cards */
+body.bt-home .st3 .bt-step-art {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 44px;
+  height: 44px;
+  color: var(--gold, #c9a45c);
+  opacity: .72;
+  pointer-events: none;
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .35s ease;
+}
+
+html[data-theme="light"] body.bt-home .st3 .bt-step-art {
+  color: #9a722a;
+  opacity: .68;
+}
+
+body.bt-home .st3:hover .bt-step-art {
+  opacity: 1;
+  transform: scale(1.07);
+}
+
+/* Command cards (.cmds .cmd) — crisp living SVG micro-icons */
+body.bt-home .cmds .cmd {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform .36s cubic-bezier(.16, 1, .3, 1),
+    border-color .32s ease,
+    box-shadow .36s ease;
+}
+
+body.bt-home .cmds .cmd .top > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+body.bt-home .bt-cmd-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--gold, #c9a45c);
+  opacity: .88;
+  overflow: visible;
+  transition: transform .35s cubic-bezier(.16, 1, .3, 1), opacity .3s ease;
+}
+
+html[data-theme="light"] body.bt-home .bt-cmd-ico {
+  color: #9a722a;
+}
+
+body.bt-home .cmds .cmd:hover .bt-cmd-ico {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+/* Gallery cards (.gal2 .gt) gentle living hover lift */
+@media (hover: hover) and (pointer: fine) {
+  body.bt-home .gal2 .gt {
+    transition: transform .42s cubic-bezier(.16, 1, .3, 1), border-color .35s ease, box-shadow .42s ease;
+  }
+  body.bt-home .gal2 .gt:hover {
+    transform: translate3d(0, -4px, 0);
+    box-shadow: 0 20px 44px -18px rgba(4, 12, 24, .65), 0 0 0 1px rgba(201, 164, 92, .35);
+  }
+}
+
+/* Living SVG micro-animations (GPU transform & opacity only) */
+@keyframes btSvgEq {
+  0%, 100% { transform: scaleY(.38); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes btSvgSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes btSvgPulse {
+  0%, 100% { opacity: .45; transform: scale(.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes btSvgFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -1.8px, 0); }
+}
+
+@keyframes btSvgBeacon {
+  0% { opacity: .75; transform: scale(.85); }
+  70%, 100% { opacity: 0; transform: scale(1.45); }
+}
+
+body.bt-home .bt-eq-1,
+body.bt-home .bt-eq-2,
+body.bt-home .bt-eq-3 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: btSvgEq 1.25s ease-in-out infinite;
+}
+body.bt-home .bt-eq-2 { animation-delay: -.42s; animation-duration: 1.05s; }
+body.bt-home .bt-eq-3 { animation-delay: -.84s; animation-duration: 1.38s; }
+
+body.bt-home .bt-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: btSvgSpinSlow 22s linear infinite;
+}
+
+body.bt-home .bt-pulse-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: btSvgPulse 3.4s ease-in-out infinite;
+}
+
+body.bt-home .bt-float-soft {
+  animation: btSvgFloat 3.6s ease-in-out infinite;
+}
+
+body.bt-home .bt-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: btSvgBeacon 2.8s cubic-bezier(.16, 1, .3, 1) infinite;
+}
+
+/* Reduced motion: keep everything immediately visible and calm */
+@media (prefers-reduced-motion: reduce) {
+  body.bt-home .rv {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  body.bt-home .bt-eq-1,
+  body.bt-home .bt-eq-2,
+  body.bt-home .bt-eq-3,
+  body.bt-home .bt-spin-slow,
+  body.bt-home .bt-pulse-soft,
+  body.bt-home .bt-float-soft,
+  body.bt-home .bt-beacon {
+    animation: none !important;
+  }
+}

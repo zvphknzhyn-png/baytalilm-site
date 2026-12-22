@@ -195,11 +195,211 @@
     }, true);
   }
 
+
+  /* 6. Homepage Living Visuals & Editorial Motion (scoped strictly to index.html) */
+  function isHomepage() {
+    return !!(document.querySelector('.hero .m-bg, #bt-bg') && document.querySelector('.start3'));
+  }
+
+  var HOME_STEP_SVGS = [
+    /* 1: Islamic geometric 8-point star + crescent shimmer */
+    '<svg class="bt-step-art" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<g class="bt-spin-slow"><rect x="13" y="13" width="18" height="18" rx="2" opacity=".45"/><rect x="13" y="13" width="18" height="18" rx="2" transform="rotate(45 22 22)" opacity=".75"/></g>' +
+      '<circle cx="22" cy="22" r="4.5" class="bt-pulse-soft" fill="currentColor" fill-opacity=".18"/>' +
+      '<circle cx="22" cy="22" r="1.6" fill="currentColor" stroke="none"/>' +
+    '</svg>',
+    /* 2: Connected bots beacon & signal nodes */
+    '<svg class="bt-step-art" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="22" cy="22" r="9" class="bt-beacon" opacity=".55"/>' +
+      '<circle cx="22" cy="22" r="5" fill="currentColor" fill-opacity=".14"/>' +
+      '<circle cx="22" cy="22" r="1.8" fill="currentColor" stroke="none"/>' +
+      '<path d="M12 14l6 4.5M32 14l-6 4.5M22 27v6" opacity=".6"/>' +
+      '<circle cx="10.5" cy="13" r="2.2" class="bt-pulse-soft"/><circle cx="33.5" cy="13" r="2.2" class="bt-pulse-soft"/><circle cx="22" cy="34.5" r="2.2" class="bt-pulse-soft"/>' +
+    '</svg>',
+    /* 3: Sun-arc / prayer compass / daily reminders */
+    '<svg class="bt-step-art" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M8 29h28" opacity=".45"/>' +
+      '<path d="M11 29a11 11 0 0 1 22 0" stroke-dasharray="2.5 3.5" opacity=".75"/>' +
+      '<g class="bt-float-soft"><circle cx="22" cy="18" r="3.6" fill="currentColor" fill-opacity=".22"/><path d="M22 10.5v2M15.8 13.5l1.4 1.4M28.2 13.5l-1.4 1.4" opacity=".8"/></g>' +
+      '<circle cx="22" cy="29" r="1.8" fill="currentColor" stroke="none"/>' +
+    '</svg>'
+  ];
+
+  var HOME_CMD_SVGS = {
+    radio: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">' +
+      '<rect class="bt-eq-1" x="3.5" y="5" width="2" height="9" rx="1" fill="currentColor" stroke="none"/>' +
+      '<rect class="bt-eq-2" x="8" y="3" width="2" height="11" rx="1" fill="currentColor" stroke="none"/>' +
+      '<rect class="bt-eq-3" x="12.5" y="6" width="2" height="8" rx="1" fill="currentColor" stroke="none"/>' +
+    '</svg>',
+    coran: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M2.5 4.8c2-.7 4.5-.5 6.5.9 2-1.4 4.5-1.6 6.5-.9v8.8c-2-.7-4.5-.5-6.5.9-2-1.4-4.5-1.6-6.5-.9V4.8z"/>' +
+      '<path d="M9 5.7v8.8" opacity=".65"/>' +
+      '<circle class="bt-pulse-soft" cx="9" cy="2.6" r="1.1" fill="currentColor" stroke="none"/>' +
+    '</svg>',
+    salat: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="9" cy="9" r="6.5" opacity=".55"/>' +
+      '<g class="bt-spin-slow"><polygon points="9,4.2 10.6,9 9,13.8 7.4,9" fill="currentColor" fill-opacity=".28"/></g>' +
+      '<circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/>' +
+    '</svg>',
+    star: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<g class="bt-pulse-soft"><rect x="5" y="5" width="8" height="8" rx="1" opacity=".75"/><rect x="5" y="5" width="8" height="8" rx="1" transform="rotate(45 9 9)"/></g>' +
+      '<circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/>' +
+    '</svg>',
+    dua: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path class="bt-float-soft" d="M12.8 11.4A5.4 5.4 0 0 1 6.6 5.2a5.5 5.5 0 1 0 6.2 6.2z" fill="currentColor" fill-opacity=".16"/>' +
+      '<circle class="bt-pulse-soft" cx="13.2" cy="4.6" r="1.1" fill="currentColor" stroke="none"/>' +
+    '</svg>',
+    jeu: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path class="bt-pulse-soft" d="M9 2.4l1.7 4.2 4.3.4-3.3 2.8 1 4.2L9 11.8 5.3 14l1-4.2L3 7l4.3-.4L9 2.4z" fill="currentColor" fill-opacity=".18"/>' +
+    '</svg>',
+    spark: '<svg class="bt-cmd-ico" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="9" cy="9" r="5.5" opacity=".45"/>' +
+      '<path class="bt-pulse-soft" d="M9 5.5v7M5.5 9h7"/>' +
+    '</svg>'
+  };
+
+  function pickCmdSvg(codeTxt) {
+    var s = (codeTxt || '').toLowerCase();
+    if (s.indexOf('/radio') === 0) return HOME_CMD_SVGS.radio;
+    if (s.indexOf('/coran') === 0) return HOME_CMD_SVGS.coran;
+    if (s.indexOf('/salat') === 0) return HOME_CMD_SVGS.salat;
+    if (s.indexOf('/hadith') === 0) return HOME_CMD_SVGS.star;
+    if (s.indexOf('/dua') === 0) return HOME_CMD_SVGS.dua;
+    if (s.indexOf('/jeu') === 0) return HOME_CMD_SVGS.jeu;
+    return HOME_CMD_SVGS.spark;
+  }
+
+  function animateCounter(el, target) {
+    if (!el || isNaN(target) || target <= 0) return;
+    if (reduce) {
+      el.textContent = target.toLocaleString('fr-FR');
+      return;
+    }
+    var from = Math.max(0, Math.round(target * 0.45));
+    var dur = 900;
+    var start = performance.now();
+    el.__btAnimVal = target;
+    function tick(now) {
+      if (el.__btAnimVal !== target) return;
+      var p = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 4);
+      var val = Math.round(from + (target - from) * eased);
+      el.textContent = val.toLocaleString('fr-FR');
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = target.toLocaleString('fr-FR');
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function initHomeCounters() {
+    var stats = document.querySelectorAll('[data-stat]');
+    if (!stats.length) return;
+    stats.forEach(function (el) {
+      if (el.__btCounterInit) return;
+      el.__btCounterInit = 1;
+      var parseVal = function () {
+        var raw = (el.textContent || '').replace(/[^\d]/g, '');
+        return raw ? parseInt(raw, 10) : NaN;
+      };
+      var trigger = function () {
+        if (el.__btCounted) return;
+        var n = parseVal();
+        if (!isNaN(n) && n > 0) {
+          el.__btCounted = 1;
+          animateCounter(el, n);
+        }
+      };
+      if (reduce || !('IntersectionObserver' in window)) {
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) {
+          io.disconnect();
+          trigger();
+        }
+      }, { threshold: 0.25 });
+      io.observe(el);
+    });
+  }
+
+  function initHomeReveals() {
+    var items = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+    if (!items.length) return;
+    if (reduce || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    /* Immediately reveal elements already inside the initial viewport */
+    var vh = window.innerHeight || 800;
+    items.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.96) {
+        el.classList.add('in');
+      }
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        var delay = Math.min(360, parseInt(el.getAttribute('data-d') || '0', 10) || 0);
+        io.unobserve(el);
+        if (delay > 0) {
+          setTimeout(function () { el.classList.add('in'); }, Math.round(delay * 0.55));
+        } else {
+          el.classList.add('in');
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+
+    items.forEach(function (el) {
+      if (!el.classList.contains('in')) io.observe(el);
+    });
+  }
+
+  function initHomeLiving() {
+    if (!isHomepage()) return;
+    document.body.classList.add('bt-home');
+
+    /* Step cards living SVG emblems */
+    var steps = document.querySelectorAll('.start3 .st3');
+    steps.forEach(function (card, idx) {
+      if (card.querySelector('.bt-step-art')) return;
+      var svg = HOME_STEP_SVGS[idx % HOME_STEP_SVGS.length];
+      if (svg) card.insertAdjacentHTML('beforeend', svg);
+    });
+
+    /* Command cards crisp living SVG micro-icons */
+    document.querySelectorAll('.cmds .cmd').forEach(function (card) {
+      if (card.querySelector('.bt-cmd-ico')) return;
+      var codeEl = card.querySelector('code');
+      var holder = codeEl && codeEl.parentElement;
+      if (!holder) return;
+      holder.insertAdjacentHTML('afterbegin', pickCmdSvg(codeEl.textContent));
+    });
+
+    /* Subtle fine-pointer golden sheen on hover */
+    if (!reduce && finePointer) {
+      document.querySelectorAll('.start3 .st3, .cmds .cmd').forEach(function (card) {
+        if (card.__btSheen) return;
+        card.__btSheen = 1;
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          card.style.setProperty('--bt-mx', (e.clientX - r.left).toFixed(0) + 'px');
+          card.style.setProperty('--bt-my', (e.clientY - r.top).toFixed(0) + 'px');
+        }, { passive: true });
+      });
+    }
+
+    initHomeReveals();
+    initHomeCounters();
+  }
+
   function boot() {
     document.querySelectorAll('.pswitch, .bseg').forEach(initElasticSwitch);
     initSliders();
     upgradeRadioCardIcons();
     initMagneticButtons();
+    initHomeLiving();
   }
 
   initGuideOrigin();
