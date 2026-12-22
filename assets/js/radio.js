@@ -24,25 +24,29 @@ let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]')}catch(e){}
 const saveFav=()=>{try{localStorage.setItem(FAVK,JSON.stringify(FAV))}catch(e){}};
 
 /* ---------- visualiseur (inchangé visuellement, rattaché au canvas du #player) ---------- */
-const N=72;let amp=new Array(N).fill(.5),cv=null,ctx=null,W=0,H=0,dpr=devicePixelRatio||1,vizGen=0;
+const N=56;let amp=new Array(N).fill(.35),cv=null,ctx=null,W=0,H=0,dpr=devicePixelRatio||1,vizGen=0;
 function rs(){if(!cv)return;W=cv.offsetWidth;H=cv.offsetHeight;cv.width=W*dpr;cv.height=H*dpr;if(ctx)ctx.setTransform(dpr,0,0,dpr,0,0)}
-function noise(i,t){return .5+.5*(Math.sin(i*.55+t*.0031)*.45+Math.sin(i*1.37-t*.0047)*.3+Math.sin(i*.21+t*.0019)*.25)}
+function noise(i,t){return .5+.5*(Math.sin(i*.48+t*.0028)*.46+Math.sin(i*1.19-t*.0041)*.32+Math.sin(i*.19+t*.0017)*.22)}
 function draw(t){
  const P=document.getElementById('player');
  if(!cv||!ctx||!P||!cv.isConnected)return;
- const playing=!P.classList.contains('paused');level+=((playing?1:0)-level)*.06;
+ const playing=!P.classList.contains('paused');level+=((playing?1:0)-level)*.08;
  const live=P.dataset.mode==='live';ctx.clearRect(0,0,W,H);
  const bw=W/N;const light=document.documentElement.dataset.theme==='light';
  for(let i=0;i<N;i++){
-  const target=STATIC?noise(i,4000):noise(i,t)*(.55+.45*Math.random()*.5);
-  amp[i]+=(target-amp[i])*.25;
-  const h=Math.max(2,(amp[i]*vol*1.25*level+.04)*H*.92);
-  const x=i*bw+bw*.18,w=bw*.64,y=(H-h)/2;
-  const played=live?playing:(i/N<prog);
+  const u=i/(N-1),env=.55+.45*Math.sin(u*Math.PI);
+  const rest=.15+.19*Math.abs(Math.sin(i*.42+.7))*env;
+  const target=STATIC?noise(i,4000):noise(i,t)*(.62+.38*Math.sin(i*.9+t*.0023));
+  amp[i]+=(target-amp[i])*.22;
+  const activeH=(amp[i]*Math.max(.35,vol)*1.08*env+.08)*H*.86;
+  const h=Math.max(4,rest*H*(1-level)+activeH*level);
+  const x=i*bw+bw*.24,w=Math.max(2.5,bw*.52),y=(H-h)/2;
+  const played=live?playing:(i/N<=prog);
   const g=ctx.createLinearGradient(0,y,0,y+h);
-  if(played){g.addColorStop(0,'#F3DFA8');g.addColorStop(1,'#A8823C')}else{const c=light?'rgba(11,30,54,.22)':'rgba(232,238,242,.25)';g.addColorStop(0,c);g.addColorStop(1,c)}
+  if(played){g.addColorStop(0,'#F6E3B0');g.addColorStop(.52,'#D4B06A');g.addColorStop(1,'#9F7832')}
+  else{const c1=light?'rgba(15,42,74,.20)':'rgba(195,214,236,.24)',c2=light?'rgba(15,42,74,.10)':'rgba(195,214,236,.12)';g.addColorStop(0,c1);g.addColorStop(1,c2)}
   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,w/2):ctx.rect(x,y,w,h);ctx.fill()}
- if(!live){const px=prog*W;ctx.fillStyle='#F3DFA8';ctx.fillRect(px-1,2,2,H-4)}
+ if(!live){const px=Math.max(5,Math.min(W-5,prog*W));ctx.save();ctx.shadowColor='rgba(212,176,106,.65)';ctx.shadowBlur=10;ctx.fillStyle='#F6E3B0';ctx.beginPath();ctx.roundRect?ctx.roundRect(px-1.5,H*.16,3,H*.68,1.5):ctx.rect(px-1.5,H*.16,3,H*.68);ctx.fill();ctx.beginPath();ctx.arc(px,H/2,5,0,Math.PI*2);ctx.fill();ctx.restore()}
 }
 function attachViz(){
  const P=document.getElementById('player');
@@ -229,7 +233,7 @@ function openSurahPicker(){
 const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,'');
 const roll=v=>'<span class="bt-roll"><span class="bt-roll-num">'+v+'</span></span>';
 let AYT=null,aytP=null,ayah={k:'',list:null,cur:0};
-function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261222f').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
+function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261222g').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
 function preSub(n,v){const so=SUR[n-1];return 'Sourate '+esc2(so?so.tr:'')+' '+n+' · '+(v?'Verset '+roll(v):'Préenregistré')}
 function loadAyat(s,n){const k=s.id+'|'+n;ayah={k,list:null,cur:0};
  aytMap().then(m=>{const rd=m[s.id];if(!rd||ayah.k!==k)return;return fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+n+'&read='+rd).then(r=>r.json()).then(a=>{

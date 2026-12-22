@@ -1,0 +1,997 @@
+/* ==========================================================================
+   BAYT AL-ILM بيت العلم — UI Modern & Motion Design Overhaul
+   Inspirations & principes appliqués :
+   - DhIl99Eze9O (@nelsonlouiis) : onglet glissant élastique (avant part en
+     premier, arrière rattrape), bouton magnétique, menu issu du clic
+   - DgQAhN2zILG (@matteocourquin) : pricing lisible, toggle animé, badge -30 %
+   - DgSkDf8OrLw (@matteocourquin) : 20 détails pro (ombres multicouches,
+     proportions boutons, gris bleutés, padding asymétrique, dark mode adouci)
+   - DhF7AsSBZu4 & DhDWNMxhwq4 (@matteocourquin) : Fitts mobile, seuil de
+     Doherty (< 0,4 s), hiérarchie claire
+   - DhGMGgit6br (@matteocourquin) : dégradés sans zone grise terne
+   ========================================================================== */
+
+:root {
+  --ui-spring: cubic-bezier(.22, 1, .36, 1);
+  --ui-snap: cubic-bezier(.34, 1.38, .64, 1);
+  --ui-fast: .18s;
+  --ui-med: .32s;
+  --ui-gold-hi: #F4DEAA;
+  --ui-gold-mid: #D4B06A;
+  --ui-gold-deep: #A67E38;
+  --ui-shadow-sm: 0 1px 2px rgba(4, 12, 24, .22), 0 4px 12px -4px rgba(4, 12, 24, .34);
+  --ui-shadow-md: 0 2px 6px rgba(4, 12, 24, .24), 0 12px 28px -10px rgba(4, 12, 24, .48);
+  --ui-shadow-gold: 0 2px 8px -2px rgba(201, 164, 92, .38), 0 12px 26px -10px rgba(201, 164, 92, .48);
+}
+
+[data-theme="light"] {
+  --ui-shadow-sm: 0 1px 2px rgba(11, 30, 54, .06), 0 4px 12px -4px rgba(11, 30, 54, .12);
+  --ui-shadow-md: 0 2px 6px rgba(11, 30, 54, .07), 0 14px 30px -12px rgba(11, 30, 54, .18);
+  --ui-shadow-gold: 0 2px 8px -2px rgba(166, 126, 56, .28), 0 10px 24px -10px rgba(166, 126, 56, .35);
+}
+
+/* --------------------------------------------------------------------------
+   1. GLOBAL BUTTONS — Refined sizing, layered shadows, tactile spring press
+   -------------------------------------------------------------------------- */
+html[data-theme] .btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -.006em;
+  line-height: 1;
+  transition:
+    transform var(--ui-fast) var(--ui-spring),
+    box-shadow var(--ui-med) var(--ui-spring),
+    background-color .22s ease,
+    border-color .22s ease,
+    color .22s ease;
+  will-change: transform;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-theme] .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg, transparent 22%, rgba(255, 255, 255, .18) 50%, transparent 78%);
+  transform: translateX(-130%);
+  transition: transform .65s var(--ui-spring);
+  pointer-events: none;
+}
+
+html[data-theme] .btn:hover::after {
+  transform: translateX(130%);
+}
+
+html[data-theme] .btn:hover {
+  transform: translateY(-1.5px);
+}
+
+html[data-theme] .btn:active {
+  transform: scale(.965) translateY(0) !important;
+  transition-duration: .1s;
+}
+
+html[data-theme] .btn-p,
+html[data-theme] .btn-gold {
+  background: linear-gradient(180deg, #DFBE7B 0%, #C9A45C 58%, #B89147 100%);
+  color: #0B1E36;
+  border: 1px solid rgba(255, 245, 220, .35);
+  box-shadow: var(--ui-shadow-gold), inset 0 1px 0 rgba(255, 250, 235, .42);
+}
+
+html[data-theme] .btn-p:hover,
+html[data-theme] .btn-gold:hover {
+  background: linear-gradient(180deg, #E8CA8C 0%, #D2AE67 58%, #C0994E 100%);
+  box-shadow: 0 4px 12px -2px rgba(201, 164, 92, .45), 0 16px 32px -12px rgba(201, 164, 92, .55), inset 0 1px 0 rgba(255, 252, 240, .55);
+}
+
+html[data-theme="light"] .btn-p {
+  background: linear-gradient(180deg, #16365E 0%, #0B1E36 100%);
+  color: #F4F7FC;
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+html[data-theme="light"] .btn-p:hover {
+  background: linear-gradient(180deg, #1E4474 0%, #102A4B 100%);
+}
+
+html[data-theme] .btn-g {
+  background: rgba(210, 226, 245, .055);
+  border: 1px solid rgba(210, 226, 245, .17);
+  color: var(--text);
+  box-shadow: var(--ui-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+html[data-theme] .btn-g:hover {
+  border-color: rgba(201, 164, 92, .58);
+  background: rgba(201, 164, 92, .09);
+  box-shadow: var(--ui-shadow-md), 0 0 0 1px rgba(201, 164, 92, .18);
+}
+
+html[data-theme="light"] .btn-g {
+  background: rgba(255, 255, 255, .78);
+  border-color: rgba(11, 30, 54, .16);
+  color: #0B1E36;
+  box-shadow: var(--ui-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+html[data-theme="light"] .btn-g:hover {
+  border-color: rgba(166, 126, 56, .6);
+  background: rgba(201, 164, 92, .12);
+}
+
+html[data-theme] .btn-sm {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 13.5px;
+  gap: 6px;
+}
+
+html[data-theme] .ibtn,
+html[data-theme] .pbtn {
+  transition: transform var(--ui-fast) var(--ui-spring), border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+
+html[data-theme] .ibtn:active,
+html[data-theme] .pbtn:active {
+  transform: scale(.94);
+}
+
+/* --------------------------------------------------------------------------
+   2. RADIO PLAYER (radio.html) — Modern glass/gold Play button, sleek
+      Prev/Next, custom thin animated Volume slider, modern Waveform container
+   -------------------------------------------------------------------------- */
+html[data-theme] #player.bigp {
+  border-radius: 26px;
+  border: 1px solid rgba(210, 226, 245, .16);
+  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .07);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+html[data-theme="light"] #player.bigp {
+  border-color: rgba(11, 30, 54, .13);
+  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+
+/* Waveform canvas container polish */
+html[data-theme] #player canvas.viz {
+  height: 82px;
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(8, 22, 42, .48) 0%, rgba(11, 30, 54, .28) 100%);
+  border: 1px solid rgba(210, 226, 245, .1);
+  box-shadow: inset 0 2px 8px rgba(4, 12, 24, .32);
+  cursor: pointer;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+html[data-theme] #player canvas.viz:hover {
+  border-color: rgba(201, 164, 92, .4);
+}
+
+html[data-theme="light"] #player canvas.viz {
+  background: linear-gradient(180deg, rgba(11, 30, 54, .055) 0%, rgba(11, 30, 54, .025) 100%);
+  border-color: rgba(11, 30, 54, .1);
+  box-shadow: inset 0 1px 5px rgba(11, 30, 54, .07);
+}
+
+html[data-theme] #player .ptime {
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  margin-top: 10px;
+}
+
+/* Controls bar */
+html[data-theme] .ctrl2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+/* Prev / Next / Fav minimal circular glass buttons */
+html[data-theme] .ctrl2 .cb:not(.pp) {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(210, 226, 245, .16);
+  background: rgba(210, 226, 245, .06);
+  color: var(--text);
+  box-shadow: var(--ui-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition:
+    transform var(--ui-fast) var(--ui-spring),
+    border-color .22s ease,
+    background-color .22s ease,
+    color .22s ease,
+    box-shadow .25s ease;
+}
+
+html[data-theme="light"] .ctrl2 .cb:not(.pp) {
+  background: rgba(255, 255, 255, .82);
+  border-color: rgba(11, 30, 54, .14);
+}
+
+html[data-theme] .ctrl2 .cb:not(.pp):hover {
+  transform: translateY(-2px);
+  border-color: rgba(201, 164, 92, .65);
+  background: rgba(201, 164, 92, .12);
+  color: var(--acc);
+  box-shadow: var(--ui-shadow-md), 0 0 0 3px rgba(201, 164, 92, .12);
+}
+
+html[data-theme] .ctrl2 .cb:not(.pp):active {
+  transform: scale(.91);
+}
+
+html[data-theme] .ctrl2 .cb:not(.pp) svg {
+  width: 18px;
+  height: 18px;
+  transition: transform .22s var(--ui-spring);
+}
+
+/* Sleek modern Play / Pause button — glass gold ring + spring press + gentle halo */
+html[data-theme] .ctrl2 .pp {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 246, 222, .48);
+  background:
+    radial-gradient(circle at 30% 24%, #F6E3B0 0%, #D4B06A 52%, #A67E38 100%);
+  color: #0B1E36;
+  box-shadow:
+    0 4px 12px -2px rgba(201, 164, 92, .45),
+    0 14px 30px -10px rgba(201, 164, 92, .55),
+    inset 0 1px 1px rgba(255, 252, 240, .65);
+  transition:
+    transform var(--ui-fast) var(--ui-snap),
+    box-shadow .28s var(--ui-spring),
+    filter .22s ease;
+}
+
+html[data-theme] .ctrl2 .pp:hover {
+  transform: scale(1.055);
+  box-shadow:
+    0 6px 16px -2px rgba(201, 164, 92, .52),
+    0 18px 36px -10px rgba(201, 164, 92, .65),
+    0 0 0 5px rgba(201, 164, 92, .14),
+    inset 0 1px 1px rgba(255, 252, 240, .75);
+}
+
+html[data-theme] .ctrl2 .pp:active {
+  transform: scale(.93) !important;
+  transition-duration: .1s;
+}
+
+html[data-theme] .ctrl2 .pp svg {
+  width: 22px;
+  height: 22px;
+  transition: transform .22s var(--ui-spring);
+}
+
+html[data-theme] .ctrl2 .pp .i-play {
+  transform: translateX(1.5px);
+}
+
+html[data-theme] .ctrl2 .pp::before,
+html[data-theme] .ctrl2 .pp::after {
+  inset: -7px;
+  border: 1.5px solid rgba(212, 176, 106, .48);
+  animation: btPulseRing 2.6s cubic-bezier(.16, 1, .3, 1) infinite;
+}
+
+html[data-theme] .ctrl2 .pp::after {
+  animation-delay: 1.3s;
+}
+
+@keyframes btPulseRing {
+  0% { transform: scale(.94); opacity: .75; }
+  100% { transform: scale(1.36); opacity: 0; }
+}
+
+/* Modern thin animated Volume slider */
+html[data-theme] .ctrl2 .vol {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(210, 226, 245, .055);
+  border: 1px solid rgba(210, 226, 245, .14);
+  margin-left: auto;
+  min-width: 158px;
+}
+
+html[data-theme="light"] .ctrl2 .vol {
+  background: rgba(255, 255, 255, .78);
+  border-color: rgba(11, 30, 54, .13);
+}
+
+html[data-theme] .ctrl2 .vol svg {
+  width: 17px;
+  height: 17px;
+  color: var(--acc);
+  flex: none;
+}
+
+html[data-theme] input[type="range"].vr,
+html[data-theme] .rd-ctl input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--ui-gold-hi) 0%,
+    var(--ui-gold-mid) var(--vol-pct, 72%),
+    rgba(210, 226, 245, .18) var(--vol-pct, 72%),
+    rgba(210, 226, 245, .18) 100%
+  );
+  outline: none;
+  cursor: pointer;
+  transition: height .18s var(--ui-spring);
+}
+
+html[data-theme="light"] input[type="range"].vr,
+html[data-theme="light"] .rd-ctl input[type="range"] {
+  background: linear-gradient(
+    90deg,
+    var(--ui-gold-mid) 0%,
+    var(--ui-gold-deep) var(--vol-pct, 72%),
+    rgba(11, 30, 54, .14) var(--vol-pct, 72%),
+    rgba(11, 30, 54, .14) 100%
+  );
+}
+
+html[data-theme] input[type="range"].vr::-webkit-slider-thumb,
+html[data-theme] .rd-ctl input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #F4DEAA;
+  border: 2px solid #0B1E36;
+  box-shadow: 0 0 0 2px rgba(201, 164, 92, .45), 0 3px 8px rgba(4, 12, 24, .45);
+  transition: transform .18s var(--ui-snap), box-shadow .2s ease;
+}
+
+html[data-theme] input[type="range"].vr:hover::-webkit-slider-thumb,
+html[data-theme] input[type="range"].vr:active::-webkit-slider-thumb,
+html[data-theme] .rd-ctl input[type="range"]:hover::-webkit-slider-thumb,
+html[data-theme] .rd-ctl input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.26);
+  box-shadow: 0 0 0 5px rgba(201, 164, 92, .25), 0 4px 12px rgba(4, 12, 24, .5);
+}
+
+html[data-theme] input[type="range"].vr::-moz-range-thumb,
+html[data-theme] .rd-ctl input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #F4DEAA;
+  border: 2px solid #0B1E36;
+  box-shadow: 0 0 0 2px rgba(201, 164, 92, .45), 0 3px 8px rgba(4, 12, 24, .45);
+  transition: transform .18s var(--ui-snap), box-shadow .2s ease;
+}
+
+/* --------------------------------------------------------------------------
+   2b. FLOATING RADIO BAR (#bt-dock) — Sleek glass pill + close × styling
+   -------------------------------------------------------------------------- */
+html[data-theme] #bt-dock .player.big {
+  background: rgba(11, 30, 54, .82) !important;
+  backdrop-filter: blur(20px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.45) !important;
+  border: 1px solid rgba(201, 164, 92, .32) !important;
+  box-shadow:
+    0 2px 8px rgba(4, 12, 24, .32),
+    0 18px 42px -12px rgba(4, 12, 24, .75),
+    inset 0 1px 0 rgba(255, 255, 255, .1) !important;
+  padding: 9px 14px 9px 10px !important;
+  transition: transform .32s var(--ui-spring), border-color .22s ease, box-shadow .25s ease;
+}
+
+html[data-theme="light"] #bt-dock .player.big {
+  background: rgba(250, 252, 255, .88) !important;
+  border-color: rgba(11, 30, 54, .16) !important;
+  box-shadow:
+    0 2px 8px rgba(11, 30, 54, .08),
+    0 16px 36px -12px rgba(11, 30, 54, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .95) !important;
+}
+
+html[data-theme] #bt-dock .player.big .pp {
+  width: 40px !important;
+  height: 40px !important;
+  background: linear-gradient(180deg, #F0D69A 0%, #C9A45C 100%) !important;
+  border: 1px solid rgba(255, 248, 228, .48);
+  box-shadow: var(--ui-shadow-gold) !important;
+  transition: transform var(--ui-fast) var(--ui-snap);
+}
+
+html[data-theme] #bt-dock .player.big .pp:active {
+  transform: scale(.91);
+}
+
+/* Subtle close × button styling if/when Dév renders it inside #bt-dock */
+html[data-theme] #bt-dock .bt-dock-close,
+html[data-theme] #bt-dock .dock-close,
+html[data-theme] #bt-dock .close,
+html[data-theme] #bt-dock button[data-close],
+html[data-theme] #bt-dock button[aria-label*="Fermer"],
+html[data-theme] #bt-dock button[aria-label*="fermer"] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(210, 226, 245, .14);
+  background: rgba(210, 226, 245, .07);
+  color: var(--muted);
+  display: inline-grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: transform var(--ui-fast) var(--ui-spring), background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+html[data-theme] #bt-dock .bt-dock-close:hover,
+html[data-theme] #bt-dock .dock-close:hover,
+html[data-theme] #bt-dock .close:hover,
+html[data-theme] #bt-dock button[data-close]:hover,
+html[data-theme] #bt-dock button[aria-label*="Fermer"]:hover,
+html[data-theme] #bt-dock button[aria-label*="fermer"]:hover {
+  background: rgba(201, 164, 92, .16);
+  border-color: rgba(201, 164, 92, .45);
+  color: var(--text);
+  transform: scale(1.06);
+}
+
+html[data-theme] #bt-dock .bt-dock-close:active,
+html[data-theme] #bt-dock .dock-close:active,
+html[data-theme] #bt-dock .close:active,
+html[data-theme] #bt-dock button[data-close]:active {
+  transform: scale(.9);
+}
+
+html[data-theme] body:has(#bt-dock.on) {
+  padding-bottom: 96px;
+}
+
+/* --------------------------------------------------------------------------
+   3. DISCORD RADIO CARD ICONS (admin.html / dashboard.html) — Crisp SVG
+   -------------------------------------------------------------------------- */
+html[data-theme] .hist .h .cv {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, rgba(201, 164, 92, .16), rgba(30, 63, 110, .28));
+  border: 1px solid rgba(201, 164, 92, .28);
+  color: var(--acc);
+  flex: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  transition: border-color .22s ease, transform .22s var(--ui-spring);
+}
+
+html[data-theme="light"] .hist .h .cv {
+  background: linear-gradient(145deg, rgba(201, 164, 92, .16), rgba(11, 30, 54, .05));
+  border-color: rgba(166, 126, 56, .3);
+  color: #9A732C;
+}
+
+html[data-theme] .hist .h .cv svg.bt-ui-ico {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   4. PRICING TOGGLE (Mensuel / Annuel -30 % / À vie) — Elastic sliding pill
+      DhIl99Eze9O #4 (leading edge starts first, trailing edge catches up)
+      + DgQAhN2zILG pricing clarity & savings badge
+   -------------------------------------------------------------------------- */
+html[data-theme] .pswitch,
+html[data-theme] .bseg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(210, 226, 245, .16);
+  background: rgba(8, 22, 42, .56);
+  box-shadow: inset 0 2px 6px rgba(4, 12, 24, .36), 0 1px 0 rgba(255, 255, 255, .06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  isolation: isolate;
+}
+
+html[data-theme] .pswitch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 22px;
+}
+
+html[data-theme="light"] .pswitch,
+html[data-theme="light"] .bseg {
+  background: rgba(11, 30, 54, .065);
+  border-color: rgba(11, 30, 54, .12);
+  box-shadow: inset 0 1px 4px rgba(11, 30, 54, .08);
+}
+
+html[data-theme] .pswitch .pswitch-glider,
+html[data-theme] .bseg .pswitch-glider { border-radius: 999px;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: 36px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #E8CA8C 0%, #C9A45C 58%, #B68F45 100%);
+  border: 1px solid rgba(255, 248, 228, .48);
+  box-shadow:
+    0 2px 8px -2px rgba(201, 164, 92, .45),
+    0 8px 18px -6px rgba(4, 12, 24, .42),
+    inset 0 1px 0 rgba(255, 252, 240, .55);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+html[data-theme="light"] .pswitch .pswitch-glider,
+html[data-theme="light"] .bseg .pswitch-glider {
+  background: linear-gradient(180deg, #16365E 0%, #0B1E36 100%);
+  border-color: rgba(255, 255, 255, .15);
+  box-shadow: 0 3px 10px -2px rgba(11, 30, 54, .32), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+html[data-theme] .pswitch.has-glider .pswitch-glider,
+html[data-theme] .bseg.has-glider .pswitch-glider {
+  opacity: 1;
+}
+
+html[data-theme] .pswitch button,
+html[data-theme] .bseg .bchip {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent !important;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 9px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .24s ease, transform .14s var(--ui-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-theme] .pswitch button:hover,
+html[data-theme] .bseg .bchip:hover {
+  color: var(--text);
+}
+
+html[data-theme] .pswitch button:active,
+html[data-theme] .bseg .bchip:active {
+  transform: scale(.96);
+}
+
+html[data-theme] .pswitch button.on,
+html[data-theme] .bseg .bchip.on {
+  color: #0B1E36 !important;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .pswitch button.on,
+html[data-theme="light"] .bseg .bchip.on {
+  color: #F4F7FC !important;
+}
+
+/* Refined -30 % pill badge inside Annuel tab */
+html[data-theme] .pswitch .bt-save-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.2;
+  background: rgba(201, 164, 92, .2);
+  color: var(--ui-gold-hi);
+  border: 1px solid rgba(201, 164, 92, .38);
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+}
+
+html[data-theme] .pswitch button.on .bt-save-tag {
+  background: rgba(11, 30, 54, .18);
+  color: #0B1E36;
+  border-color: rgba(11, 30, 54, .24);
+}
+
+html[data-theme="light"] .pswitch .bt-save-tag {
+  background: rgba(166, 126, 56, .16);
+  color: #8A6420;
+  border-color: rgba(166, 126, 56, .32);
+}
+
+html[data-theme="light"] .pswitch button.on .bt-save-tag {
+  background: rgba(201, 164, 92, .28);
+  color: #F4DEAA;
+  border-color: rgba(201, 164, 92, .45);
+}
+
+/* Price number pop transition on offer switch */
+html[data-theme] #pay-total,
+html[data-theme] .pline.tot b {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  transition: transform .28s var(--ui-spring), opacity .22s ease, filter .22s ease;
+}
+
+html[data-theme] .bt-price-pop {
+  animation: btPricePop .34s var(--ui-spring);
+}
+
+@keyframes btPricePop {
+  0% { opacity: .35; transform: translateY(6px) scale(.96); filter: blur(3px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* --------------------------------------------------------------------------
+   5. MINI-WIDGETS (widget-radio, widget-horaires, widget-qibla, widgets.html)
+   -------------------------------------------------------------------------- */
+html[data-theme] .wg {
+  border-radius: 24px;
+  border: 1px solid rgba(210, 226, 245, .15);
+  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+html[data-theme="light"] .wg {
+  border-color: rgba(11, 30, 54, .12);
+  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+
+/* Fix awkward date/city truncation in widget headers */
+html[data-theme] .wg-hd {
+  align-items: center;
+  gap: 10px;
+}
+
+html[data-theme] .wg-hd .tt {
+  min-width: 0;
+  flex: 1;
+}
+
+html[data-theme] .wg-hd .tt b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+
+html[data-theme] .wg-hd .tt span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+html[data-theme] .wg-btn {
+  height: 36px;
+  padding: 0 15px;
+  font-size: 13px;
+  transition: transform var(--ui-fast) var(--ui-spring), border-color .2s ease, background-color .2s ease;
+}
+
+html[data-theme] .wg-btn:active,
+html[data-theme] .wg-ic:active {
+  transform: scale(.93);
+}
+
+/* Radio widget */
+html[data-theme] .rd-play {
+  width: 58px;
+  height: 58px;
+  background: radial-gradient(circle at 30% 25%, #F6E3B0 0%, #D4B06A 55%, #A67E38 100%);
+  color: #0B1E36;
+  border: 1.5px solid rgba(255, 248, 228, .48);
+  box-shadow: var(--ui-shadow-gold), inset 0 1px 1px rgba(255, 252, 240, .65);
+  transition: transform var(--ui-fast) var(--ui-snap), box-shadow .25s ease;
+}
+
+html[data-theme] .rd-play:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px -4px rgba(201, 164, 92, .6), 0 0 0 4px rgba(201, 164, 92, .16);
+}
+
+html[data-theme] .rd-play:active {
+  transform: scale(.92);
+}
+
+html[data-theme] .rd-wave {
+  gap: 3.5px;
+  height: 26px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(8, 22, 42, .36);
+  border: 1px solid rgba(210, 226, 245, .09);
+}
+
+html[data-theme="light"] .rd-wave {
+  background: rgba(11, 30, 54, .045);
+  border-color: rgba(11, 30, 54, .08);
+}
+
+html[data-theme] .rd-wave i {
+  border-radius: 999px;
+  background: rgba(210, 226, 245, .24);
+  height: 26%;
+  transition: height .28s var(--ui-spring), background .25s ease;
+}
+
+html[data-theme="light"] .rd-wave i {
+  background: rgba(11, 30, 54, .16);
+}
+
+html[data-theme] .on .rd-wave i {
+  background: linear-gradient(180deg, #F4DEAA 0%, #C9A45C 70%, #A67E38 100%);
+  animation: btEqWave 1.05s cubic-bezier(.45, .05, .55, .95) infinite alternate;
+}
+
+html[data-theme] .on .rd-wave i:nth-child(3n+1) { animation-duration: .82s; animation-delay: -.2s; }
+html[data-theme] .on .rd-wave i:nth-child(3n+2) { animation-duration: 1.18s; animation-delay: -.55s; }
+html[data-theme] .on .rd-wave i:nth-child(4n)   { animation-duration: .94s; animation-delay: -.38s; }
+
+@keyframes btEqWave {
+  0% { height: 18%; opacity: .72; }
+  100% { height: 100%; opacity: 1; }
+}
+
+/* Horaires widget */
+html[data-theme] .hz-ring .fg {
+  filter: drop-shadow(0 0 6px rgba(201, 164, 92, .45));
+}
+
+html[data-theme] .hz-cd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+html[data-theme] .hz-list li {
+  border-radius: 14px;
+  padding: 9px 4px;
+  border-color: rgba(210, 226, 245, .12);
+  background: rgba(210, 226, 245, .04);
+  transition: transform .22s var(--ui-spring), border-color .22s ease, background-color .22s ease;
+}
+
+html[data-theme="light"] .hz-list li {
+  border-color: rgba(11, 30, 54, .1);
+  background: rgba(11, 30, 54, .03);
+}
+
+html[data-theme] .hz-list li .t {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+html[data-theme] .hz-list li.now {
+  background: linear-gradient(180deg, rgba(201, 164, 92, .16) 0%, rgba(201, 164, 92, .06) 100%);
+  border-color: rgba(201, 164, 92, .65);
+  box-shadow: 0 0 0 1px rgba(201, 164, 92, .25), 0 8px 20px -10px rgba(201, 164, 92, .5);
+}
+
+/* Qibla widget */
+html[data-theme] .qb-dial {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(201, 164, 92, .09), rgba(8, 22, 42, .32) 68%, transparent 100%);
+  box-shadow: inset 0 0 0 1px rgba(210, 226, 245, .1), 0 14px 32px -18px rgba(4, 12, 24, .65);
+}
+
+html[data-theme="light"] .qb-dial {
+  background: radial-gradient(circle at 50% 42%, rgba(201, 164, 92, .11), rgba(11, 30, 54, .03) 68%, transparent 100%);
+  box-shadow: inset 0 0 0 1px rgba(11, 30, 54, .09), 0 10px 24px -14px rgba(11, 30, 54, .18);
+}
+
+html[data-theme] .qb-stats {
+  gap: 8px;
+}
+
+html[data-theme] .qb-stats div {
+  border-radius: 14px;
+  padding: 10px 8px;
+  border-color: rgba(210, 226, 245, .13);
+  background: rgba(210, 226, 245, .045);
+}
+
+html[data-theme="light"] .qb-stats div {
+  border-color: rgba(11, 30, 54, .1);
+  background: rgba(11, 30, 54, .03);
+}
+
+html[data-theme] .qb-stats b {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(14px, 4vw, 17px);
+}
+
+/* --------------------------------------------------------------------------
+   6. DISCORD & TELEGRAM CHAT SIMULATORS (bot-discord.html, bot-telegram.html)
+   -------------------------------------------------------------------------- */
+html[data-theme] .dc {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 4px 14px rgba(4, 10, 20, .35), 0 28px 60px -24px rgba(4, 10, 20, .75);
+  overflow: hidden;
+}
+
+html[data-theme] .dc .rail {
+  background: #1b1d21;
+  border-right: 1px solid rgba(255, 255, 255, .05);
+}
+
+html[data-theme] .dc .chan {
+  background: #26282d;
+  border-right: 1px solid rgba(255, 255, 255, .05);
+}
+
+html[data-theme] .dc .main {
+  background: #2f3137;
+  padding: 18px 22px;
+  gap: 12px;
+  min-width: 0;
+}
+
+html[data-theme] .dc .main .hdr {
+  font-size: 14.5px;
+  letter-spacing: -.005em;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+html[data-theme] .dc .emb,
+html[data-theme] .dc .embed {
+  border-radius: 10px;
+  background: rgba(34, 36, 41, .92);
+  border-left: 3.5px solid #C9A45C;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .24);
+  padding: 12px 14px;
+}
+
+html[data-theme] .tg,
+html[data-theme] .tgchat {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 4px 14px rgba(4, 10, 20, .35), 0 28px 60px -24px rgba(4, 10, 20, .75);
+  overflow: hidden;
+}
+
+html[data-theme] .tg .side {
+  background: #111b27;
+  border-right: 1px solid rgba(255, 255, 255, .06);
+}
+
+html[data-theme] .tg .main,
+html[data-theme] .tgchat {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(38, 165, 228, .12), transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(201, 164, 92, .08), transparent 48%),
+    #0e1621;
+  padding: 18px 20px;
+  min-width: 0;
+}
+
+html[data-theme] .tgchat .me,
+html[data-theme] .tg .me {
+  background: linear-gradient(135deg, #2d5c88 0%, #23496e 100%);
+  border: 1px solid rgba(120, 195, 255, .18);
+  border-radius: 16px 16px 4px 16px;
+  padding: 9px 14px;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .38);
+  max-width: 85%;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme] .tgchat .bot,
+html[data-theme] .tg .bot {
+  background: rgba(24, 37, 51, .92);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 16px 16px 16px 4px;
+  padding: 11px 14px;
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .42);
+  max-width: 90%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  html[data-theme] .dc {
+    grid-template-columns: 1fr !important;
+  }
+  html[data-theme] .dc .rail,
+  html[data-theme] .dc .chan {
+    display: none !important;
+  }
+  html[data-theme] .dc .main {
+    padding: 14px 14px 18px;
+  }
+  html[data-theme] .tg {
+    grid-template-columns: 1fr !important;
+  }
+  html[data-theme] .tg .side {
+    display: none !important;
+  }
+  html[data-theme] .tg .main,
+  html[data-theme] .tgchat {
+    padding: 14px 14px 18px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. MOBILE & RESPONSIVE OVERHAUL (768px & 390px)
+   - Guides modal/drawer (bot-discord, bot-telegram)
+   - Contact page compact layout
+   - API page zero horizontal overflow + clean mobile background
+   - Footer & floating radio bar safe clearance
+   -------------------------------------------------------------------------- */
+
+/* Guides sheet origin-aware animation (DhIl99Eze9O #7) */
+html[data-theme] .gd-sheet {
+  transform-origin: var(--gd-ox, 50%) var(--gd-oy, 50%);
+  transition: transform .36s var(--ui-spring), opacity .28s ease;
+  box-shadow: 0 8px 24px rgba(4, 12, 24, .4), 0 36px 80px -24px rgba(4, 12, 24, .82);
+}
+
+html[data-theme] .gd-ov:not(.on) .gd-sheet {
+  transform: scale(.94) translateY(14px);
+  opacity: 0;
+}
+
+@media (max-width: 760px) {
+  /* Guides modal/drawer mobile polish */
+  html[data-theme] .gd-ov {
+    padding: 10px 8px 0 !important;
+    align-items: flex-end !important;
+  }

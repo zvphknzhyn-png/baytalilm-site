@@ -91,3 +91,5 @@ else window.btSiteEnhance(document);
 (function(){const fix=()=>{if(!(window.CSS&&CSS.supports('overflow','clip')))return;document.querySelectorAll('body *').forEach(e=>{const s=getComputedStyle(e);if(s.overflowX==='hidden'&&s.overflowY==='hidden'&&e!==document.body){e.style.overflow='clip';if(e.scrollTop)e.scrollTop=0;if(e.scrollLeft)e.scrollLeft=0}})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(fix,60));else setTimeout(fix,60);
  addEventListener('hashchange',()=>document.querySelectorAll('section,footer,.card,.main').forEach(e=>{if(e.scrollTop)e.scrollTop=0}));})();
+
+;(function(){if(window.__btUiMotionLoader)return;window.__btUiMotionLoader=1;var cs=document.currentScript,q=(cs&&cs.src&&cs.src.indexOf('?')>-1)?cs.src.slice(cs.src.indexOf('?')):'';var s=document.createElement('script');s.src='assets/js/ui-motion.js'+q;s.defer=true;(document.head||document.documentElement).appendChild(s);})();
