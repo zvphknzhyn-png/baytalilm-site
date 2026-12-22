@@ -19,7 +19,7 @@ function mdInline(s){
  s=s.replace(/`([^`\n]+)`/g,'<code>$1</code>');
  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/__([^_]+)__/g,'<u>$1</u>');
  s=s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1<i>$2</i>');
- return s.replace(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200c\s«»ﷻﷺ()]*)/g,'<span class="arx">$1</span>')}
+ return s.replace(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200c\s«»ﷻﷺ()]*)/g,'<span class="arx" lang="ar" dir="rtl">$1</span>')}
 function md(src){
  const out=[];const parts=String(src).split(/```/);
  parts.forEach((p,i)=>{
@@ -37,7 +37,7 @@ function tg(html){
  s=s.replace(/<(\/?)(b|i|pre|blockquote|code|u)>/g,'\u0001$1$2\u0002');
  s=s.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\u0001/g,'<').replace(/\u0002/g,'>');
  s=s.replace(/(^|[\s>])(\/[a-zA-Zéè_]+)/g,'$1<span class="cmdl">$2</span>');
- s=s.replace(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200c\s«»ﷻﷺ]*)/g,'<span class="arx">$1</span>');
+ s=s.replace(/([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200c\s«»ﷻﷺ]*)/g,'<span class="arx" lang="ar" dir="rtl">$1</span>');
  return s.replace(/\n/g,'<br>').replace(/<br>(<\/?(blockquote|pre)>)/g,'$1').replace(/(<\/(blockquote|pre)>)<br>/g,'$1')}
 const HM=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const T=()=>kind==='discord'?'Aujourd’hui à '+HM():HM();
@@ -59,7 +59,7 @@ fetch('assets/data-commandes-bots.json?v=20261222g').then(r=>r.json()).then(D=>{
   (isD?'<div class="sim-typ" aria-hidden="true"></div>':'')+'</div>';
  const cmds=root.querySelector('.sim-cmds'),bar=root.querySelector('.sim-bar'),body=root.querySelector('.sim-body'),form=root.querySelector('.sim-in'),inp=form.querySelector('input'),ac=root.querySelector('.sim-ac'),typ=root.querySelector('.sim-typ');
  bar.innerHTML=isD?'<span class="hash">#</span><b>commandes</b><span class="sep"></span><span class="topic">Essayez les commandes de BAYT AL-ILM</span>'
-  :LOGO+'<div><b>BAYT AL-ILM <span class="ar">بيت العلم</span></b><small class="st">bot</small></div>';
+  :LOGO+'<div><b>BAYT AL-ILM <span class="ar" lang="ar" dir="rtl">بيت العلم</span></b><small class="st">bot</small></div>';
  body.innerHTML=isD?'<div class="sim-wel"><div class="wh">#</div><b>Bienvenue dans #commandes !</b><span>Tapez <code>/</code> ou choisissez une commande ci-dessus.</span></div>':'<div class="sim-day"><span>Aujourd’hui</span></div>';
  cmds.innerHTML=list.map((c,i)=>'<button type="button" class="sc'+(prem(c)?' pm':'')+'" data-i="'+i+'" title="'+esc(short(c))+'"><code>'+esc(key(c))+'</code>'+(prem(c)?'<span class="pb">'+LOCK+'</span>':'')+'</button>').join('');
  let tms=[],busy=false,acSel=-1,acItems=[];
@@ -79,7 +79,7 @@ fetch('assets/data-commandes-bots.json?v=20261222g').then(r=>r.json()).then(D=>{
  function buttons(c){const b=c.boutons||[];if(!b.length)return'';
   return isD?'<div class="dbt">'+b.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'<div class="kb">'+b.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'}
  function botDiscord(c,used){
-  const e=c?ex(c):null;let h='<div class="msg bot in"><div class="ireply"><span class="av u mini">V</span><b>Vous</b> a utilisé <code>'+esc(used)+'</code></div><div class="mrow">'+LOGO+'<div class="mc"><div class="mh"><b class="bn">BAYT AL-ILM <span class="ar">بيت العلم</span></b><span class="app">✓ APP</span><time>'+T()+'</time></div>';
+  const e=c?ex(c):null;let h='<div class="msg bot in"><div class="ireply"><span class="av u mini">V</span><b>Vous</b> a utilisé <code>'+esc(used)+'</code></div><div class="mrow">'+LOGO+'<div class="mc"><div class="mh"><b class="bn">BAYT AL-ILM <span class="ar" lang="ar" dir="rtl">بيت العلم</span></b><span class="app">✓ APP</span><time>'+T()+'</time></div>';
   if(!c)h+='<div class="eph"><div class="txt">❓ Commande inconnue. Tapez <code>/</code> pour voir la liste des commandes.</div><div class="sub">👁 Seul·e vous pouvez voir ceci</div></div>';
   else if(!e)h+='<div class="eph"><div class="txt">✅ C’est fait : cette commande agit dans le salon vocal du serveur.</div><div class="sub">👁 Seul·e vous pouvez voir ceci</div></div>';
   else if(e.type==='message')h+='<div class="txt">'+md(e.markdown)+'</div>';

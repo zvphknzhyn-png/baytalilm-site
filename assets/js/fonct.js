@@ -28,9 +28,9 @@ if(pageOf()==='abonnements'){
 (function(){
  const ANS={
   'radio':'L’offre gratuite donne accès à <mp> radios en direct en message privé, à écouter seul ou avec la communauté dans le salon Quran Radio. Premium débloque toutes les stations de la radio Coran, en direct et préenregistrées.',
-  'bots':'Chaque formule indique ce qu’elle inclut dans sa liste (Discord et Telegram). Pour savoir ce qui est activé sur un bot précis, écris-nous depuis la page Contact : nous te répondons avec le détail pour ton cas.',
+  'bots':'Chaque formule indique ce qu’elle inclut dans sa liste (Discord et Telegram). Pour savoir ce qui est activé sur un bot précis, écrivez-nous depuis la page Contact : nous vous répondons avec le détail pour votre cas.',
   'vie':'L’accès à vie se règle une seule fois, sans renouvellement. Il inclut la radio Coran 24h/24, l’usage illimité, 15 000 tokens API offerts, l’accès à la banque d’images, le support prioritaire à vie et l’accès bêta aux nouvelles fonctions.',
-  'resilier':'L’offre mensuelle est sans engagement et résiliable à tout moment. Pour changer d’offre ou résilier, écris-nous depuis la page Contact et nous nous en occupons.'};
+  'resilier':'L’offre mensuelle est sans engagement et résiliable à tout moment. Pour changer d’offre ou résilier, écrivez-nous depuis la page Contact et nous nous en occupons.'};
  const keyOf=t=>/radio avec l’offre gratuite/i.test(t)?'radio':/3 bots|bots Discord et Telegram/i.test(t)?'bots':/accès à vie/i.test(t)?'vie':/changer d’offre|résilier/i.test(t)?'resilier':null;
  $$('.faq .q').forEach(q=>{if(q.dataset.btFaq==='1')return;q.dataset.btFaq='1';
   const sym=q.lastElementChild;let a=q.nextElementSibling&&q.nextElementSibling.classList.contains('a')?q.nextElementSibling:null;
@@ -56,7 +56,7 @@ if(pageOf()==='contact'){(function(){
  const want=(new URLSearchParams(location.search).get('sujet')||'').toLowerCase();const map={bot:0,abonnement:1,signalement:2,partenariat:3,api:4,autre:4};if(map[want]!==undefined)sel.selectedIndex=map[want];
  $('.inp',sujetRow).replaceWith(sel);
  const nom=mk('input','Votre nom','inp fill');const mail=mk('input','vous@exemple.com','inp');mail.type='email';mail.autocomplete='email';nom.autocomplete='name';
- const msg=mk('textarea','Votre message…','inp fill');
+ const msg=mk('textarea','Votre message','inp fill');
  $('.inp',nomRow).replaceWith(nom);$('.inp',mailRow).replaceWith(mail);$('.inp',msgRow).replaceWith(msg);
  [nom,mail,msg,sel].forEach(i=>{i.addEventListener('focus',()=>i.classList.add('focus'));i.addEventListener('blur',()=>i.classList.remove('focus'))});
 
@@ -72,8 +72,8 @@ if(pageOf()==='contact'){(function(){
   let ok=document.querySelector('[data-contact-ok],#contact-ok,.contact-ok,.bt-contact-ok');
   if(ok){ok.hidden=false;ok.removeAttribute('hidden');requestAnimationFrame(()=>ok.classList.add('on','in','show'));try{ok.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
   else{ok=document.createElement('div');ok.setAttribute('role','status');ok.className='bt-contact-ok contact-ok';ok.style.marginTop='16px';
-   ok.innerHTML='<div class="bt-ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b style="display:block;font-size:17px">Message bien envoyé, merci !</b><span class="muted" style="font-size:14px">Nous vous répondons par e-mail sous 48 h.</span>';err.after(ok)}
-  msg.value='';btn.textContent='Message envoyé ✓';setTimeout(()=>{btn.textContent=label},6000)}
+   ok.innerHTML='<div class="bt-ok-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b style="display:block;font-size:17px">Message envoyé, merci.</b><span class="muted" style="font-size:14px">Nous vous répondons par e-mail sous 48 h.</span>';err.after(ok)}
+  msg.value='';btn.textContent='Message envoyé';setTimeout(()=>{btn.textContent=label},6000)}
  async function submit(){
   if(busy)return;err.textContent='';const m=mail.value.trim(),t=msg.value.trim(),n=nom.value.trim();
   if(n.length<2){err.textContent='Indiquez votre nom.';nom.focus();return}
@@ -93,7 +93,7 @@ if(pageOf()==='contact'){(function(){
 /* ===== Accueil : invocation du jour — pas de faux abonnement par e-mail ===== */
 if($('#duaday')){const f=$('#duaday form');on(f,'submit',()=>{const ok=$('#duaday .ok');if(!ok)return;
  const ep=CFG.CONTACT_ENDPOINT,em=$('input',f).value.trim();
- ok.innerHTML='Les e-mails automatiques ne sont pas encore activés. Pour recevoir l’invocation chaque jour, active les rappels dans le <a href="'+(CFG.TELEGRAM_BOT||'https://t.me/Mawjaassobot')+'" target="_blank" rel="noopener" style="text-decoration:underline">bot Telegram @Mawjaassobot</a>.'})}
+ ok.innerHTML='Les e-mails automatiques ne sont pas encore activés. Pour recevoir l’invocation chaque jour, activez les rappels dans le <a href="'+(CFG.TELEGRAM_BOT||'https://t.me/Mawjaassobot')+'" target="_blank" rel="noopener" style="text-decoration:underline">bot Telegram @Mawjaassobot</a>.'})}
 /* ===== Bot Discord : onglets « Les vrais messages du bot » ===== */
 if(pageOf()==='bot-discord'){
  const tabs=$$('.tabs-ds span'),grid=$('.dgrid2');

@@ -5,9 +5,9 @@
 <meta name="description" content="Mini-widget BAYT AL-ILM : prochaine prière, compte à rebours en direct et les 5 horaires du jour pour votre ville.">
 <meta name="theme-color" content="#0B1E36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bayt Al-Ilm">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261222h"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261222h">
-<link rel="stylesheet" href="assets/css/site.css?v=20261222h"><link rel="stylesheet" href="assets/css/widgets.css?v=20261222h">
-<script src="assets/js/widgets-common.js?v=20261222h"></script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png?v=20261222i"><link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png?v=20261222i">
+<link rel="stylesheet" href="assets/css/site.css?v=20261222i"><link rel="stylesheet" href="assets/css/widgets.css?v=20261222i">
+<script src="assets/js/widgets-common.js?v=20261222i"></script>
 <style>
 .hz-next{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--line)}
 .hz-ring{width:84px;height:84px;position:relative}.hz-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -29,16 +29,16 @@
 </style></head>
 <body class="wg-body">
 <main class="wg" aria-live="polite">
- <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261222h" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b id="city">Paris</b><span id="date">Horaires de prière</span></div>
+ <div class="wg-hd"><img src="assets/img/logo-128.png?v=20261222i" alt="Logo BAYT AL-ILM بيت العلم" width="30" height="30"><div class="tt"><b id="city">Paris</b><span id="date">Horaires de prière</span></div>
   <button class="wg-ic" type="button" id="cityBtn" aria-label="Changer de ville" title="Changer de ville"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
   <button class="wg-ic" type="button" onclick="WG.toggleTheme()" aria-label="Thème jour/nuit" title="Thème jour/nuit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
  <div class="hz-next">
-  <div class="hz-ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="rg" cx="40" cy="40" r="36" style="stroke-dashoffset:226"/></svg><span class="ar wg-ar" id="na">الفجر</span></div>
+  <div class="hz-ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="36"/><circle class="fg" id="rg" cx="40" cy="40" r="36" style="stroke-dashoffset:226"/></svg><span class="ar wg-ar" id="na" lang="ar" dir="rtl">الفجر</span></div>
   <div><div class="wg-lab">Prochaine prière</div><div class="hz-nm" id="nn">—</div><div class="hz-at" id="nt"></div><div class="hz-cd wg-mono" id="cd" aria-label="Compte à rebours">--:--:--</div></div>
  </div>
  <ul class="hz-list" id="list"></ul>
  <div class="hz-sun" id="sun"></div>
- <form class="wg-city" id="cityForm" hidden><input type="search" placeholder="Ville (ex. Lyon, Alger…)" aria-label="Ville" autocomplete="address-level2"><button class="wg-btn p" type="submit">OK</button><button class="wg-btn" type="button" data-geo aria-label="Utiliser ma position">📍</button><span class="wg-msg"></span></form>
+ <form class="wg-city" id="cityForm" hidden><input type="search" placeholder="Ville (ex. Lyon, Alger…)" aria-label="Ville" autocomplete="address-level2"><button class="wg-btn p" type="submit">Chercher</button><button class="wg-btn" type="button" data-geo aria-label="Utiliser ma position">📍</button><span class="wg-msg"></span></form>
  <div class="wg-ft"><span id="src">Méthode UOIF</span><a href="/prieres.html" target="_top">Ouvrir les horaires ↗</a></div>
 </main>
 <script>
@@ -53,7 +53,7 @@ const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
 const parts=tz=>{const f=FMT[tz]||(FMT[tz]=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}));const p=f.formatToParts(new Date()),g=k=>+p.find(x=>x.type===k).value;return{y:g('year'),mo:g('month'),d:g('day'),h:g('hour'),mi:g('minute'),s:g('second')}};
 const nowMin=()=>{const p=parts(TZ);return p.h*60+p.mi+p.s/60};
 const today=()=>{const p=parts(TZ);return String(p.d).padStart(2,'0')+'-'+String(p.mo).padStart(2,'0')+'-'+p.y};
-function list(){$('#list').innerHTML=[0,2,3,4,5].map(i=>'<li data-i="'+i+'"><span class="ar wg-ar">'+AR[i]+'</span><span class="n">'+FR[i]+'</span><span class="t wg-mono">'+T[K[i]]+'</span></li>').join('');$('#sun').textContent='Lever du soleil · '+T.Sunrise}
+function list(){$('#list').innerHTML=[0,2,3,4,5].map(i=>'<li data-i="'+i+'"><span class="ar wg-ar" lang="ar" dir="rtl">'+AR[i]+'</span><span class="n">'+FR[i]+'</span><span class="t wg-mono">'+T[K[i]]+'</span></li>').join('');$('#sun').textContent='Lever du soleil · '+T.Sunrise}
 function render(){if(!T)return;if(today()!==day){load();return}
  const n=nowMin(),mins=K.map(k=>toMin(T[k]));let ni=[0,2,3,4,5].find(i=>mins[i]>n),tomorrow=false;if(ni===undefined){ni=0;tomorrow=true}
  let pi=[5,4,3,2,0].find(i=>mins[i]<=n);if(pi===undefined)pi=5;
@@ -81,5 +81,5 @@ load();setInterval(render,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 })();
 </script>
-<script src="assets/js/pwa-install.js?v=20261222h" defer></script>
+<script src="assets/js/pwa-install.js?v=20261222i" defer></script>
 </body></html>

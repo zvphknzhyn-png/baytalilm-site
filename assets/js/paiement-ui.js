@@ -93,9 +93,9 @@ async function showDone(){const o=OFFERS[offer],c=cfg&&cfg.offres&&cfg.offres[SK
  const cr=c&&c.credits||0,setup=typeOf(offer)==='setup',email=user&&user.email;
  const fin=new Date(Date.now()+7*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'});
  const lines=[];
- if(setup){lines.push('<p class="hl">💎 <b>'+esc(o.n)+'</b> activé sur votre compte : 7 jours gratuits.</p>');lines.push('<p class="muted">Aucun montant prélevé aujourd’hui. Première échéance le '+esc(fin)+' ('+esc(eur(o.a))+'), résiliable à tout moment depuis votre espace.</p>');if(cr)lines.push('<p class="muted">'+cr.toLocaleString('fr-FR')+' tokens API ajoutés à votre solde.</p>')}
- else if(offer==='vie'){lines.push('<p class="hl">♾️ <b>Accès à vie</b> activé sur votre compte.</p>');lines.push('<p class="muted">'+(cr||15000).toLocaleString('fr-FR')+' tokens API ajoutés à votre solde.</p>')}
- else lines.push('<p class="hl">⚡ <b>'+(cr||0).toLocaleString('fr-FR')+' tokens API</b> ajoutés à votre solde.</p>');
+ if(setup){lines.push('<p class="hl"><b>'+esc(o.n)+'</b> activé sur votre compte : 7 jours gratuits.</p>');lines.push('<p class="muted">Aucun montant prélevé aujourd’hui. Première échéance le '+esc(fin)+' ('+esc(eur(o.a))+'), résiliable à tout moment depuis votre espace.</p>');if(cr)lines.push('<p class="muted">'+cr.toLocaleString('fr-FR')+' tokens API ajoutés à votre solde.</p>')}
+ else if(offer==='vie'){lines.push('<p class="hl"><b>Accès à vie</b> activé sur votre compte.</p>');lines.push('<p class="muted">'+(cr||15000).toLocaleString('fr-FR')+' tokens API ajoutés à votre solde.</p>')}
+ else lines.push('<p class="hl"><b>'+(cr||0).toLocaleString('fr-FR')+' tokens API</b> ajoutés à votre solde.</p>');
  if(/processing/.test(st))lines.push('<p class="muted">Paiement en cours de validation par votre banque (SEPA : quelques jours) : l’accès s’active automatiquement dès confirmation.</p>');
  else lines.push('<p class="muted">L’activation est instantanée (quelques secondes au plus). Rôle Premium relié à votre Discord si votre compte est connecté.</p>');
  lines.push('<p class="muted">'+(setup?'Votre reçu sera envoyé par e-mail à chaque échéance':'Un reçu vous a été envoyé par e-mail')+(email?' à <b>'+esc(email)+'</b>':'')+'.</p>');

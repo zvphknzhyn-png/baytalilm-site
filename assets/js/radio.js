@@ -287,7 +287,7 @@ function syncCompact(){
   if(meta)meta.textContent='Station n° '+cur.id+(isLive(cur)?'':' · ')+(!isLive(cur)&&tracks&&tracks.length?subText():(isLive(cur)?' · en direct':''));
   if(isLive(cur)&&meta)meta.textContent='Station n° '+cur.id+' · en direct';
   if(!isLive(cur)&&meta)meta.textContent='Station n° '+cur.id+' · '+subText();
-  if(bdg){const ps=audio.paused;bdg.className='bdg '+(ps?'bdg-paused':(isLive(cur)?'bdg-live':'bdg-pre'));bdg.innerHTML=ps?'<i></i>En pause':(isLive(cur)?'<i></i>En direct':'Préenr.')}
+  if(bdg){const ps=audio.paused;bdg.className='bdg '+(ps?'bdg-paused':(isLive(cur)?'bdg-live':'bdg-pre'));bdg.innerHTML=ps?'<i></i>En pause':(isLive(cur)?'<i></i>En direct':'Préenregistré')}
  });
  syncCompactIcons(cur&&!audio.paused);try{syncMarq()}catch(x){}
  const dock=document.getElementById('bt-dock');
@@ -367,7 +367,7 @@ audio.addEventListener('error',()=>{
  if(srcTry+1<cands.length){srcTry++;loadSrc(cands[srcTry]);return}
  if(isLive(cur)&&errs<4){errs++;srcTry=0;setState('Reconnexion…');const me=cur;setTimeout(()=>{if(cur===me&&isLive(cur)&&!document.getElementById('player')?.classList.contains('paused'))loadSrc(cands[errs%cands.length])},errs===1?150:600);return}
  if(!isLive(cur)&&tracks&&errs<4){errs++;setState('Sourate suivante…');playTrack(trk+1,true);return}
- paused(true);setState('Flux indisponible');const e=elFull();if(e&&e.psub)e.psub.textContent='Ce flux ne répond pas pour le moment. Essaie une autre station.';syncCompact();
+ paused(true);setState('Flux indisponible');const e=elFull();if(e&&e.psub)e.psub.textContent='Ce flux ne répond pas pour le moment. Essayez une autre station.';syncCompact();
 });
 if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('play',()=>toggle());navigator.mediaSession.setActionHandler('pause',()=>toggle());navigator.mediaSession.setActionHandler('nexttrack',()=>{if(cur&&!isLive(cur))playTrack(trk+1,true)});navigator.mediaSession.setActionHandler('previoustrack',()=>{if(cur&&!isLive(cur))playTrack(trk-1,true)})}catch(x){}}
 
@@ -421,7 +421,7 @@ function buildIndex(){
   G=G.slice().sort((a,b)=>a.n.localeCompare(b.n,'fr'));let L='',h='';
   G.forEach(s=>{const l=(s.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'')[0]||'#').toUpperCase();if(l!==L){L=l;h+='<div class="ix-l">'+esc(l)+'</div>'}
    const f=s.f||[];const em=!isLive(s)?(f.includes('warsh')?'<em>Warsh</em>':f.includes('qalun')?'<em>Qalun</em>':''):'';
-   h+='<div class="ix-i" data-sid="'+esc(s.id)+'"><span class="ix-p">▸</span><span><b>'+esc(s.n)+'</b>'+em+'</span><span class="ix-ar">'+esc(s.a||'')+'</span></div>'});
+   h+='<div class="ix-i" data-sid="'+esc(s.id)+'"><span class="ix-p">▸</span><span><b>'+esc(s.n)+'</b>'+em+'</span><span class="ix-ar" lang="ar">'+esc(s.a||'')+'</span></div>'});
   ix.innerHTML=h;
   /* liste repliée (comme avant) : 40 premières entrées, le reste masqué jusqu'au clic sur « Afficher toutes… » */
   let k=0,lastL=null,any=false;[...ix.children].forEach(c=>{if(c.classList.contains('ix-l')){if(lastL&&!any)lastL.classList.add('xh');lastL=c;any=false;return}if(k++>=40)c.classList.add('xh');else any=true});if(lastL&&!any)lastL.classList.add('xh');

@@ -54,3 +54,6 @@
 })();
 
 ;(function(){if(window.__btUiMotionLoader)return;window.__btUiMotionLoader=1;var cs=document.currentScript,q=(cs&&cs.src&&cs.src.indexOf('?')>-1)?cs.src.slice(cs.src.indexOf('?')):'';var s=document.createElement('script');s.src='assets/js/ui-motion.js'+q;s.defer=true;(document.head||document.documentElement).appendChild(s);})();
+
+/* § ANIM-OUVERTURE : charge assets/js/anim-ouverture.js (animations d'ouverture/fermeture des fenêtres, menus, tiroirs, toasts) */
+(function(){if(window.__btAnimOuverture||document.querySelector('script[data-ao]'))return;var s=document.currentScript,src=s&&s.src?s.src.replace(/js\/[^\/]*$/,'js/anim-ouverture.js?v=20261222i'):'assets/js/anim-ouverture.js?v=20261222i';var n=document.createElement('script');n.src=src;n.setAttribute('data-ao','');(document.head||document.documentElement).appendChild(n)})();

@@ -33,7 +33,7 @@
     var inst = standalone();
     document.querySelectorAll('[data-pwa-install]').forEach(function (b) {
       if (!b.dataset.pwaLabel) b.dataset.pwaLabel = b.textContent.trim() || "Installer l'application";
-      if (inst) { b.textContent = 'Application installée ✓'; b.setAttribute('aria-disabled', 'true'); b.classList.add('pwa-done'); }
+      if (inst) { b.textContent = 'Application installée'; b.setAttribute('aria-disabled', 'true'); b.classList.add('pwa-done'); }
       else { b.removeAttribute('aria-disabled'); b.classList.remove('pwa-done'); }
       b.hidden = false;
     });
@@ -84,7 +84,7 @@
     if (!document.getElementById('pwa-guide-css')) { var st = document.createElement('style'); st.id = 'pwa-guide-css'; st.textContent = CSS; document.head.appendChild(st); }
     var k = steps(), g = document.createElement('div');
     g.id = 'pwa-guide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-labelledby', 'pwa-guide-t');
-    g.innerHTML = '<div class="pg"><div class="ph"><img src="/assets/img/apple-touch-icon.png" alt=""><div><b id="pwa-guide-t">' + k.t + '</b><span>BAYT AL-ILM · بيت العلم</span></div></div><ol>' +
+    g.innerHTML = '<div class="pg"><div class="ph"><img src="/assets/img/apple-touch-icon.png" alt=""><div><b id="pwa-guide-t">' + k.t + '</b><span>BAYT AL-ILM · <bdi lang="ar">بيت العلم</bdi></span></div></div><ol>' +
       k.s.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('') + '</ol><div class="pf"><button type="button" data-pwa-close>J\u2019ai compris</button></div></div>';
     g.addEventListener('click', function (e) { if (e.target === g || e.target.closest('[data-pwa-close]')) closeGuide(); });
     document.body.appendChild(g);

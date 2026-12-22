@@ -95,7 +95,7 @@ function toggle(d,open){const b=$('.ep-b',d),h=$('.ep-h',d),i=$('.ep-h i',d),o=o
  mk('all','Toutes',DOC.total);DOC.categories.forEach(c=>mk(c.key,c.fr,c.endpoints.length));
  const blocks=[];
  DOC.categories.forEach(c=>{const blk=document.createElement('div');blk.className='cblk';blk.dataset.k=c.key;
-  blk.innerHTML=`<div class="cblk-h"><div><h3 class="serif">${esc(c.fr)}</h3><p class="muted">${esc(c.desc)}</p></div><span class="ar shine">${esc(c.ar)}</span></div>`;
+  blk.innerHTML=`<div class="cblk-h"><div><h3 class="serif">${esc(c.fr)}</h3><p class="muted">${esc(c.desc)}</p></div><span class="ar shine" lang="ar">${esc(c.ar)}</span></div>`;
   c.endpoints.forEach(e=>blk.appendChild(build(e,c)));host.appendChild(blk);blocks.push(blk)});
  const none=document.createElement('p');none.className='muted';none.textContent='Aucun endpoint ne correspond à cette recherche.';none.hidden=true;host.appendChild(none);
  const qi=$('#api-q');
@@ -109,7 +109,7 @@ function toggle(d,open){const b=$('.ep-b',d),h=$('.ep-h',d),i=$('.ep-h i',d),o=o
  host.addEventListener('click',e=>{const d=e.target.closest('.ep');if(!d)return;const ep=byId[d.id];
   if(e.target.closest('.ep-h'))toggle(d);
   else if(e.target.closest('[data-send]'))send(d,ep);
-  else if(e.target.closest('[data-copy]')){const t=curl(d,ep),b=e.target.closest('[data-copy]');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove()}).finally(()=>{const o=b.textContent;b.textContent='Copié ✓';setTimeout(()=>b.textContent=o,1400)})}});
+  else if(e.target.closest('[data-copy]')){const t=curl(d,ep),b=e.target.closest('[data-copy]');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove()}).finally(()=>{const o=b.textContent;b.textContent='Copié';setTimeout(()=>b.textContent=o,1400)})}});
  host.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ep-h,[data-send],[data-copy]')){e.preventDefault();e.target.click()}});
  /* lien direct vers un endpoint : api.html#ep-get-api-quran-random */
  const h=location.hash.slice(1);if(h.startsWith('ep-')){const d=document.getElementById(h);if(d){toggle(d,true);setTimeout(()=>d.scrollIntoView({block:'center'}),100)}}

@@ -1,0 +1,100 @@
+/* =====================================================================
+   § ANIM-OUVERTURE — animation d'ouverture / fermeture des éléments
+   affichés après un clic (modales, fenêtres, popovers, menus déroulants,
+   tiroirs, menu mobile, toasts). DA « Encre de nuit ».
+   Piloté par assets/js/anim-ouverture.js (classes ao-in / ao-out /
+   ao-pre / ao-closing). N'utilise que opacity, transform/scale/translate,
+   filter et backdrop-filter (60 fps).
+   ===================================================================== */
+:root{--ao-ease:cubic-bezier(.16,1,.3,1);--ao-in:.5s;--ao-out:.3s;--ao-seq:.8s}
+
+/* ---------- boutons : retour d'appui (scale .97, 100 ms) ---------- */
+:where(button,.btn,[role="button"],summary,.chip,.pill,.bchip,.pc,.burger,.fav):not(:disabled){transition-property:scale,transform,box-shadow,background,background-color,border-color,color,opacity;transition-duration:.1s,.25s,.25s,.25s,.25s,.25s,.25s,.25s}
+:where(button,.btn,[role="button"],summary,.chip,.pill,.bchip,.pc,.burger,.fav):not(:disabled):active{scale:.97}
+
+/* ---------- état de base des panneaux animés ---------- */
+.ao-p{transform-origin:var(--ox,50%) var(--oy,50%)}
+.ao-p.ao-drop{--oy:0%}
+.ao-p.ao-pre{opacity:0!important}
+
+/* ---------- ouverture : panneau (0,5 s, ease-out-expo) ---------- */
+@keyframes ao-panel-in{from{opacity:0;scale:.95;translate:0 10px;filter:blur(6px)}to{opacity:1;scale:1;translate:0 0;filter:blur(0)}}
+@keyframes ao-fade-in{from{opacity:0}to{opacity:1}}
+.ao-p.ao-in,.ao-p.ao-p.ao-in[open]{animation:ao-panel-in var(--ao-in) var(--ao-ease) both!important;transition:none!important}
+
+/* ---------- ouverture : contenu décalé (60 ms, départ 150 ms) ---------- */
+@keyframes ao-rise{from{opacity:0;translate:0 8px;filter:blur(3px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes ao-row-in{from{opacity:0;translate:0 6px}70%{opacity:1;translate:0 -1.5px}to{opacity:1;translate:0 0}}
+.ao-in .ao-it{animation:ao-rise .36s var(--ao-ease) both;animation-delay:calc(.15s + var(--ao-i,0)*.06s)}
+.ao-in .ao-it.ao-row{animation-name:ao-rise;animation-duration:.3s;animation-delay:calc(.15s + var(--ao-i,0)*.03s)}
+.ao-in .ao-it.ao-row.ao-last{animation-name:ao-row-in;animation-duration:.42s}
+.ao-in .ao-it.ao-norow{}
+
+/* ---------- fonds (backdrop) : fondu + flou progressif (0,5 s) ---------- */
+@keyframes ao-bd-in{from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}to{opacity:1}}
+@keyframes ao-bd-out{from{opacity:1}to{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+.ao-back.ao-in{animation:ao-bd-in .5s var(--ao-ease) both;transition:none!important}
+.ao-back.ao-out{animation:ao-bd-out var(--ao-out) ease-in both;transition:none!important}
+/* fenêtres natives <dialog> : le fond passe par ::backdrop */
+@keyframes ao-dlgbd-in{from{background-color:rgba(5,12,24,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes ao-dlgbd-out{to{background-color:rgba(5,12,24,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+dialog.ao-dlg.ao-in::backdrop,dialog.ao-dlg.ao-dlg.ao-in::backdrop{animation:ao-dlgbd-in .5s var(--ao-ease) both!important}
+dialog.ao-dlg.ao-out::backdrop,dialog.ao-dlg.ao-dlg.ao-out::backdrop{animation:ao-dlgbd-out var(--ao-out) ease-in both!important}
+dialog#bt-surah-dlg::backdrop{background:rgba(5,12,24,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* ---------- fermeture : retour vers le bouton déclencheur (0,3 s) ---------- */
+@keyframes ao-panel-out{from{opacity:1;scale:1;translate:0 0;filter:blur(0)}to{opacity:0;scale:.95;translate:0 6px;filter:blur(4px)}}
+@keyframes ao-fade-out{from{opacity:1}to{opacity:0}}
+.ao-p.ao-out{animation:ao-panel-out var(--ao-out) cubic-bezier(.4,0,.6,1) both!important;transition:none!important}
+.ao-closing{pointer-events:none!important}
+
+/* éléments masqués par display:none / [hidden] : on les garde affichés pendant la fermeture */
+.mmenu.ao-closing{display:flex!important}
+.lb.ao-closing{display:grid!important}
+[data-del-box].ao-closing,.dz-confirm.ao-closing{display:grid!important}
+.sim-ac.ao-closing{display:block!important}
+#cityForm.ao-closing,.kv.ao-closing{display:flex!important}
+#fiche.ao-closing{display:grid!important}
+#pay-success.ao-closing{display:grid!important}
+dialog.ao-closing:not([open]){display:block!important}
+dialog.mmodal.ao-closing:not([open]){display:block!important}
+dialog.ao-closing:not([open])::backdrop{display:none}
+.ao-gm.ao-closing{visibility:visible!important}
+body:not(.menu-open) .mmenu.ao-closing{display:flex!important}
+
+/* tiroirs latéraux : glissement depuis le bord + fondu */
+@keyframes ao-drawer-in{from{opacity:.2;translate:-100% 0}to{opacity:1;translate:0 0}}
+@keyframes ao-drawer-out{from{opacity:1;translate:0 0}to{opacity:.2;translate:-100% 0}}
+.ao-p.ao-drawer.ao-in{animation:ao-drawer-in .5s var(--ao-ease) both!important}
+.ao-p.ao-drawer.ao-out{animation:ao-drawer-out var(--ao-out) cubic-bezier(.4,0,.6,1) both!important}
+
+/* menu mobile : se déplie depuis le bouton ☰ */
+@keyframes ao-menu-in{from{opacity:0;translate:0 -8px;clip-path:inset(0 0 100% 0)}to{opacity:1;translate:0 0;clip-path:inset(0 0 -20% 0)}}
+@keyframes ao-menu-out{from{opacity:1;translate:0 0}to{opacity:0;translate:0 -8px}}
+.ao-p.ao-menu.ao-in{animation:ao-menu-in .45s var(--ao-ease) both!important}
+.ao-p.ao-menu.ao-out{animation:ao-menu-out .26s ease-in both!important}
+
+/* feuille du bas (guide sur mobile) */
+@keyframes ao-sheet-in{from{opacity:.4;translate:0 100%}to{opacity:1;translate:0 0}}
+@keyframes ao-sheet-out{from{opacity:1;translate:0 0}to{opacity:.4;translate:0 100%}}
+@media (max-width:760px){
+ .gd-sheet.ao-p.ao-in{animation-name:ao-sheet-in}
+ .gd-sheet.ao-p.ao-out{animation-name:ao-sheet-out!important}
+}
+
+/* toasts */
+@keyframes ao-toast-in{from{opacity:0;scale:.95;filter:blur(4px)}to{opacity:1;scale:1;filter:blur(0)}}
+@keyframes ao-toast-out{from{opacity:1;scale:1}to{opacity:0;scale:.97}}
+.ao-p.ao-toast.ao-in{animation:ao-toast-in .45s var(--ao-ease) both!important}
+.ao-p.ao-toast.ao-out{animation:ao-toast-out var(--ao-out) ease-in both!important}
+
+/* ---------- mouvement réduit : simple fondu de 150 ms ---------- */
+@media (prefers-reduced-motion:reduce){
+ .ao-p.ao-in,.ao-p.ao-drawer.ao-in,.ao-p.ao-menu.ao-in,.ao-p.ao-toast.ao-in,.gd-sheet.ao-p.ao-in{animation:ao-fade-in .15s linear both!important}
+ .ao-p.ao-out,.ao-p.ao-drawer.ao-out,.ao-p.ao-menu.ao-out,.ao-p.ao-toast.ao-out,.gd-sheet.ao-p.ao-out{animation:ao-fade-out .15s linear both!important}
+ .ao-in .ao-it,.ao-in .ao-it.ao-row,.ao-in .ao-it.ao-row.ao-last{animation:none!important}
+ .ao-back.ao-in{animation:ao-fade-in .15s linear both!important}
+ .ao-back.ao-out{animation:ao-fade-out .15s linear both!important}
+ dialog.ao-dlg.ao-in::backdrop,dialog.ao-dlg.ao-out::backdrop{animation:none!important}
+ :where(button,.btn,[role="button"],summary,.chip,.pill,.bchip,.pc,.burger,.fav):not(:disabled):active{scale:1}
+}

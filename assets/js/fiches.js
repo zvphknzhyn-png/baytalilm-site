@@ -96,7 +96,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 document.getElementById('fiche')?.remove();
 document.querySelectorAll('#fiche').forEach(n=>n.remove());if(window.__btFichesKey)removeEventListener('keydown',window.__btFichesKey);
 const modal=document.createElement('div');modal.id='fiche';modal.className='fiche';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.hidden=true;
-modal.innerHTML='<div class="fbox"><button class="fclose" aria-label="Fermer">×</button><div class="fh"><img class="fph" alt="" width="96" height="96" decoding="async" hidden><span class="fmono ar" aria-hidden="true" hidden></span><div class="fhx"><div class="ar fa"></div><h3 class="serif fn"></h3><div class="fb"></div></div></div><p class="fp"></p><div class="fs"></div><div class="fl"></div><div class="fa2"><button class="btn btn-p btn-sm" data-go>Écouter dans la bibliothèque</button><button class="btn btn-g btn-sm" data-close>Fermer</button></div></div>';
+modal.innerHTML='<div class="fbox"><button class="fclose" aria-label="Fermer">×</button><div class="fh"><img class="fph" alt="" width="96" height="96" decoding="async" hidden><span class="fmono ar" aria-hidden="true" hidden></span><div class="fhx"><div class="ar fa" lang="ar" dir="rtl"></div><h3 class="serif fn"></h3><div class="fb"></div></div></div><p class="fp"></p><div class="fs"></div><div class="fl"></div><div class="fa2"><button class="btn btn-p btn-sm" data-go>Écouter dans la bibliothèque</button><button class="btn btn-g btn-sm" data-close>Fermer</button></div></div>';
 document.body.appendChild(modal);
 const $=s=>modal.querySelector(s);
 function close(){modal.hidden=true;document.body.style.overflow=''}
