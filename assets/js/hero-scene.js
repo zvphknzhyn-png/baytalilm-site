@@ -287,10 +287,10 @@ function frame(now){
    ctx.fillStyle=L?rgba([60,80,120],night*.52*tw):(s.g?rgba([236,200,124],night*tw):rgba([232,238,244],night*.9*tw));
    ctx.beginPath();ctx.arc(sx,sy,s.r,0,7);ctx.fill();
    if(s.b&&!L){
-    const gl=night*(.26+.24*tw),arm=3.2+s.r*1.8;
-    ctx.fillStyle=s.g?rgba([245,214,142],gl):rgba([232,238,246],gl);
-    ctx.fillRect(sx-arm,sy-.38,arm*2,.76);
-    ctx.fillRect(sx-.38,sy-arm,.76,arm*2);
+    const gl=night*(.14+.12*tw),gr=ctx.createRadialGradient(sx,sy,0,sx,sy,s.r*3.4);
+    gr.addColorStop(0,s.g?rgba([245,214,142],gl):rgba([232,238,246],gl));
+    gr.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sx,sy,s.r*3.4,0,7);ctx.fill();
    }
   }
   if(night>.45&&!reduce){

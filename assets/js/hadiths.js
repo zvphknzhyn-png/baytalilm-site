@@ -41,7 +41,7 @@
   async function getChunk(colId, chunkNum){
     const key = colId + ':' + chunkNum;
     if (state.chunkCache.has(key)) return state.chunkCache.get(key);
-    const fn = 'assets/data/hadiths/' + colId + '/c' + String(chunkNum).padStart(2, '0') + '.json';
+    const fn = 'assets/data/hadiths/' + colId + '/c' + String(chunkNum).padStart(2, '0') + '.json?v=20261222p';
     const data = await fetchJson(fn);
     state.chunkCache.set(key, data);
     return data;
@@ -249,7 +249,7 @@
   });
 
   // Boot
-  fetchJson('assets/data/hadiths/index.json').then(idx => {
+  fetchJson('assets/data/hadiths/index.json?v=20261222p').then(idx => {
     state.idx = idx;
     const totalEl = $('h-total-count');
     if (totalEl) totalEl.textContent = idx.total.toLocaleString('fr-FR');

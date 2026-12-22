@@ -71,3 +71,25 @@
   .h-ar{font-size:24px;line-height:2.05;padding:14px}
   .h-txt{font-size:16.5px;line-height:1.8}
 }
+
+/* iPad & tablet anti-overflow fit (v3) */
+.h-wrap,.h-controls,.h-card,.h-list,.h-col{max-width:100%;min-width:0;box-sizing:border-box}
+.h-select,.h-input{min-width:0;max-width:100%}
+.h-ar,.h-txt,.h-title{overflow-wrap:anywhere;word-break:normal}
+.h-card-head{flex-wrap:wrap;gap:8px}
+@media (max-width:1140px){
+  .h-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:static}
+}
+
+/* v20261222p: fix .h-chead wrap, non-overlapping controls, zero right-edge clipping on iPad */
+.h-hero,.h-cols,.h-controls,.h-status,.h-list,.h-card,.h-chead,.h-ref,.h-ar,.h-txt,.h-cfoot,.h-exp{max-width:100%;min-width:0;box-sizing:border-box}
+.h-chead{flex-wrap:wrap;gap:8px}
+.h-grade{flex:none;white-space:nowrap}
+.h-controls{background:var(--bg2);top:68px}
+.h-col,.h-controls button,.h-pag button{touch-action:manipulation}
+@media (max-width:1140px){
+  .h-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:static;top:auto}
+}
+@media (max-width:640px){
+  .h-controls{grid-template-columns:minmax(0,1fr);position:static;top:auto}
+}

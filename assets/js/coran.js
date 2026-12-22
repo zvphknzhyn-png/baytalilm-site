@@ -7,21 +7,21 @@
   const TAFSIR_SOURCES = {
     'ibn-kathir-ar': {
       label: 'Tafsir Ibn Kathir (Arabe)',
-      author: 'Al-Hafiz Ibn Kathir (m. 774 H) — Source reconnue',
+      author: 'Al-Hafiz Ibn Kathir (m. 774 H) — Quran.com API officielle',
       lang: 'ar',
-      cdn: s => 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-ibn-kathir/' + s + '.json'
+      qcId: 14
     },
     'ibn-kathir-en': {
       label: 'Tafsir Ibn Kathir (Anglais abrégé)',
       author: 'Ibn Kathir Abridged — Darussalam / Quran.com',
       lang: 'en',
-      cdn: s => 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/en-tafisr-ibn-kathir/' + s + '.json'
+      qcId: 169
     },
     'as-saadi-ar': {
       label: "Tafsir As-Sa'di (Arabe)",
-      author: "Cheikh Abd ar-Rahman as-Sa'di (m. 1376 H) — Clair et reconnu",
+      author: "Cheikh Abd ar-Rahman as-Sa'di (m. 1376 H) — Quran.com API officielle",
       lang: 'ar',
-      cdn: s => 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-as-saadi/' + s + '.json'
+      qcId: 91
     },
     'muyassar-ar': {
       label: 'Tafsir Al-Muyassar (Arabe simplifié)',
@@ -97,7 +97,7 @@
 
   async function getSurah(n){
     if (state.surahCache.has(n)) return state.surahCache.get(n);
-    const data = await fetchJson('assets/data/quran/surah/' + n + '.json');
+    const data = await fetchJson('assets/data/quran/surah/' + n + '.json?v=20261222p');
     state.surahCache.set(n, data);
     return data;
   }
@@ -106,7 +106,7 @@
     const b = Math.ceil(p / 10);
     const key = String(b).padStart(2, '0');
     if (!state.bucketCache.has(key)) {
-      const data = await fetchJson('assets/data/quran/mushaf/' + key + '.json');
+      const data = await fetchJson('assets/data/quran/mushaf/' + key + '.json?v=20261222p');
       state.bucketCache.set(key, data);
     }
     // Prefetch adjacent bucket silently
@@ -114,7 +114,7 @@
     if (nextB <= 61) {
       const nk = String(nextB).padStart(2, '0');
       if (!state.bucketCache.has(nk)) {
-        fetchJson('assets/data/quran/mushaf/' + nk + '.json').then(d => state.bucketCache.set(nk, d)).catch(()=>{});
+        fetchJson('assets/data/quran/mushaf/' + nk + '.json?v=20261222p').then(d => state.bucketCache.set(nk, d)).catch(()=>{});
       }
     }
     return state.bucketCache.get(key)[String(p)];
@@ -415,25 +415,29 @@
       box.textContent = ctx.my || 'Texte non disponible pour ce verset.';
       return;
     }
-    const cacheKey = key + ':' + ctx.s;
+    const cacheKey = key + ':' + ctx.s + ':' + ctx.a;
     box.textContent = 'Chargement du tafsir…';
     try {
-      let arr = state.tafsirCache.get(cacheKey);
-      if (!arr) {
-        const raw = await fetchJson(src.cdn(ctx.s));
-        arr = Array.isArray(raw) ? raw : (raw.ayahs || []);
-        state.tafsirCache.set(cacheKey, arr);
+      let txt = state.tafsirCache.get(cacheKey);
+      if (!txt) {
+        const url = 'https://api.quran.com/api/v4/tafsirs/' + src.qcId + '/by_ayah/' + ctx.s + ':' + ctx.a;
+        const raw = await fetchJson(url);
+        const htmlText = raw && raw.tafsir && raw.tafsir.text ? String(raw.tafsir.text) : '';
+        if (htmlText) {
+          const tmp = document.createElement('div');
+          tmp.innerHTML = htmlText
+            .replace(/<\/(p|h[1-6]|div|li|blockquote)>/gi, '\n\n')
+            .replace(/<br\s*\/?>/gi, '\n');
+          txt = (tmp.textContent || '')
+            .replace(/\r/g, '')
+            .replace(/[ \t]+\n/g, '\n')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+        }
+        if (txt) state.tafsirCache.set(cacheKey, txt);
       }
-      // spa5k tafsir_api: each item has {ayah, surah, text}; sometimes multi-ayah commentary attaches to first ayah of group
-      let found = arr.find(x => +x.ayah === ctx.a && x.text && x.text.trim());
-      if (!found) {
-        // Fallback: closest earlier ayah commentary in same surah (Ibn Kathir often groups consecutive verses)
-        const earlier = arr.filter(x => +x.ayah <= ctx.a && x.text && x.text.trim()).sort((a,b) => b.ayah - a.ayah);
-        if (earlier.length) found = earlier[0];
-      }
-      if (found && found.text) {
-        const note = (+found.ayah !== ctx.a) ? ('[Commentaire groupé avec le verset ' + ctx.s + ':' + found.ayah + ']\n\n') : '';
-        box.textContent = note + found.text.trim();
+      if (txt) {
+        box.textContent = txt;
       } else {
         box.textContent = 'Commentaire non disponible pour ce verset dans cette édition. Essayez Tafsir Al-Muyassar ou As-Sa\'di.';
       }
@@ -526,7 +530,7 @@
   // Boot
   applyPrefs();
   renderBookmarkBtn();
-  fetchJson('assets/data/quran/index.json').then(idx => {
+  fetchJson('assets/data/quran/index.json?v=20261222p').then(idx => {
     state.idx = idx;
     renderSurahList('');
     populateSelects();
