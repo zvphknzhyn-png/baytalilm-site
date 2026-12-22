@@ -52,7 +52,7 @@ function skyAt(h,th){let ks=keys();ks=ks.map(k=>[k[0]-24,k[1]]).concat(ks,ks.map
 
 /* ---------- dimensions ---------- */
 let W=0,H=0,hz=0,seaH=0,U=1,dpr=1;
-function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=host.clientWidth;VH=host.clientHeight;KH=window.__btTouch||matchMedia('(hover:none)').matches?1:(W<760?1.16:1.22);H=Math.round(VH*KH);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=host.clientWidth;VH=host.clientHeight;KH=window.__btTouch||matchMedia('(hover:none)').matches?1:(W<760?1.16:1.22);H=Math.round(VH*KH);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
  seaH=clamp(H*.34,200,300);hz=H-seaH;U=clamp(W/1100,.55,1.15);ctx.setTransform(dpr,0,0,dpr,0,0);buildStars();buildRidge();measureText();par()}
 function par(){if(!cv.isConnected)return;const mx=Math.max(0,H-VH),de=document.documentElement,p=Math.min(1,Math.max(0,scrollY/Math.max(1,de.scrollHeight-innerHeight)));cv.style.transform='translate3d(0,'+(-p*mx).toFixed(1)+'px,0)'}
 var parT=0;function parQ(){if(!parT)parT=requestAnimationFrame(function(){parT=0;par()})}if(!matchMedia('(hover:none)').matches)addEventListener('scroll',parQ,{passive:true});
@@ -154,7 +154,9 @@ function drawSun(c,x,y,r,low,t){
 /* ---------- rendu ---------- */
 let shoot=null,nextShoot=8;
 let lastM=-1;
+let prevT=0;
 function frame(now){
+ const dt=prevT?Math.min(.05,Math.max(.001,(now-prevT)/1000)):1/60;prevT=now;
  const t=(now-t0)/1000,h=nowHours(),th=document.documentElement.dataset.theme==='light'?'light':'dark',L=th==='light';
  const S=skyAt(h,th),night=S.night,day=1-night;
  if(W<760&&(t|0)%4===0&&lastM!==(t|0)){lastM=t|0;measureText()}
@@ -166,8 +168,8 @@ function frame(now){
  /* étoiles */
  if(night>.04){for(const s of stars){const tw=.55+.45*Math.sin(t*s.s+s.p);ctx.fillStyle=L?rgba([60,80,120],night*.55*tw):(s.g?rgba([232,196,120],night*tw):rgba([232,238,242],night*.9*tw));
   ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();if(s.r>1.1&&!L){ctx.fillStyle=rgba([232,238,242],night*.25*tw);ctx.fillRect(s.x-3,s.y-.4,6,.8);ctx.fillRect(s.x-.4,s.y-3,.8,6)}}
-  if(night>.7){nextShoot-=1/30;if(!shoot&&nextShoot<0){shoot={x:W*(.2+rnd()*.6),y:hz*(.05+rnd()*.25),t:0};nextShoot=22+rnd()*25}
-   if(shoot){shoot.t+=1/30;const k=shoot.t/.9;if(k>1)shoot=null;else{const x=shoot.x+k*180*U,y=shoot.y+k*70*U;const gr=ctx.createLinearGradient(x,y,x-90*U,y-35*U);gr.addColorStop(0,rgba(L?[80,100,140]:[255,248,225],.9*(1-k)));gr.addColorStop(1,'rgba(255,255,255,0)');ctx.strokeStyle=gr;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-90*U,y-35*U);ctx.stroke()}}}}
+  if(night>.7){nextShoot-=dt;if(!shoot&&nextShoot<0){shoot={x:W*(.2+rnd()*.6),y:hz*(.05+rnd()*.25),t:0};nextShoot=22+rnd()*25}
+   if(shoot){shoot.t+=dt;const k=shoot.t/.9;if(k>1)shoot=null;else{const x=shoot.x+k*180*U,y=shoot.y+k*70*U;const gr=ctx.createLinearGradient(x,y,x-90*U,y-35*U);gr.addColorStop(0,rgba(L?[80,100,140]:[255,248,225],.9*(1-k)));gr.addColorStop(1,'rgba(255,255,255,0)');ctx.strokeStyle=gr;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-90*U,y-35*U);ctx.stroke()}}}}
  /* soleil, lune */
  const sun=bodyPos(h,SR,SS);let tm=(12+24*PH)%24;const mn=bodyPos(h,tm-6.2,tm+6.2)||bodyPos(h+24,tm-6.2,tm+6.2)||bodyPos(h-24,tm-6.2,tm+6.2);
  if(mn){const vis=sstep(0,.12,mn.alt)*(L?(.55+.45*night):(.35+.65*night))*behindText(mn.y,clamp(20*U,15,24));
@@ -182,8 +184,8 @@ function frame(now){
    ctx.save();ctx.translate(cx,cy);ctx.scale(1,ry/rx);const gr=ctx.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,rgba(col,al));gr.addColorStop(1,rgba(col,0));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,rx,0,7);ctx.fill();ctx.restore()}}
  /* oiseaux (jour seulement) */
  const birdCol=L?'rgba(28,48,78,.78)':'rgba(236,240,244,.82)';const dv=sstep(.5,.9,day)*(sun?1:0);
- if(!reduce){nextFlock-=1/30;if(nextFlock<0&&dv>.8&&birds.length<9){flock(false);nextFlock=45+rnd()*50}
-  birds.forEach(b=>{b.x+=b.v/30});birds=birds.filter(b=>b.x>-120&&b.x<W+120)}
+ if(!reduce){nextFlock-=dt;if(nextFlock<0&&dv>.8&&birds.length<9){flock(false);nextFlock=45+rnd()*50}
+  birds.forEach(b=>{b.x+=b.v*dt});birds=birds.filter(b=>b.x>-120&&b.x<W+120)}
  if(dv>.05){ctx.globalAlpha=dv;birds.forEach(b=>drawBird(ctx,b,t,birdCol));ctx.globalAlpha=1}
  /* îles lointaines + palmiers */
  const ink=L?mixc(S.hor,[70,92,128],.55):mixc(S.hor,[3,9,20],.78);
@@ -223,7 +225,7 @@ function frame(now){
   ctx.strokeStyle=rgba(i%7===3?gold:lineCol,(.07+.22*d)*(L?.9:(.55+.45*day)));ctx.lineWidth=.55+d*1.1;ctx.stroke()}
  /* bateaux */
  const lampOn=night>.3;
- if(!reduce)for(const b of boats){b.x+=b.dir*b.v/30}
+ if(!reduce)for(const b of boats){b.x+=b.dir*b.v*dt}
  const gone=boats.filter(b=>b.x<-BT[b.t].L*b.sc*1.3||b.x>W+BT[b.t].L*b.sc*1.3);if(gone.length){boats=boats.filter(b=>!gone.includes(b));spawnT=setTimeout(()=>{if(!dead)spawn(false)},2500+rnd()*8000)}
  boats.slice().sort((a,b)=>a.d-b.d).forEach(b=>{const T=BT[b.t];const fill=L?mixc(S.hor,[22,40,68],.82):mixc(S.hor,[2,8,18],.84),gl=[201,164,92];
   const bob=Math.sin(t*.9+b.ph)*.022,hv=Math.sin(t*1.3+b.ph)*1.1*b.sc;
@@ -244,7 +246,7 @@ let running=false,last=0,vis=true;
 let dead=false,ro,io,mo,rIv,spawnT;
 function kill(){removeEventListener('scroll',parQ);dead=true;running=false;try{ro.disconnect();io.disconnect();mo.disconnect()}catch(e){}document.removeEventListener('visibilitychange',onVis);clearInterval(rIv);clearTimeout(spawnT);if(cv.parentNode)cv.remove()}
 const onVis=()=>{if(host.isConnected)document.hidden?stop():start();else kill()};
-function loop(now){if(!running)return;if(dead||!host.isConnected){kill();return}requestAnimationFrame(loop);if(now-last<33)return;if(window.__btTouch&&performance.now()-window.__btSc<120)return;last=now;frame(now)}
+function loop(now){if(!running)return;if(dead||!host.isConnected){kill();return}requestAnimationFrame(loop);if(document.hidden)return;last=now;frame(now)}
 function start(){if(dead||reduce||running||!vis||document.hidden)return;running=true;requestAnimationFrame(loop)}
 function stop(){running=false}
 window.__btHeroStop=kill;
