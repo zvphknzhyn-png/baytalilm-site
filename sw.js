@@ -4,7 +4,7 @@
    - Assets statiques same-origin (css/js/img/fonts/data) : cache-first + mise à jour en arrière-plan.
    - Flux audio, requêtes non-GET, autres domaines : jamais interceptés.
    Changer VERSION purge les anciens caches ; skipWaiting + clients.claim => aucune version bloquée. */
-const VERSION = 'bt-pwa-20261222g';
+const VERSION = 'bt-pwa-20261222h';
 const STATIC = VERSION + '-static';
 const PAGES = VERSION + '-pages';
 const API = VERSION + '-api';
