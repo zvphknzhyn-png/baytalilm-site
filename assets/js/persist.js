@@ -40,7 +40,11 @@ const SKIN=`#bt-dock{position:fixed;bottom:16px;left:50%;transform:translateX(-5
 .player.big{margin:34px 0 0;padding:24px 26px;border-radius:22px;max-width:560px}
 .player.big .pp{width:56px;height:56px}
 .player.big b{font-size:19px!important}
-.player.big canvas{height:64px!important}`;
+.player.big canvas{height:64px!important}
+#bt-dock .bt-dock-close{appearance:none;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--chip);color:var(--text);font-size:20px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:border-color .2s,background .2s}
+#bt-dock .bt-dock-close:hover{border-color:var(--gold);background:rgba(201,164,92,.16)}
+body.bt-dock-open{padding-bottom:96px}
+@media (max-width:760px){body.bt-dock-open{padding-bottom:112px}#bt-dock .player.big{padding:14px 16px}#bt-dock .player.big .pp{width:46px;height:46px}}`;
 
 function pageStyle(doc){return (doc||document).querySelector('head style')}
 function viewNodes(doc){
@@ -72,7 +76,9 @@ function ensureDock(){
  let d=document.getElementById('bt-dock');
  if(d)return d;
  d=document.createElement('div');d.id='bt-dock';d.setAttribute('hidden','');
- d.innerHTML='<div class="player big"><div class="row"><div class="pp" role="button" tabindex="0" title="Lecture / pause"><svg class="i-pause" width="24" height="24" viewBox="0 0 24 24" fill="#0B1E36"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg><svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="#0B1E36"><path d="M8 4.5v15l12-7.5z"/></svg></div><div style="flex:1"><div style="font-size:12.5px" class="faint bt-dock-meta"></div><b style="font-size:15px" class="bt-dock-name"></b></div><span class="bdg bdg-live bt-dock-bdg"><i></i>En direct</span></div></div>';
+ d.innerHTML='<div class="player big"><div class="row"><div class="pp" role="button" tabindex="0" title="Lecture / pause"><svg class="i-pause" width="24" height="24" viewBox="0 0 24 24" fill="#0B1E36"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg><svg class="i-play" width="16" height="16" viewBox="0 0 24 24" fill="#0B1E36"><path d="M8 4.5v15l12-7.5z"/></svg></div><div style="flex:1"><div style="font-size:12.5px" class="faint bt-dock-meta"></div><b style="font-size:15px" class="bt-dock-name"></b></div><span class="bdg bdg-live bt-dock-bdg"><i></i>En direct</span><button type="button" class="bt-dock-close" aria-label="Fermer le lecteur radio" title="Fermer la radio">×</button></div></div>';
+ const x=d.querySelector('.bt-dock-close');
+ if(x)x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem('bt-radio-dismissed','1')}catch(err){}if(window.BaytRadio&&window.BaytRadio.close)window.BaytRadio.close();else if(window.BaytRadio&&window.BaytRadio.pause)window.BaytRadio.pause();d.classList.remove('on');d.setAttribute('hidden','');document.body.classList.remove('bt-dock-open')});
  document.body.appendChild(d);
  return d;
 }
@@ -85,10 +91,12 @@ function syncDock(){
  const name=pageName(location.href);
  const hasFull=!!document.getElementById('player');
  const hasHome=!!document.querySelector('#bt-view .player.big, body > .player.big, .rsec .player.big');
+ let dismissed=false;try{dismissed=localStorage.getItem('bt-radio-dismissed')==='1'}catch(e){}
  const active=window.BaytRadio&&(window.BaytRadio.current&&window.BaytRadio.current());
- const show=!!active&&!hasFull&&!(isHome(name)&&hasHome);
+ const show=!dismissed&&!!active&&!hasFull&&!(isHome(name)&&hasHome);
  d.classList.toggle('on',show);
  if(show)d.removeAttribute('hidden');else d.setAttribute('hidden','');
+ if(document.body)document.body.classList.toggle('bt-dock-open',show);
  if(show&&window.BaytRadio&&window.BaytRadio.bind){/* compact déjà lié */}
 }
 function syncNav(doc){

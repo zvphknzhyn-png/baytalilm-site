@@ -149,8 +149,9 @@ function playTrack(i,autoplay,at){
 }
 
 function toggle(){
- if(!cur){const d=BYID['190']||BYID['455']||ST[0];if(d)return startStation(d,true);return}
+ if(!cur){try{localStorage.removeItem('bt-radio-dismissed')}catch(e){}const d=BYID['190']||BYID['455']||ST[0];if(d)return startStation(d,true);return}
  if(audio.paused||(document.getElementById('player')||{}).classList&&document.getElementById('player').classList.contains('paused')){
+  try{localStorage.removeItem('bt-radio-dismissed')}catch(e){}
   paused(false);errs=0;
   if(isLive(cur)){srcTry=0;setState('Connexion…');loadSrc(cands[0]||liveCands(cur.u)[0])}
   else if(audio.getAttribute('src')&&!audio.error){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
@@ -228,7 +229,7 @@ function openSurahPicker(){
 const esc2=x=>String(x==null?'':x).replace(/[&<>"]/g,'');
 const roll=v=>'<span class="bt-roll"><span class="bt-roll-num">'+v+'</span></span>';
 let AYT=null,aytP=null,ayah={k:'',list:null,cur:0};
-function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261222e').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
+function aytMap(){if(AYT)return Promise.resolve(AYT);return aytP||(aytP=fetch('assets/data/ayat-timing.json?v=20261222f').then(r=>r.json()).then(j=>AYT=j.reads||{}).catch(()=>AYT={}))}
 function preSub(n,v){const so=SUR[n-1];return 'Sourate '+esc2(so?so.tr:'')+' '+n+' · '+(v?'Verset '+roll(v):'Préenregistré')}
 function loadAyat(s,n){const k=s.id+'|'+n;ayah={k,list:null,cur:0};
  aytMap().then(m=>{const rd=m[s.id];if(!rd||ayah.k!==k)return;return fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+n+'&read='+rd).then(r=>r.json()).then(a=>{
@@ -526,8 +527,9 @@ ensureData().then(async()=>{
    const age=Math.max(0,Date.now()-(st.at||0));
    /* reprise : même sourate, même position (+ le temps écoulé pendant le changement de page si la lecture continuait) */
    const t=isLive(s)?0:Math.max(0,(+st.t||0)+(st.play&&age<10*60e3?age/1000:0));
-   const play=st.play&&age<6*3600e3;
-   if(play||onRadio()||!isLive(s)){await startStation(s,play||onRadio(),{trk:st.trk,surah:st.surah,t});restored=true}}
+   let dismissed=false;try{dismissed=localStorage.getItem('bt-radio-dismissed')==='1'}catch(e){}
+   const play=!dismissed&&st.play&&age<6*3600e3;
+   if(play||onRadio()){await startStation(s,play||onRadio(),{trk:st.trk,surah:st.surah,t});restored=true}}
  }catch(e){}
  if(!restored&&onRadio()){
   const want=new URLSearchParams(location.search).get('station')||(location.hash.match(/^#station-(\d+)$/)||[])[1];

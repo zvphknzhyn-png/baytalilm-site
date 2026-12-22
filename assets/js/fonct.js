@@ -23,20 +23,27 @@ if(pageOf()==='abonnements'){
  setL($('.life a.btn'),PAY('vie'));
  $$('.tk').forEach(t=>{const n=$('.big',t);const k=n&&(n.dataset.count||(n.textContent||'').replace(/\D/g,''));if(S[k])setL($('a.btn',t),PAY('tokens-'+k))});
  void S;
+}
+/* ===== FAQ : accordéon fonctionnel sur toutes les pages ===== */
+(function(){
  const ANS={
   'radio':'L’offre gratuite donne accès à <mp> radios en direct en message privé, à écouter seul ou avec la communauté dans le salon Quran Radio. Premium débloque toutes les stations de la radio Coran, en direct et préenregistrées.',
-  'bots':'Chaque formule indique ce qu’elle inclut dans sa liste. Pour savoir ce qui est activé sur un bot précis, écris-nous depuis la page Contact : nous te répondons avec le détail pour ton cas.',
+  'bots':'Chaque formule indique ce qu’elle inclut dans sa liste (Discord et Telegram). Pour savoir ce qui est activé sur un bot précis, écris-nous depuis la page Contact : nous te répondons avec le détail pour ton cas.',
   'vie':'L’accès à vie se règle une seule fois, sans renouvellement. Il inclut la radio Coran 24h/24, l’usage illimité, 15 000 tokens API offerts, l’accès à la banque d’images, le support prioritaire à vie et l’accès bêta aux nouvelles fonctions.',
   'resilier':'L’offre mensuelle est sans engagement et résiliable à tout moment. Pour changer d’offre ou résilier, écris-nous depuis la page Contact et nous nous en occupons.'};
- const keyOf=t=>/radio avec l’offre gratuite/i.test(t)?'radio':/3 bots/i.test(t)?'bots':/accès à vie/i.test(t)?'vie':/changer d’offre|résilier/i.test(t)?'resilier':null;
- $$('.faq .q').forEach(q=>{const sym=q.lastElementChild;let a=q.nextElementSibling&&q.nextElementSibling.classList.contains('a')?q.nextElementSibling:null;
-  const key=keyOf(q.firstElementChild.textContent);
-  if(!a&&key){a=document.createElement('div');a.className='a';a.innerHTML='';a.textContent=ANS[key];if(key==='radio'){a.innerHTML=a.innerHTML.replace('&lt;mp&gt;','<span data-stat="mp">163</span>');if(window.BT_STATS)a.querySelector('[data-stat]').textContent=window.BT_STATS.mp}}
-  const store=a;let open=!!(q.nextElementSibling&&q.nextElementSibling===a);
-  keyable(q);q.setAttribute('aria-expanded',open);
-  q.addEventListener('click',()=>{if(!store)return;open=!open;if(open)q.after(store);else store.remove();sym.textContent=open?'−':'+';q.setAttribute('aria-expanded',open)});
-  if(!store)sym.textContent=''});
-}
+ const keyOf=t=>/radio avec l’offre gratuite/i.test(t)?'radio':/3 bots|bots Discord et Telegram/i.test(t)?'bots':/accès à vie/i.test(t)?'vie':/changer d’offre|résilier/i.test(t)?'resilier':null;
+ $$('.faq .q').forEach(q=>{if(q.dataset.btFaq==='1')return;q.dataset.btFaq='1';
+  const sym=q.lastElementChild;let a=q.nextElementSibling&&q.nextElementSibling.classList.contains('a')?q.nextElementSibling:null;
+  const key=keyOf((q.firstElementChild&&q.firstElementChild.textContent)||q.textContent||'');
+  if(!a&&key){a=document.createElement('div');a.className='a';a.textContent=ANS[key];if(key==='radio'){a.innerHTML=a.innerHTML.replace('&lt;mp&gt;','<span data-stat="mp">163</span>');if(window.BT_STATS){const st=a.querySelector('[data-stat]');if(st)st.textContent=window.BT_STATS.mp}}}
+  const store=a;const startClosed=sym&&sym.textContent.trim()==='+';
+  let open=!!(store&&q.nextElementSibling===store&&!startClosed);
+  if(store&&!open&&store.parentNode)store.remove();
+  if(sym)sym.textContent=store?(open?'−':'+'):'';
+  keyable(q);q.setAttribute('aria-expanded',String(open));
+  q.addEventListener('click',()=>{if(!store)return;open=!open;if(open)q.after(store);else store.remove();if(sym)sym.textContent=open?'−':'+';q.setAttribute('aria-expanded',String(open))});
+ });
+})();
 /* ===== Contact : vrais champs + envoi ===== */
 if(pageOf()==='contact'){(function(){
  const form=$('.card.form');if(!form)return;
@@ -86,13 +93,7 @@ if(pageOf()==='contact'){(function(){
 /* ===== Accueil : invocation du jour — pas de faux abonnement par e-mail ===== */
 if($('#duaday')){const f=$('#duaday form');on(f,'submit',()=>{const ok=$('#duaday .ok');if(!ok)return;
  const ep=CFG.CONTACT_ENDPOINT,em=$('input',f).value.trim();
- ok.innerHTML='Pour la recevoir chaque jour, active les rappels dans le <a href="'+(CFG.CONTACT_TELEGRAM||'https://t.me/Baytalilmapp')+'" target="_blank" rel="noopener" style="text-decoration:underline">bot Telegram</a>.'})}
-/* ===== Bot X : réglages d'exemple sélectionnables ===== */
-if(pageOf()==='bot-x'){
- $$('.xcfg .row').forEach((row,ri)=>{const chips=$$('.chip',row);if(!chips.length)return;const single=/par jour/i.test(row.firstElementChild.textContent);
-  chips.forEach(c=>{keyable(c);c.addEventListener('click',()=>{if(single)chips.forEach(x=>x.classList.toggle('on',x===c));else{const n=chips.filter(x=>x.classList.contains('on')).length;if(c.classList.contains('on')&&n===1)return;c.classList.toggle('on')}})})});
- $$('.xcfg .sw').forEach(sw=>{keyable(sw);sw.setAttribute('role','switch');sw.setAttribute('aria-checked','true');sw.addEventListener('click',()=>{const off=sw.getAttribute('aria-checked')==='true';sw.setAttribute('aria-checked',!off);sw.style.background=off?'#6b7a8c':'';sw.style.transform=off?'scaleX(-1)':''})});
-}
+ ok.innerHTML='Les e-mails automatiques ne sont pas encore activés. Pour recevoir l’invocation chaque jour, active les rappels dans le <a href="'+(CFG.TELEGRAM_BOT||'https://t.me/Mawjaassobot')+'" target="_blank" rel="noopener" style="text-decoration:underline">bot Telegram @Mawjaassobot</a>.'})}
 /* ===== Bot Discord : onglets « Les vrais messages du bot » ===== */
 if(pageOf()==='bot-discord'){
  const tabs=$$('.tabs-ds span'),grid=$('.dgrid2');

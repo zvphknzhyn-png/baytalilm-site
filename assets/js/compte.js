@@ -223,7 +223,7 @@ function initAdmin(){const root=$('[data-page="admin"]');if(!root)return;if(!sto
   const ul=$('[data-list="serveurs"]');if(ul)ul.innerHTML=d&&d.liste&&d.liste.length?d.liste.map(g=>row(ico(g.icone,g.nom),esc(g.nom)+(g.principal?' <small class="faint">· officiel</small>':''),
    fmt(g.membres)+' membres'+(g.humains!=null?' ('+fmt(g.humains)+' humains, '+fmt(g.bots)+' bots)':'')+' · '+fmt(g.en_ligne)+' en ligne')).join(''):none;
   const po=$('[data-list="offres"]');if(po)po.innerHTML=p?Object.entries(p.par_offre).map(([k,v])=>'<div class="ofr'+(v?'':' zero')+'"><span>'+esc(k)+'</span><b>'+fmt(v)+'</b></div>').join(''):none;
-  const dl=$('[data-list="derniers"]');if(dl)dl.innerHTML=(c.derniers||[]).map(x=>row(x.avatar?ico(x.avatar,x.name):esc(initials(x.name)),esc(x.name),'inscrit le '+dt(x.created))).join('')||row('·','Aucun inscrit','');
+  LAST_USERS=c.derniers||[];renderDerniers();
   set('maj',hm());
  }).catch(e=>{if(e.status===401)needLogin();else if(e.status===403){location.replace('dashboard.html')}else set('maj','serveur injoignable ('+hm()+')')});
  /* notifications en direct des bots (modération, contact non lu, incidents) */
@@ -231,8 +231,22 @@ function initAdmin(){const root=$('[data-page="admin"]');if(!root)return;if(!sto
  const loadNotifs=()=>call('/admin/notifications').then(n=>{set('notifs-resume',n.alertes?n.alertes+' alerte(s) · '+n.total+' au total':n.total?n.total+' notification(s)':'rien à signaler');
   const bd=$('[data-stat-admin="notifs-badge"]');if(bd){bd.hidden=!n.alertes&&!n.total;bd.textContent=n.alertes||n.total||''}
   const box=$('[data-list="notifs"]');if(box)box.innerHTML=n.items.length?n.items.map(i=>'<div class="h"'+(i.type==='contact'&&i.ref?' data-open-msg="'+i.ref+'" style="cursor:pointer"':'')+'><div class="cv '+esc(i.niveau)+'">'+(lvl[i.niveau]||'·')+'</div><div style="min-width:0"><b>'+esc(i.titre)+'</b><span>'+esc(typ[i.type]||i.type)+' · '+(i.date?dt(i.date):ND)+(i.detail?' · '+esc(i.detail):'')+'</span></div></div>').join(''):row('✓','Rien à signaler','Les alertes de modération, messages non lus et incidents des bots apparaissent ici en direct.')}).catch(()=>set('notifs-resume','indisponible'));
- const loadUsers=()=>call('/admin/users').then(r=>{const box=$('[data-list="users"]');if(!box)return;
-  box.innerHTML=r.utilisateurs.length?'<table class="t"><tr><th>#</th><th>Nom</th><th>E-mail</th><th>Tokens</th><th>Clés</th><th>Requêtes</th><th>Inscrit</th></tr>'+r.utilisateurs.map(x=>'<tr><td>'+x.id+'</td><td>'+esc(x.name)+(x.role==='admin'?' ★':'')+'</td><td>'+esc(x.email||'—')+'</td><td>'+(x.role==='admin'?'illimité':fmt(x.tokens_balance))+'</td><td>'+fmt(x.cles)+'</td><td>'+fmt(x.requetes)+'</td><td>'+dt(x.created)+'</td></tr>').join('')+'</table>':'<p class="faint">Aucun utilisateur.</p>'}).catch(()=>{});
+ let ALL_USERS=[],LAST_USERS=[],PROV_FILTER='all';
+ const hasProv=(u,p)=>{
+  if(p==='all')return true;
+  const ps=Array.isArray(u.providers)?u.providers.map(x=>typeof x==='string'?x.toLowerCase():(x&&x.provider||'').toLowerCase()):[];
+  if(p==='email')return u.has_password===true||ps.includes('email')||ps.includes('password')||(!!u.email&&!ps.length);
+  return ps.includes(p)||!!u[p]||!!u[p+'_id'];
+ };
+ const renderDerniers=()=>{
+  const dl=$('[data-list="derniers"]');if(!dl)return;
+  const src=(PROV_FILTER==='all'&&LAST_USERS.length)?LAST_USERS:(ALL_USERS.length?ALL_USERS:LAST_USERS);
+  const list=src.filter(u=>hasProv(u,PROV_FILTER));
+  dl.innerHTML=list.length?list.map(x=>{const sub=(x.email?esc(x.email)+' · ':'')+'inscrit le '+dt(x.created);return row(x.avatar?ico(x.avatar,x.name):esc(initials(x.name)),esc(x.name),sub)}).join(''):row('·','Aucun compte pour ce filtre','');
+ };
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-filter-prov]');if(!b)return;const p=b.dataset.filterProv;PROV_FILTER=(PROV_FILTER===p&&p!=='all')?'all':p;$$('[data-filter-prov]').forEach(x=>x.classList.toggle('on',x.dataset.filterProv===PROV_FILTER));renderDerniers()});
+ const loadUsers=()=>call('/admin/users').then(r=>{ALL_USERS=r.utilisateurs||[];renderDerniers();const box=$('[data-list="users"]');if(!box)return;
+  box.innerHTML=ALL_USERS.length?'<table class="t"><tr><th>#</th><th>Nom</th><th>E-mail</th><th>Tokens</th><th>Clés</th><th>Requêtes</th><th>Inscrit</th></tr>'+ALL_USERS.map(x=>'<tr><td>'+x.id+'</td><td>'+esc(x.name)+(x.role==='admin'?' ★':'')+'</td><td>'+esc(x.email||'—')+'</td><td>'+(x.role==='admin'?'illimité':fmt(x.tokens_balance))+'</td><td>'+fmt(x.cles)+'</td><td>'+fmt(x.requetes)+'</td><td>'+dt(x.created)+'</td></tr>').join('')+'</table>':'<p class="faint">Aucun utilisateur.</p>'}).catch(()=>{});
  document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form="credit"]');if(!f)return;e.preventDefault();const fd=Object.fromEntries(new FormData(f));const m=f.querySelector('[data-msg]');
   call('/admin/tokens',{body:{user_id:+fd.user_id,delta:+fd.delta,reason:fd.reason}}).then(r=>{if(m)m.textContent='Fait. Nouveau solde : '+fmt(r.tokens_balance)+' tokens.';f.reset();loadUsers()}).catch(x=>{if(m)m.textContent=x.message})});
  loadUsers();
@@ -246,13 +260,14 @@ function initAdmin(){const root=$('[data-page="admin"]');if(!root)return;if(!sto
   q('subject').textContent=x.subject||'(sans objet)';q('subject2').textContent=x.subject||'—';q('name').textContent=x.name||'—';q('email').textContent=x.email?'<'+x.email+'>':'';q('email').href='mailto:'+(x.email||'');q('date').textContent=dtM(x.created);
   const ex=x.extra&&Object.keys(x.extra).length?Object.entries(x.extra).map(([k,v])=>k+' : '+v).join(' · '):'';q('extra').textContent=ex;q('extra').hidden=!ex;q('extra-l').hidden=!ex;q('message').textContent=x.message||'';
   const quote='\n\n---\nLe '+dtM(x.created)+', '+(x.name||'')+' a écrit :\n'+String(x.message||'').split('\n').map(l=>'> '+l).join('\n');
-  q('reply').href='mailto:'+(x.email||'')+'?subject='+encodeURIComponent('Re: '+(x.subject||''))+'&body='+encodeURIComponent(quote.slice(0,1500));const lb=q('lu');lb.dataset.id=x.id;lb.dataset.v=x.lu?'0':'1';lb.textContent=x.lu?'Marquer comme non lu':'Marquer comme lu';lb.disabled=false;
+  q('reply').href='mailto:'+(x.email||'')+'?subject='+encodeURIComponent('Re: '+(x.subject||''))+'&body='+encodeURIComponent(quote.slice(0,1500));const lb=q('lu');lb.dataset.id=x.id;lb.dataset.v=x.lu?'0':'1';lb.textContent=x.lu?'Marquer comme non lu':'Marquer comme lu';lb.disabled=false;const db=q('del');if(db){db.dataset.id=x.id;db.disabled=false}
   if(mm.open)return;try{if(typeof mm.showModal==='function'){mm.showModal();mm.scrollTop=0;return}}catch(e){}
   mm.classList.add('mm-fb');mm.setAttribute('open','');mm.scrollTop=0};
  if(mm){if(typeof mm.close!=='function')mm.close=()=>{mm.removeAttribute('open');mm.classList.remove('mm-fb')};
   mm.addEventListener('submit',e=>{if(!mm.showModal||mm.classList.contains('mm-fb')){e.preventDefault();mm.close()}})}
  document.addEventListener('click',e=>{const o=e.target.closest('[data-open-msg]');if(o){e.preventDefault();if(!MSG[o.dataset.openMsg])loadMsg().then(()=>openMsg(o.dataset.openMsg));else openMsg(o.dataset.openMsg);return}
   const b=e.target.closest('[data-mm="lu"]');if(b){b.disabled=true;call('/admin/messages/lu',{method:'POST',body:{id:+b.dataset.id,lu:b.dataset.v==='1'}}).then(()=>{if(mm.close)mm.close();loadMsg();loadNotifs()}).catch(()=>{b.disabled=false})}
+  const db=e.target.closest('[data-mm="del"]');if(db){if(!confirm('Supprimer définitivement ce message de contact ?'))return;db.disabled=true;const id=db.dataset.id;call('/admin/contacts/'+encodeURIComponent(id),{method:'DELETE'}).then(()=>{delete MSG[id];if(mm.close)mm.close();loadMsg();loadNotifs()}).catch(err=>{db.disabled=false;alert((err&&err.message)||'Suppression impossible.')})}
   if(e.target===mm&&mm.close)mm.close()});
  document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open-msg]')){e.preventDefault();openMsg(e.target.dataset.openMsg)}});
  const all=()=>Promise.all([load(),loadMsg(),loadNotifs()]);

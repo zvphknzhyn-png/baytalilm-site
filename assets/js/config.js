@@ -11,7 +11,8 @@ window.BAYT_CONFIG = window.BAYT_CONFIG || {
   AUTH_API: "https://api.baytalilm.info/api",
   CONTACT_ENDPOINT: "https://api.baytalilm.info/api/contact",
   CONTACT_EMAIL: "mawja.contact@gmail.com",
-  CONTACT_TELEGRAM: "https://t.me/Baytalilmapp",
+  CONTACT_TELEGRAM: "https://t.me/baytalilm1",
+  TELEGRAM_BOT: "https://t.me/Mawjaassobot",
   DISCORD_ADD_BOT: "https://discord.com/oauth2/authorize?client_id=1533905375030415541&permissions=277028916288&integration_type=0&scope=bot%20applications.commands"
 };
 

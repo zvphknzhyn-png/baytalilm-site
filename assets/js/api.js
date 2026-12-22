@@ -26,7 +26,7 @@ function build(e,cat){
   const val=ev[p.name]!==undefined?ev[p.name]:(p.default||'');
   const inp=p.enum?`<select class="in" data-p="${p.name}" data-in="${p.in}" style="width:100%;color:var(--text);background:var(--surf-solid)">${p.enum.map(o=>`<option value="${o}"${o===(ev[p.name]||'fr')?' selected':''}>${(p.name==='lang'&&LANGN[o])||o}</option>`).join('')}</select>`:`<input class="in" data-p="${p.name}" data-in="${p.in}" value="${esc(val)}" placeholder="${esc(p.name)}" style="width:100%;color:var(--text)" autocomplete="off">`;
   return `<div><label>${esc(p.name.toUpperCase())}${p.required?' *':''}</label>${inp}</div>`}).join('');
- const tbl=e.params.length?`<div class="lab">Paramètres</div><table class="ptab"><tr><th>Nom</th><th>Type</th><th>Description</th></tr>${e.params.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.required?'<sup>*</sup>':''}<div>${p.in}</div></td><td><span class="ty">${esc(p.type)}${p.enum?' · '+p.enum.join('|'):''}</span></td><td>${esc(p.desc)}</td></tr>`).join('')}</table>`:'<p class="muted">Aucun paramètre.</p>';
+ const tbl=e.params.length?`<div class="lab">Paramètres</div><div class="ptab-wrap"><table class="ptab"><tr><th>Nom</th><th>Type</th><th>Description</th></tr>${e.params.map(p=>`<tr><td><b>${esc(p.name)}</b>${p.required?'<sup>*</sup>':''}<div>${p.in}</div></td><td><span class="ty">${esc(p.type)}${p.enum?' · '+p.enum.join('|'):''}</span></td><td>${esc(p.desc)}</td></tr>`).join('')}</table></div>`:'<p class="muted">Aucun paramètre.</p>';
  const needKey=e.auth?'Clé API requise : en-tête <code>X-API-Key</code> ou paramètre <code>api_key</code>.':'Accessible sans clé.';
  const d=document.createElement('div');d.className='ep';d.id=id;d.dataset.s=(e.summary+' '+e.path+' '+cat.fr+' '+cat.key).toLowerCase();
  d.innerHTML=`<div class="ep-h" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer"><em${e.method==='POST'?' style="color:#e0b45a;background:rgba(224,180,90,.12);border-color:rgba(224,180,90,.35)"':''}>${e.method}</em><code>${pathParts(e)}</code><span>${esc(e.summary)}</span><i>⌄</i></div><div class="ep-b" hidden><p class="muted" style="margin-top:12px">${needKey} Ajoutez <code>lang=ar|fr|en|es</code> pour choisir la langue : le texte arabe est toujours renvoyé.</p>${tbl}<div class="try"><div class="lab" style="color:var(--gold)">▷ Essayer</div><div class="tf" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr)) auto">${fields}<a class="btn btn-gold btn-sm" role="button" tabindex="0" data-send>Envoyer</a></div>${LIVE&&e.auth?`<div style="margin-top:10px"><label class="lab">X-API-Key</label><input class="in" data-key value="" placeholder="Votre clé API" style="width:100%;color:var(--text);margin-top:4px" autocomplete="off"></div>`:''}<div class="rmeta lab" style="margin-top:14px" hidden></div><pre class="code" style="margin-top:8px;font-size:13px;max-height:360px;overflow:auto" data-out hidden></pre><div style="margin-top:12px"><a class="btn btn-g btn-sm" role="button" tabindex="0" data-copy>Copier la requête curl</a></div></div></div>`;
@@ -37,11 +37,52 @@ function reqUrl(d,e){let path=e.path;const qs=new URLSearchParams();
 function curl(d,e){const r=reqUrl(d,e),u=(LIVE||DOC.base)+r.rel;
  if(e.method==='POST')return `curl -X POST "${u}" \\\n  -H "X-API-Key: VOTRE_CLE" -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(e.body||{})}'`;
  return `curl "${u}"`+(e.auth?` \\\n  -H "X-API-Key: VOTRE_CLE"`:'')}
+function localizeExample(e,lang){
+ const raw=e.example&&e.example.body;
+ if(!raw)return null;
+ let body;try{body=JSON.parse(JSON.stringify(raw))}catch(x){body=raw}
+ if(!lang||lang==='fr')return body;
+ const quranT={
+  es:{surah:'La Apertura',edition:'spanish_garcia',text:'En el nombre de Alá, el Compasivo, el Misericordioso.'},
+  en:{surah:'The Opening',edition:'en.sahih',text:'In the name of Allah, the Entirely Merciful, the Especially Merciful.'},
+  ar:{surah:'الفاتحة',edition:'ar.uthmani',text:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'}
+ };
+ const L=quranT[lang];
+ if(L&&body&&typeof body==='object'){
+  const walk=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}
+   for(const k of Object.keys(o)){
+    const v=o[k];
+    if(k==='lang'||k==='language')o[k]=lang;
+    else if(typeof v==='string'){
+     if(/french_rashid/i.test(v))o[k]=L.edition;
+     else if(/L[’']Ouverture/i.test(v))o[k]=L.surah;
+     else if(/Au nom d[’']Allah/i.test(v))o[k]=L.text;
+    }else if(v&&typeof v==='object')walk(v);
+   }
+  };
+  walk(body);
+ }
+ return body;
+}
 async function send(d,e){
  const out=$('[data-out]',d),meta=$('.rmeta',d);out.hidden=false;meta.hidden=false;
- if(LIVE){const r=reqUrl(d,e),k=$('[data-key]',d);try{const t0=performance.now();const res=await fetch(LIVE+r.rel,{method:e.method,headers:Object.assign({},k&&k.value?{'X-API-Key':k.value.trim()}:{},e.method==='POST'?{'Content-Type':'application/json'}:{}),body:e.method==='POST'?JSON.stringify(e.body||{}):undefined});const j=await res.json();meta.textContent=res.status+' '+(res.ok?'OK':'Erreur')+' · '+Math.round(performance.now()-t0)+' ms';meta.style.color=res.ok?'var(--gold)':'#e07070';out.innerHTML=hl(j);return}catch(x){meta.textContent='Connexion impossible';meta.style.color='#e07070';out.textContent=String(x);return}}
- if(e.example){meta.style.color='var(--gold)';meta.textContent='Exemple de réponse (l’API en ligne s’ouvre prochainement)';out.innerHTML=hl(e.example.body)}
- else{meta.style.color='var(--gold)';meta.textContent='L’API en ligne s’ouvre prochainement';out.textContent=e.method==='POST'?'Envoyez ce corps JSON :\n'+JSON.stringify(e.body||{},null,2):'Pas encore d’exemple pour cet endpoint.'}}
+ const r=reqUrl(d,e),kEl=$('[data-key]',d),key=kEl&&kEl.value?kEl.value.trim():(CFG.BAYT_API_KEY||'');
+ const apiBase=(LIVE||(DOC&&DOC.base)||'https://api.baytalilm.info').replace(/\/$/,'');
+ const langEl=$('[data-p="lang"]',d),lang=langEl?langEl.value:'fr';
+ if(key||!e.auth){
+  meta.style.color='var(--gold)';meta.textContent='Requête en cours…';
+  try{const t0=performance.now();
+   const res=await fetch(apiBase+r.rel,{method:e.method,headers:Object.assign({},key?{'X-API-Key':key}:{},e.method==='POST'?{'Content-Type':'application/json'}:{}),body:e.method==='POST'?JSON.stringify(e.body||{}):undefined});
+   const j=await res.json().catch(()=>({error:'Réponse non-JSON (HTTP '+res.status+')'}));
+   meta.textContent=res.status+' '+(res.ok?'OK':'Erreur')+' · '+Math.round(performance.now()-t0)+' ms';
+   meta.style.color=res.ok?'var(--gold)':'#e07070';out.innerHTML=hl(j);return
+  }catch(x){meta.textContent='Connexion impossible — aperçu d’exemple affiché';meta.style.color='#e07070'}
+ }
+ const ex=localizeExample(e,lang);
+ const langLab=LANGN[lang]||lang;
+ if(ex){meta.style.color='var(--gold)';meta.textContent='Aperçu d’exemple ('+langLab+') · Renseignez une clé X-API-Key pour un appel en direct';out.innerHTML=hl(ex)}
+ else{meta.style.color='var(--gold)';meta.textContent='Clé X-API-Key requise pour interroger cet endpoint en direct';out.textContent=e.method==='POST'?'Envoyez ce corps JSON :\n'+JSON.stringify(e.body||{},null,2):'Saisissez votre clé X-API-Key ci-dessus puis cliquez sur Envoyer.'}
+}
 function toggle(d,open){const b=$('.ep-b',d),h=$('.ep-h',d),i=$('.ep-h i',d),o=open===undefined?!d.classList.contains('open'):open;d.classList.toggle('open',o);b.hidden=!o;h.setAttribute('aria-expanded',o);if(i)i.textContent=o?'⌃':'⌄'}
 (async function(){
  DOC=window.BAYT_API_DOC;if(!DOC)return; /* doc privée : chargée par compte.js depuis le backend (/api/membre/docs) */
