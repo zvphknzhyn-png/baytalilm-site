@@ -151,184 +151,287 @@ html[data-theme] .pbtn:active {
 }
 
 /* --------------------------------------------------------------------------
-   2. RADIO PLAYER (radio.html) — Modern glass/gold Play button, sleek
-      Prev/Next, custom thin animated Volume slider, modern Waveform container
+   2. RADIO PLAYER (radio.html) — Ultra-clean, minimalist modern UI (v6)
+      Borderless floating waveform scrubber, satin gold Play button, ghost
+      transport controls, minimal hairline volume slider, refined queue & cards
    -------------------------------------------------------------------------- */
 html[data-theme] #player.bigp {
-  border-radius: 26px;
-  border: 1px solid rgba(210, 226, 245, .16);
-  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .07);
-  backdrop-filter: blur(18px) saturate(1.25);
-  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  border-radius: 28px;
+  border: 1px solid rgba(210, 226, 245, .11);
+  background: linear-gradient(160deg, rgba(12, 32, 58, .76) 0%, rgba(8, 22, 42, .84) 100%);
+  box-shadow:
+    0 24px 60px -24px rgba(2, 8, 20, .72),
+    inset 0 1px 0 rgba(255, 255, 255, .07);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
 }
 
 html[data-theme="light"] #player.bigp {
-  border-color: rgba(11, 30, 54, .13);
-  box-shadow: var(--ui-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .85);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .90) 0%, rgba(244, 248, 253, .88) 100%);
+  border-color: rgba(11, 30, 54, .10);
+  box-shadow:
+    0 22px 54px -26px rgba(11, 30, 54, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
 }
 
-/* Waveform canvas container polish */
+html[data-theme] #player.bigp .l {
+  padding: 34px 38px 30px;
+}
+
+html[data-theme] #player.bigp .r {
+  border-left: 1px solid rgba(210, 226, 245, .08);
+  padding: 22px 20px;
+}
+
+html[data-theme="light"] #player.bigp .r {
+  border-left-color: rgba(11, 30, 54, .08);
+}
+
+/* Status badge & station meta — clean, border-light */
+html[data-theme] #player .pstate {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  border: 1px solid rgba(210, 226, 245, .14);
+  background: rgba(210, 226, 245, .06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+html[data-theme="light"] #player .pstate {
+  border-color: rgba(11, 30, 54, .10);
+  background: rgba(11, 30, 54, .045);
+}
+
+html[data-theme] #player .pmeta {
+  font-size: 12.5px !important;
+  color: rgba(210, 226, 245, .64);
+  letter-spacing: .01em;
+}
+
+html[data-theme="light"] #player .pmeta {
+  color: rgba(11, 30, 54, .58);
+}
+
+/* Now-playing title hierarchy */
+html[data-theme] #player .np {
+  margin-top: 18px !important;
+}
+
+html[data-theme] #player .np .pname-ar {
+  font-size: clamp(26px, 3.1vw, 36px);
+  line-height: 1.35;
+}
+
+html[data-theme] #player .np .pname {
+  font-size: clamp(23px, 2.7vw, 31px) !important;
+  font-weight: 500;
+  letter-spacing: -.012em;
+  margin-top: 2px;
+}
+
+html[data-theme] #player .np .psub {
+  font-size: 13.5px;
+  margin-top: 4px;
+  opacity: .78;
+}
+
+/* Waveform scrubber — borderless, sleek, floating cleanly without heavy box */
 html[data-theme] #player canvas.viz {
-  height: 82px;
-  border-radius: 16px;
-  padding: 10px 14px;
-  box-sizing: border-box;
-  background: linear-gradient(180deg, rgba(8, 22, 42, .48) 0%, rgba(11, 30, 54, .28) 100%);
-  border: 1px solid rgba(210, 226, 245, .1);
-  box-shadow: inset 0 2px 8px rgba(4, 12, 24, .32);
+  height: 62px !important;
+  margin-top: 22px !important;
+  padding: 2px 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
   cursor: pointer;
-  transition: border-color .25s ease, box-shadow .25s ease;
+  transition: opacity .22s ease, filter .25s ease;
 }
 
 html[data-theme] #player canvas.viz:hover {
-  border-color: rgba(201, 164, 92, .4);
+  filter: drop-shadow(0 0 10px rgba(201, 164, 92, .22));
 }
 
 html[data-theme="light"] #player canvas.viz {
-  background: linear-gradient(180deg, rgba(11, 30, 54, .055) 0%, rgba(11, 30, 54, .025) 100%);
-  border-color: rgba(11, 30, 54, .1);
-  box-shadow: inset 0 1px 5px rgba(11, 30, 54, .07);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
+/* Crisp, legible timestamps with subtle hairline divider */
 html[data-theme] #player .ptime {
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
+  font-weight: 500;
   letter-spacing: .04em;
-  margin-top: 10px;
+  margin-top: 4px !important;
+  padding-top: 8px;
+  border-top: 1px solid rgba(210, 226, 245, .08);
+  color: rgba(232, 238, 246, .86) !important;
 }
 
-/* Controls bar */
-html[data-theme] .ctrl2 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
+html[data-theme="light"] #player .ptime {
+  border-top-color: rgba(11, 30, 54, .08);
+  color: rgba(11, 30, 54, .80) !important;
+}
+
+html[data-theme] #player[data-mode="pl"] .ptime .t1,
+html[data-theme] #player .ptime .t2,
+html[data-theme] #player .ptime .t3 {
+  color: inherit !important;
+}
+
+/* Transport controls bar — airy, minimalist, centered */
+html[data-theme] #player .ctrl2 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  row-gap: 14px !important;
+  margin-top: 20px !important;
   flex-wrap: wrap;
 }
 
-/* Prev / Next / Fav minimal circular glass buttons */
-html[data-theme] .ctrl2 .cb:not(.pp) {
-  width: 44px;
-  height: 44px;
+/* Prev / Next / Fav — minimalist borderless ghost-glass circular buttons */
+html[data-theme] #player .ctrl2 .cb:not(.pp) {
+  width: 40px !important;
+  height: 40px !important;
   border-radius: 50%;
-  border: 1px solid rgba(210, 226, 245, .16);
-  background: rgba(210, 226, 245, .06);
-  color: var(--text);
-  box-shadow: var(--ui-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .08);
+  border: 1px solid transparent !important;
+  background: rgba(255, 255, 255, .045) !important;
+  color: rgba(232, 238, 242, .84);
+  box-shadow: none !important;
   transition:
     transform var(--ui-fast) var(--ui-spring),
     border-color .22s ease,
     background-color .22s ease,
-    color .22s ease,
-    box-shadow .25s ease;
+    color .22s ease;
 }
 
-html[data-theme="light"] .ctrl2 .cb:not(.pp) {
-  background: rgba(255, 255, 255, .82);
-  border-color: rgba(11, 30, 54, .14);
+html[data-theme="light"] #player .ctrl2 .cb:not(.pp) {
+  background: rgba(11, 30, 54, .045) !important;
+  color: rgba(11, 30, 54, .78);
 }
 
-html[data-theme] .ctrl2 .cb:not(.pp):hover {
-  transform: translateY(-2px);
-  border-color: rgba(201, 164, 92, .65);
-  background: rgba(201, 164, 92, .12);
+html[data-theme] #player .ctrl2 .cb:not(.pp):hover {
+  transform: translateY(-1px);
+  border-color: rgba(201, 164, 92, .35) !important;
+  background: rgba(201, 164, 92, .12) !important;
   color: var(--acc);
-  box-shadow: var(--ui-shadow-md), 0 0 0 3px rgba(201, 164, 92, .12);
 }
 
-html[data-theme] .ctrl2 .cb:not(.pp):active {
+html[data-theme] #player .ctrl2 .cb:not(.pp):active {
   transform: scale(.91);
 }
 
-html[data-theme] .ctrl2 .cb:not(.pp) svg {
-  width: 18px;
-  height: 18px;
+html[data-theme] #player .ctrl2 .cb:not(.pp) svg {
+  width: 17px;
+  height: 17px;
   transition: transform .22s var(--ui-spring);
 }
 
-/* Sleek modern Play / Pause button — glass gold ring + spring press + gentle halo */
-html[data-theme] .ctrl2 .pp {
-  width: 60px;
-  height: 60px;
+html[data-theme] #player .ctrl2 .fav.on {
+  color: var(--acc) !important;
+  background: rgba(201, 164, 92, .14) !important;
+  border-color: rgba(201, 164, 92, .38) !important;
+}
+
+/* Sleek refined satin-gold Play / Pause button (replaces oversized glowing orb) */
+html[data-theme] #player .ctrl2 .pp {
+  width: 56px !important;
+  height: 56px !important;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 246, 222, .48);
-  background:
-    radial-gradient(circle at 30% 24%, #F6E3B0 0%, #D4B06A 52%, #A67E38 100%);
+  border: 1px solid rgba(255, 250, 235, .42) !important;
+  background: linear-gradient(150deg, #F3DEAA 0%, #C9A45C 58%, #A57E37 100%) !important;
   color: #0B1E36;
   box-shadow:
-    0 4px 12px -2px rgba(201, 164, 92, .45),
-    0 14px 30px -10px rgba(201, 164, 92, .55),
-    inset 0 1px 1px rgba(255, 252, 240, .65);
+    0 8px 22px -8px rgba(201, 164, 92, .52),
+    0 2px 6px rgba(4, 12, 24, .28),
+    inset 0 1px 0 rgba(255, 252, 242, .62) !important;
   transition:
     transform var(--ui-fast) var(--ui-snap),
     box-shadow .28s var(--ui-spring),
     filter .22s ease;
 }
 
-html[data-theme] .ctrl2 .pp:hover {
-  transform: scale(1.055);
+html[data-theme] #player .ctrl2 .pp:hover {
+  transform: scale(1.05);
   box-shadow:
-    0 6px 16px -2px rgba(201, 164, 92, .52),
-    0 18px 36px -10px rgba(201, 164, 92, .65),
-    0 0 0 5px rgba(201, 164, 92, .14),
-    inset 0 1px 1px rgba(255, 252, 240, .75);
+    0 12px 28px -8px rgba(201, 164, 92, .62),
+    0 0 0 5px rgba(201, 164, 92, .12),
+    inset 0 1px 0 rgba(255, 252, 242, .75) !important;
 }
 
-html[data-theme] .ctrl2 .pp:active {
-  transform: scale(.93) !important;
+html[data-theme] #player .ctrl2 .pp:active {
+  transform: scale(.92) !important;
   transition-duration: .1s;
 }
 
-html[data-theme] .ctrl2 .pp svg {
-  width: 22px;
-  height: 22px;
+html[data-theme] #player .ctrl2 .pp svg {
+  width: 20px;
+  height: 20px;
   transition: transform .22s var(--ui-spring);
 }
 
-html[data-theme] .ctrl2 .pp .i-play {
+html[data-theme] #player .ctrl2 .pp .i-play {
   transform: translateX(1.5px);
 }
 
-html[data-theme] .ctrl2 .pp::before,
-html[data-theme] .ctrl2 .pp::after {
-  inset: -7px;
-  border: 1.5px solid rgba(212, 176, 106, .48);
-  animation: btPulseRing 2.6s cubic-bezier(.16, 1, .3, 1) infinite;
+html[data-theme] #player .ctrl2 .pp::before,
+html[data-theme] #player .ctrl2 .pp::after {
+  inset: -6px !important;
+  border: 1px solid rgba(212, 176, 106, .34);
+  animation: btPulseRing 2.8s cubic-bezier(.16, 1, .3, 1) infinite;
 }
 
-html[data-theme] .ctrl2 .pp::after {
-  animation-delay: 1.3s;
+html[data-theme] #player .ctrl2 .pp::after {
+  animation-delay: 1.4s;
 }
 
 @keyframes btPulseRing {
-  0% { transform: scale(.94); opacity: .75; }
-  100% { transform: scale(1.36); opacity: 0; }
+  0% { transform: scale(.95); opacity: .6; }
+  100% { transform: scale(1.32); opacity: 0; }
 }
 
-/* Modern thin animated Volume slider */
-html[data-theme] .ctrl2 .vol {
-  display: inline-flex;
+/* Minimalist borderless inline Volume slider (no bulky outer pill) */
+html[data-theme] #player .ctrl2 .vol {
+  display: inline-flex !important;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 0 14px;
-  height: 44px;
+  flex: 1 0 100% !important;
+  max-width: 220px !important;
+  height: 34px !important;
+  margin: 2px auto 0 !important;
+  padding: 0 6px !important;
   border-radius: 999px;
-  background: rgba(210, 226, 245, .055);
-  border: 1px solid rgba(210, 226, 245, .14);
-  margin-left: auto;
-  min-width: 158px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
-html[data-theme="light"] .ctrl2 .vol {
-  background: rgba(255, 255, 255, .78);
-  border-color: rgba(11, 30, 54, .13);
+html[data-theme="light"] #player .ctrl2 .vol {
+  background: transparent !important;
+  border: 0 !important;
 }
 
-html[data-theme] .ctrl2 .vol svg {
-  width: 17px;
-  height: 17px;
-  color: var(--acc);
+html[data-theme] #player .ctrl2 .vol svg {
+  width: 15px;
+  height: 15px;
+  color: rgba(210, 226, 245, .62);
   flex: none;
+  transition: color .2s ease;
+}
+
+html[data-theme="light"] #player .ctrl2 .vol svg {
+  color: rgba(11, 30, 54, .55);
+}
+
+html[data-theme] #player .ctrl2 .vol:hover svg {
+  color: var(--acc);
 }
 
 html[data-theme] input[type="range"].vr,
@@ -336,18 +439,23 @@ html[data-theme] .rd-ctl input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 5px;
+  height: 3.5px;
   border-radius: 999px;
   background: linear-gradient(
     90deg,
     var(--ui-gold-hi) 0%,
     var(--ui-gold-mid) var(--vol-pct, 72%),
-    rgba(210, 226, 245, .18) var(--vol-pct, 72%),
-    rgba(210, 226, 245, .18) 100%
+    rgba(210, 226, 245, .16) var(--vol-pct, 72%),
+    rgba(210, 226, 245, .16) 100%
   );
   outline: none;
   cursor: pointer;
   transition: height .18s var(--ui-spring);
+}
+
+html[data-theme] input[type="range"].vr:hover,
+html[data-theme] .rd-ctl input[type="range"]:hover {
+  height: 5px;
 }
 
 html[data-theme="light"] input[type="range"].vr,
@@ -356,8 +464,8 @@ html[data-theme="light"] .rd-ctl input[type="range"] {
     90deg,
     var(--ui-gold-mid) 0%,
     var(--ui-gold-deep) var(--vol-pct, 72%),
-    rgba(11, 30, 54, .14) var(--vol-pct, 72%),
-    rgba(11, 30, 54, .14) 100%
+    rgba(11, 30, 54, .13) var(--vol-pct, 72%),
+    rgba(11, 30, 54, .13) 100%
   );
 }
 
@@ -365,12 +473,12 @@ html[data-theme] input[type="range"].vr::-webkit-slider-thumb,
 html[data-theme] .rd-ctl input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: #F4DEAA;
-  border: 2px solid #0B1E36;
-  box-shadow: 0 0 0 2px rgba(201, 164, 92, .45), 0 3px 8px rgba(4, 12, 24, .45);
+  background: #F6E6BC;
+  border: 0;
+  box-shadow: 0 1px 6px rgba(4, 12, 24, .45), 0 0 0 1px rgba(201, 164, 92, .45);
   transition: transform .18s var(--ui-snap), box-shadow .2s ease;
 }
 
@@ -378,52 +486,236 @@ html[data-theme] input[type="range"].vr:hover::-webkit-slider-thumb,
 html[data-theme] input[type="range"].vr:active::-webkit-slider-thumb,
 html[data-theme] .rd-ctl input[type="range"]:hover::-webkit-slider-thumb,
 html[data-theme] .rd-ctl input[type="range"]:active::-webkit-slider-thumb {
-  transform: scale(1.26);
-  box-shadow: 0 0 0 5px rgba(201, 164, 92, .25), 0 4px 12px rgba(4, 12, 24, .5);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px rgba(201, 164, 92, .22), 0 2px 8px rgba(4, 12, 24, .45);
 }
 
 html[data-theme] input[type="range"].vr::-moz-range-thumb,
 html[data-theme] .rd-ctl input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: #F4DEAA;
-  border: 2px solid #0B1E36;
-  box-shadow: 0 0 0 2px rgba(201, 164, 92, .45), 0 3px 8px rgba(4, 12, 24, .45);
+  background: #F6E6BC;
+  border: 0;
+  box-shadow: 0 1px 6px rgba(4, 12, 24, .45), 0 0 0 1px rgba(201, 164, 92, .45);
   transition: transform .18s var(--ui-snap), box-shadow .2s ease;
+}
+
+/* "Écouter sur Discord" — sleek understated glass action */
+html[data-theme] #player .where {
+  margin-top: 14px !important;
+}
+
+html[data-theme] #player .where .btn {
+  height: 36px !important;
+  padding: 0 14px 0 8px !important;
+  gap: 8px !important;
+  border-radius: 999px !important;
+  font-size: 12.5px !important;
+  font-weight: 500;
+  letter-spacing: .01em;
+  background: rgba(88, 101, 242, .11) !important;
+  border: 1px solid rgba(88, 101, 242, .24) !important;
+  color: rgba(232, 238, 242, .90) !important;
+  box-shadow: none !important;
+  transition: transform .2s var(--ui-spring), background-color .2s ease, border-color .2s ease;
+}
+
+html[data-theme="light"] #player .where .btn {
+  background: rgba(88, 101, 242, .08) !important;
+  border-color: rgba(88, 101, 242, .22) !important;
+  color: #1A2B48 !important;
+}
+
+html[data-theme] #player .where .btn:hover {
+  transform: translateY(-1px);
+  background: rgba(88, 101, 242, .19) !important;
+  border-color: rgba(88, 101, 242, .45) !important;
+}
+
+html[data-theme] #player .where .plogo {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+}
+
+/* Queue sidebar & station cards — refined minimalist rows & buttons */
+html[data-theme] #player .qi {
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+html[data-theme] #player .qi:hover {
+  background: rgba(210, 226, 245, .055);
+}
+
+html[data-theme="light"] #player .qi:hover {
+  background: rgba(11, 30, 54, .04);
+}
+
+html[data-theme] #player .qi.on {
+  background: rgba(201, 164, 92, .11);
+  border-color: rgba(201, 164, 92, .24);
+}
+
+html[data-theme] #player .qav {
+  border-radius: 10px;
+  border-color: rgba(201, 164, 92, .25);
+}
+
+/* Radio library chips, search & station play buttons — cleaner, lighter */
+html[data-theme] .chips .chip {
+  padding: 7px 14px;
+  font-size: 13px;
+  border: 1px solid rgba(210, 226, 245, .11);
+  background: rgba(210, 226, 245, .045);
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .18s var(--ui-spring);
+}
+
+html[data-theme="light"] .chips .chip {
+  border-color: rgba(11, 30, 54, .10);
+  background: rgba(11, 30, 54, .035);
+}
+
+html[data-theme] .chips .chip:hover:not(.on) {
+  border-color: rgba(201, 164, 92, .38);
+  color: var(--text);
+}
+
+html[data-theme] .chips .chip.on {
+  background: linear-gradient(145deg, #F0D99E, #C9A45C);
+  color: #0B1E36 !important;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+html[data-theme] .chips .chip.on .n {
+  color: rgba(11, 30, 54, .72) !important;
+}
+
+html[data-theme] .search {
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(210, 226, 245, .12);
+  box-shadow: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+html[data-theme] .search:focus-within {
+  border-color: rgba(201, 164, 92, .5);
+  box-shadow: 0 0 0 3px rgba(201, 164, 92, .12);
+}
+
+html[data-theme] .st .pl {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(210, 226, 245, .13);
+  background: rgba(255, 255, 255, .04);
+  transition: transform .18s var(--ui-spring), background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+html[data-theme="light"] .st .pl {
+  border-color: rgba(11, 30, 54, .11);
+  background: rgba(11, 30, 54, .035);
+}
+
+html[data-theme] .st:hover .pl {
+  background: linear-gradient(145deg, #F0D99E, #C9A45C);
+  border-color: transparent;
+  color: #0B1E36;
+  transform: scale(1.06);
+}
+
+/* Anti-clipping grid & iPad/Tablet responsive stack (<= 1040px) */
+html[data-theme] #player.bigp {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+html[data-theme] #player.bigp .l,
+html[data-theme] #player.bigp .r {
+  min-width: 0;
+}
+html[data-theme] #player .qi {
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+}
+html[data-theme] #player .qt {
+  min-width: 0;
+}
+html[data-theme] #player .qt b,
+html[data-theme] #player .qt small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1040px) {
+  html[data-theme] #player.bigp {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html[data-theme] #player.bigp .l {
+    padding: 28px 26px 24px !important;
+  }
+  html[data-theme] #player.bigp .r {
+    border-left: 0 !important;
+    border-top: 1px solid rgba(210, 226, 245, .09);
+    max-height: 380px;
+    padding: 20px 22px !important;
+  }
+  html[data-theme="light"] #player.bigp .r {
+    border-top-color: rgba(11, 30, 54, .09);
+  }
+}
+
+@media (max-width: 760px) {
+  html[data-theme] #player.bigp .l {
+    padding: 22px 18px 20px !important;
+  }
+  html[data-theme] #player canvas.viz {
+    height: 54px !important;
+    margin-top: 16px !important;
+  }
+  html[data-theme] #player .ctrl2 .pp {
+    width: 54px !important;
+    height: 54px !important;
+  }
+  html[data-theme] #player .ctrl2 .cb:not(.pp) {
+    width: 38px !important;
+    height: 38px !important;
+  }
 }
 
 /* --------------------------------------------------------------------------
    2b. FLOATING RADIO BAR (#bt-dock) — Sleek glass pill + close × styling
    -------------------------------------------------------------------------- */
 html[data-theme] #bt-dock .player.big {
-  background: rgba(11, 30, 54, .82) !important;
-  backdrop-filter: blur(20px) saturate(1.45) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.45) !important;
-  border: 1px solid rgba(201, 164, 92, .32) !important;
+  background: rgba(10, 26, 48, .86) !important;
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+  border: 1px solid rgba(201, 164, 92, .24) !important;
   box-shadow:
-    0 2px 8px rgba(4, 12, 24, .32),
+    0 2px 8px rgba(4, 12, 24, .30),
     0 18px 42px -12px rgba(4, 12, 24, .75),
-    inset 0 1px 0 rgba(255, 255, 255, .1) !important;
-  padding: 9px 14px 9px 10px !important;
+    inset 0 1px 0 rgba(255, 255, 255, .09) !important;
+  padding: 8px 13px 8px 9px !important;
   transition: transform .32s var(--ui-spring), border-color .22s ease, box-shadow .25s ease;
 }
 
 html[data-theme="light"] #bt-dock .player.big {
-  background: rgba(250, 252, 255, .88) !important;
-  border-color: rgba(11, 30, 54, .16) !important;
+  background: rgba(250, 252, 255, .90) !important;
+  border-color: rgba(11, 30, 54, .14) !important;
   box-shadow:
     0 2px 8px rgba(11, 30, 54, .08),
-    0 16px 36px -12px rgba(11, 30, 54, .22),
+    0 16px 36px -12px rgba(11, 30, 54, .20),
     inset 0 1px 0 rgba(255, 255, 255, .95) !important;
 }
 
 html[data-theme] #bt-dock .player.big .pp {
-  width: 40px !important;
-  height: 40px !important;
-  background: linear-gradient(180deg, #F0D69A 0%, #C9A45C 100%) !important;
-  border: 1px solid rgba(255, 248, 228, .48);
-  box-shadow: var(--ui-shadow-gold) !important;
+  width: 38px !important;
+  height: 38px !important;
+  background: linear-gradient(150deg, #F3DEAA 0%, #C9A45C 60%, #A57E37 100%) !important;
+  border: 1px solid rgba(255, 250, 235, .42);
+  box-shadow: 0 4px 12px -4px rgba(201, 164, 92, .45) !important;
   transition: transform var(--ui-fast) var(--ui-snap);
 }
 
@@ -1094,65 +1386,6 @@ html[data-theme="light"] body.bt-home .cmd::after {
     border-color: rgba(201, 164, 92, .52);
     box-shadow: 0 14px 32px -16px rgba(4, 12, 24, .55), 0 0 0 1px rgba(201, 164, 92, .18);
   }
-}
-
-/* Living SVG micro-illustration inside .st3 cards */
-body.bt-home .st3 .bt-step-art {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  width: 44px;
-  height: 44px;
-  color: var(--gold, #c9a45c);
-  opacity: .72;
-  pointer-events: none;
-  transition: transform .45s cubic-bezier(.16, 1, .3, 1), opacity .35s ease;
-}
-
-html[data-theme="light"] body.bt-home .st3 .bt-step-art {
-  color: #9a722a;
-  opacity: .68;
-}
-
-body.bt-home .st3:hover .bt-step-art {
-  opacity: 1;
-  transform: scale(1.07);
-}
-
-/* Command cards (.cmds .cmd) — crisp living SVG micro-icons */
-body.bt-home .cmds .cmd {
-  position: relative;
-  overflow: hidden;
-  transition:
-    transform .36s cubic-bezier(.16, 1, .3, 1),
-    border-color .32s ease,
-    box-shadow .36s ease;
-}
-
-body.bt-home .cmds .cmd .top > span:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-body.bt-home .bt-cmd-ico {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  color: var(--gold, #c9a45c);
-  opacity: .88;
-  overflow: visible;
-  transition: transform .35s cubic-bezier(.16, 1, .3, 1), opacity .3s ease;
-}
-
-html[data-theme="light"] body.bt-home .bt-cmd-ico {
-  color: #9a722a;
-}
-
-body.bt-home .cmds .cmd:hover .bt-cmd-ico {
-  opacity: 1;
-  transform: scale(1.12);
 }
 
 /* Gallery cards (.gal2 .gt) gentle living hover lift */

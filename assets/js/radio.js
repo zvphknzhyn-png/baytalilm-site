@@ -18,7 +18,7 @@ const STATIC=document.documentElement.classList.contains('static');
 const audio=new Audio();audio.preload='none';
 /* démarrage rapide : connexions TLS ouvertes d'avance vers les serveurs des flux et des sourates */
 ['https://backup.qurango.net','https://qurango.net','https://cdn.mp3quran.net'].forEach(h=>{try{if(document.querySelector('link[rel=preconnect][href="'+h+'"]'))return;const l=document.createElement('link');l.rel='preconnect';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l);const d=document.createElement('link');d.rel='dns-prefetch';d.href=h;document.head.appendChild(d)}catch(e){}});
-let ST=[],BYID={},SUR=[],cur=null,trk=0,errs=0,srcTry=0,cands=[],tracks=null,vol=.72,prog=0,level=0;
+let ST=[],BYID={},SUR=[],cur=null,trk=0,errs=0,preRetry=0,srcTry=0,cands=[],tracks=null,vol=.72,prog=0,level=0;
 audio.volume=vol;
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem(FAVK)||'[]')}catch(e){}
 const saveFav=()=>{try{localStorage.setItem(FAVK,JSON.stringify(FAV))}catch(e){}};
@@ -110,15 +110,36 @@ let blocked=false;
    Si le navigateur refuse (NotAllowedError), le bouton passe simplement sur ▶ « prêt » et le tout premier
    tap sur ▶ relance audio.play() de façon synchrone (un seul tap suffit). */
 const mutedAuto=false;
+function handlePlayRejection(err,myCur,mySrc){
+ if(cur!==myCur||(mySrc&&audio.getAttribute('src')!==mySrc))return;
+ clearTimeout(wd);clearTimeout(bufT);
+ if(err&&err.name==='NotAllowedError'){blocked=true;paused(true);setState('Touchez ▶ pour écouter');persist();syncCompact();return}
+ if(err&&err.name==='AbortError'){if(audio.paused){paused(true);setState('En pause');persist();syncCompact()}return}
+ paused(true);setState('Réessayer');persist();syncCompact();
+}
+function tryPlay(){
+ const myCur=cur,mySrc=audio.getAttribute('src');
+ arm();
+ let p;
+ try{p=audio.play()}catch(err){handlePlayRejection(err,myCur,mySrc);return}
+ if(p&&typeof p.then==='function'){
+  p.then(()=>{
+   if(cur!==myCur||audio.getAttribute('src')!==mySrc)return;
+   blocked=false;
+   if(audio.paused){paused(true);setState('En pause')}
+   else{paused(false);if(audio.readyState>=3||audio.currentTime>0){clearTimeout(wd);clearTimeout(bufT);setState(isLive(cur)?'En direct':'En lecture')}}
+   persist();syncCompact();
+  },err=>handlePlayRejection(err,myCur,mySrc));
+ }else if(audio.paused){clearTimeout(wd);clearTimeout(bufT);paused(true);setState('Touchez ▶ pour écouter');persist();syncCompact()}
+}
 function unblock(ev){
  if(!blocked)return;if(ev&&ev.target&&ev.target.closest&&ev.target.closest('.pp, .player, #bt-dock, button, a, input, select'))return;
- blocked=false;paused(false);audio.muted=false;const p=audio.play();if(p&&p.catch)p.catch(()=>{blocked=true;paused(true)})}
+ blocked=false;audio.muted=false;paused(false);setState(isLive(cur)?'Connexion…':'Chargement…');tryPlay()}
 ['click','touchend','keydown'].forEach(t=>document.addEventListener(t,unblock,{capture:true,passive:true}));
-function loadSrc(url){audio.muted=false;audio.preload='auto';audio.src=url;arm();const p=audio.play();if(p&&p.catch)p.catch(e=>{if(!(e&&e.name==='NotAllowedError'))return;
- clearTimeout(wd);blocked=true;paused(true);setState('Prêt à écouter');persist();syncCompact()})}
+function loadSrc(url){clearTimeout(wd);clearTimeout(bufT);audio.muted=false;audio.preload='auto';audio.src=url;tryPlay()}
 
 async function startStation(s,autoplay,opt){opt=opt||{};
- cur=s;errs=0;srcTry=0;trk=0;tracks=null;audio.pause();
+ cur=s;errs=0;preRetry=0;srcTry=0;trk=0;tracks=null;clearTimeout(wd);clearTimeout(bufT);audio.pause();
  const live=isLive(s);
  const e=elFull();
  if(e){
@@ -143,7 +164,7 @@ async function startStation(s,autoplay,opt){opt=opt||{};
 
 function playTrack(i,autoplay,at){
  const s=cur;if(!s||!tracks)return;
- trk=(i+tracks.length)%tracks.length;const n=tracks[trk];
+ preRetry=0;trk=(i+tracks.length)%tracks.length;const n=tracks[trk];
  const e=elFull();
  if(e&&e.psub)e.psub.innerHTML=preSub(n,0);loadAyat(s,n);
  pendingSeek=at>0?{s,trk,t:at}:null;if(e&&e.t2)e.t2.textContent=fmt(at>0?at:0)||'00:00';if(e&&e.t3)e.t3.textContent='';prog=0;cands=[trackUrl(s,n)];srcTry=0;
@@ -156,12 +177,12 @@ function toggle(){
  if(!cur){try{localStorage.removeItem('bt-radio-dismissed')}catch(e){}const d=BYID['190']||BYID['455']||ST[0];if(d)return startStation(d,true);return}
  if(audio.paused||(document.getElementById('player')||{}).classList&&document.getElementById('player').classList.contains('paused')){
   try{localStorage.removeItem('bt-radio-dismissed')}catch(e){}
-  paused(false);errs=0;
+  blocked=false;errs=0;preRetry=0;paused(false);
   if(isLive(cur)){srcTry=0;setState('Connexion…');loadSrc(cands[0]||liveCands(cur.u)[0])}
-  else if(audio.getAttribute('src')&&!audio.error){const p=audio.play();if(p&&p.catch)p.catch(()=>{})}
+  else if(audio.getAttribute('src')&&!audio.error){setState(audio.readyState>=3?'En lecture':'Chargement…');tryPlay()}
   else playTrack(trk,true)}
- else{blocked=false;audio.pause();if(isLive(cur)){audio.removeAttribute('src');audio.load()}}
- persist();
+ else{blocked=false;clearTimeout(wd);clearTimeout(bufT);audio.pause();if(isLive(cur)){audio.removeAttribute('src');audio.load()}paused(true);setState('En pause')}
+ persist();syncCompact();
 }
 
 /* barre de récitation : glisser au doigt ou à la souris (aperçu en direct pendant le glissé, saut à la position au lâcher) */
@@ -208,7 +229,7 @@ function swipeable(el){if(!el||el.dataset.btSwipe==='1')return;el.dataset.btSwip
  else{el.addEventListener('touchstart',ev=>{const t=ev.changedTouches[0];down(t.clientX,t.clientY)},{passive:true});el.addEventListener('touchend',ev=>{const t=ev.changedTouches[0];up(t.clientX,t.clientY)},{passive:true})}
  el.title='Glissez à gauche ou à droite pour changer de station ou de sourate';el.style.touchAction=cur&&isLive(cur)?'pan-y':'none'}
 function seekTo(ratio){
- if(cur&&!isLive(cur)&&audio.duration){audio.currentTime=Math.max(0,Math.min(1,ratio))*audio.duration}
+ if(cur&&!isLive(cur)&&audio.duration){const t=Math.max(0,Math.min(1,ratio))*audio.duration;try{audio.currentTime=t}catch(x){}if(!audio.paused&&audio.readyState>=3){clearTimeout(wd);clearTimeout(bufT);setState('En lecture')}}
 }
 
 function setSurah(n){
@@ -348,19 +369,26 @@ function syncTimes(){
  if(audio.duration){prog=audio.currentTime/audio.duration;if(e.t2)e.t2.textContent=fmt(audio.currentTime);if(e.t3)e.t3.textContent=fmt(audio.duration)}
 }
 
-audio.addEventListener('playing',()=>{clearTimeout(wd);clearTimeout(bufT);blocked=false;paused(false);errs=0;setState(isLive(cur)?'En direct':'En lecture');if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub&&!nowKey)e.psub.textContent=((cur.f||[]).includes('theme')?String(cur.n).split(' · ').pop():'Récitation')+' · En direct';setTimeout(pollNow,30)}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
-/* chien de garde : si le flux ne démarre pas (ou se fige) en quelques secondes, on relance aussitôt sur l'autre serveur */
-let wd=0;function arm(){clearTimeout(wd);const me=cur,src=audio.getAttribute('src');wd=setTimeout(()=>{if(cur!==me||audio.getAttribute('src')!==src||audio.paused)return;if(audio.readyState>=3&&!audio.paused)return;
- if(isLive(cur)){srcTry=(srcTry+1)%cands.length;setState('Reconnexion…');loadSrc(cands[srcTry])}},isLive(cur)?6000:9000)}
-let bufT=0;audio.addEventListener('waiting',()=>{if(audio.paused)return;arm();clearTimeout(bufT);/* pas de « Mise en mémoire… » pour un simple à-coup : affiché seulement si l'attente dure */bufT=setTimeout(()=>{if(!audio.paused&&audio.readyState<3)setState('Chargement…')},1800)});
-audio.addEventListener('canplay',()=>{clearTimeout(wd);clearTimeout(bufT);if(!audio.paused)setState(isLive(cur)?'En direct':'En lecture')});
-audio.addEventListener('stalled',()=>{if(!audio.paused&&isLive(cur))arm()});
-audio.addEventListener('pause',()=>{if(leaving)return;/* pause imposée par le départ de la page : on garde l'intention de lecture */if(!audio.ended){paused(true);setState('En pause')}persist();syncCompact()});
+audio.addEventListener('playing',()=>{clearTimeout(wd);clearTimeout(bufT);blocked=false;paused(false);errs=0;preRetry=0;setState(isLive(cur)?'En direct':'En lecture');if(cur&&isLive(cur)){const e=elFull();if(e&&e.psub&&!nowKey)e.psub.textContent=((cur.f||[]).includes('theme')?String(cur.n).split(' · ').pop():'Récitation')+' · En direct';setTimeout(pollNow,30)}try{document.dispatchEvent(new CustomEvent('bt:playing',{detail:cur}))}catch(x){}persist();syncCompact()});
+/* chien de garde : si le flux (direct ou préenregistré) ne démarre pas ou se fige sur Safari/iPadOS, on relance ou on resynchronise l'état proprement */
+let wd=0;function arm(){clearTimeout(wd);const me=cur,src=audio.getAttribute('src');if(!me||!src)return;wd=setTimeout(()=>{if(cur!==me||audio.getAttribute('src')!==src)return;if(!audio.paused&&(audio.readyState>=3||audio.currentTime>0)){clearTimeout(bufT);paused(false);setState(isLive(cur)?'En direct':'En lecture');syncCompact();return}
+ if(audio.paused){clearTimeout(bufT);paused(true);setState('Touchez ▶ pour écouter');persist();syncCompact();return}
+ if(isLive(cur)){srcTry=(srcTry+1)%cands.length;setState('Reconnexion…');loadSrc(cands[srcTry])}
+ else if(preRetry<1){preRetry++;setState('Reconnexion…');try{audio.load()}catch(x){}tryPlay()}
+ else{clearTimeout(bufT);try{audio.pause()}catch(x){}paused(true);setState('Réessayer');persist();syncCompact()}},isLive(cur)?6000:8000)}
+let bufT=0;audio.addEventListener('waiting',()=>{if(audio.paused){paused(true);return}arm();clearTimeout(bufT);/* pas de « Mise en mémoire… » pour un simple à-coup : affiché seulement si l'attente dure */bufT=setTimeout(()=>{if(!audio.paused&&audio.readyState<3)setState('Chargement…')},1800)});
+const onReady=()=>{clearTimeout(wd);clearTimeout(bufT);if(!audio.paused){paused(false);setState(isLive(cur)?'En direct':'En lecture');syncCompact()}else{paused(true)}};
+audio.addEventListener('canplay',onReady);
+audio.addEventListener('canplaythrough',onReady);
+audio.addEventListener('seeked',()=>{if(!audio.paused&&(audio.readyState>=3||audio.currentTime>=0)){clearTimeout(wd);clearTimeout(bufT);paused(false);setState(isLive(cur)?'En direct':'En lecture')}});
+audio.addEventListener('stalled',()=>{if(audio.paused){paused(true);return}arm()});
+audio.addEventListener('suspend',()=>{if(audio.paused){const P=document.getElementById('player');if(P&&!P.classList.contains('paused')){clearTimeout(wd);clearTimeout(bufT);paused(true);setState('Touchez ▶ pour écouter');syncCompact()}}});
+audio.addEventListener('pause',()=>{clearTimeout(wd);clearTimeout(bufT);if(leaving)return;/* pause imposée par le départ de la page : on garde l'intention de lecture */if(!audio.ended){paused(true);setState(blocked?'Touchez ▶ pour écouter':'En pause')}persist();syncCompact()});
 audio.addEventListener('play',()=>{paused(false);syncCompact()});
 function applySeek(){if(!pendingSeek||pendingSeek.s!==cur||pendingSeek.trk!==trk||!isFinite(audio.duration)||!audio.duration)return;const t=Math.min(pendingSeek.t,Math.max(0,audio.duration-1));pendingSeek=null;try{audio.currentTime=t}catch(e){}prog=t/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(t)}
 audio.addEventListener('canplay',applySeek);audio.addEventListener('durationchange',applySeek);
 audio.addEventListener('loadedmetadata',()=>{applySeek();if(!isLive(cur)&&isFinite(audio.duration)){const e=elFull();if(e&&e.t3)e.t3.textContent=fmt(audio.duration)}});
-audio.addEventListener('timeupdate',()=>{if(scrub||pendingSeek)return;syncAyah(false);if(cur&&!audio.paused&&audio.currentTime>0){const e=elFull();if(e&&e.pst&&/Mise en mémoire|Chargement|Connexion|Reconnexion|Prêt/.test(e.pst.textContent))clearTimeout(bufT);setState(isLive(cur)?'En direct':'En lecture')}if(cur&&!isLive(cur)&&audio.duration){prog=audio.currentTime/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(audio.currentTime);if(e&&e.t3)e.t3.textContent=fmt(audio.duration);if(performance.now()-lastSave>250)persist()}});
+audio.addEventListener('timeupdate',()=>{if(cur&&!audio.paused&&(audio.currentTime>0||audio.readyState>=3)){clearTimeout(wd);clearTimeout(bufT);const e=elFull();if(e&&e.P&&e.P.classList.contains('paused'))paused(false);if(e&&e.pst&&/Mise en mémoire|Chargement|Connexion|Reconnexion|Prêt|Touchez|Réessayer/.test(e.pst.textContent))setState(isLive(cur)?'En direct':'En lecture')}if(scrub||pendingSeek)return;syncAyah(false);if(cur&&!isLive(cur)&&audio.duration){prog=audio.currentTime/audio.duration;const e=elFull();if(e&&e.t2)e.t2.textContent=fmt(audio.currentTime);if(e&&e.t3)e.t3.textContent=fmt(audio.duration);if(performance.now()-lastSave>250)persist()}});
 audio.addEventListener('ended',()=>{if(cur&&!isLive(cur))playTrack(trk+1,true)});
 audio.addEventListener('error',()=>{
  if(!cur||!audio.getAttribute('src'))return;

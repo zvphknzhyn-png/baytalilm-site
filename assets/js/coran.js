@@ -38,7 +38,7 @@
     page: 1,
     showFr: true,
     showTr: false,
-    arSize: 30,
+    arSize: 36,
     surahCache: new Map(),
     bucketCache: new Map(),
     tafsirCache: new Map(),
@@ -261,38 +261,28 @@
         '</div>';
 
       const allVersesOnPage = [];
+      html += '<div class="m-page-inner">';
       for (const seg of pg.segs) {
         if (seg.start) {
           html += '<div class="m-shead"><span class="ar" lang="ar" dir="rtl">' + esc(seg.sAr) + '</span><small>' + seg.s + '. ' + esc(seg.sFr) + ' — ' + esc(seg.sM) + '</small></div>';
           if (seg.bism) {
-            html += '<div class="q-bism" style="padding:6px 0 12px" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+            html += '<div class="q-bism m-bism" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
           }
         }
         html += '<div class="m-flow" lang="ar" dir="rtl">';
         for (const a of seg.ayahs) {
           allVersesOnPage.push({ s: seg.s, sFr: seg.sFr, ...a });
-          html += '<span class="m-v" data-s="' + seg.s + '" data-a="' + a.a + '" title="Cliquer pour Tafsir et audio (' + seg.s + ':' + a.a + ')">' +
+          html += '<span class="m-v" role="button" tabindex="0" data-s="' + seg.s + '" data-a="' + a.a + '" title="Toucher pour traduction, Tafsir et audio (' + seg.s + ':' + a.a + ')">' +
             esc(a.ar) + '<span class="m-end">﴿' + toArNum(a.a) + '﴾</span></span> ';
         }
         html += '</div>';
       }
-
-      html += '<div class="m-trans-list">';
-      for (const v of allVersesOnPage) {
-        html +=
-          '<div class="m-trans-item">' +
-            '<div><b>' + v.s + ':' + v.a + '</b>' + esc(v.fr) + '</div>' +
-            '<div style="display:flex;gap:5px;flex:none">' +
-              '<button type="button" class="q-abtn" data-mplay="' + v.g + '" data-mlabel="' + esc(v.sFr + ' ' + v.s + ':' + v.a) + '">▶</button>' +
-              '<button type="button" class="q-abtn" data-mtaf="' + v.s + ':' + v.a + '">Tafsir</button>' +
-            '</div>' +
-          '</div>';
-      }
       html += '</div>';
 
       html +=
+        '<div class="m-inspect" id="m-inspect" aria-live="polite"></div>' +
         '<div class="m-book-foot">' +
-          '<span>Page ' + pg.p + ' · Juz ' + pg.j + '</span>' +
+          '<span>Page ' + pg.p + ' · Juz ' + pg.j + ' · Touchez un verset pour sa traduction, son Tafsir ou l’audio</span>' +
           '<button type="button" class="q-abtn" id="m-bm-page">★ Marquer cette page</button>' +
         '</div>';
 
@@ -302,23 +292,41 @@
         saveBookmark({ mode: 'mushaf', p: pg.p, s: firstSeg.s, label: 'Mushaf p. ' + pg.p + ' (' + firstSeg.sFr + ')' });
       });
 
+      const inspectEl = $('m-inspect');
+      function selectMushafVerse(el){
+        const s = +el.dataset.s, a = +el.dataset.a;
+        const v = allVersesOnPage.find(x => x.s === s && x.a === a);
+        if (!v || !inspectEl) return;
+        book.querySelectorAll('.m-v.sel').forEach(x => x.classList.remove('sel'));
+        el.classList.add('sel');
+        inspectEl.innerHTML =
+          '<div class="m-ins-head">' +
+            '<span class="q-akey">' + esc(v.sFr) + ' · ' + v.s + ':' + v.a + '</span>' +
+            '<div class="m-ins-acts">' +
+              '<button type="button" class="q-abtn" id="m-ins-play">▶ Écouter</button>' +
+              '<button type="button" class="q-abtn" id="m-ins-taf">Tafsir</button>' +
+              '<button type="button" class="q-abtn" id="m-ins-copy">Copier</button>' +
+              '<button type="button" class="q-abtn" id="m-ins-close" aria-label="Fermer">✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="m-ins-fr">' + esc(v.fr) + '</p>';
+        inspectEl.classList.add('on');
+        $('m-ins-play').addEventListener('click', () => playSingle(v.g, v.sFr + ' ' + v.s + ':' + v.a));
+        $('m-ins-taf').addEventListener('click', () => openTafsir({ s: v.s, sFr: v.sFr, a: v.a, ar: v.ar, fr: v.fr, my: v.my }));
+        $('m-ins-copy').addEventListener('click', () => {
+          const txt = v.ar + '\n\n« ' + v.fr + ' »\n— Coran, ' + v.sFr + ' (' + v.s + ':' + v.a + ')';
+          navigator.clipboard?.writeText(txt).then(() => toast('Verset copié !')).catch(() => toast('Copie non disponible'));
+        });
+        $('m-ins-close').addEventListener('click', () => {
+          inspectEl.classList.remove('on');
+          book.querySelectorAll('.m-v.sel').forEach(x => x.classList.remove('sel'));
+        });
+      }
+
       book.querySelectorAll('.m-v').forEach(el => {
-        el.addEventListener('click', () => {
-          const s = +el.dataset.s, a = +el.dataset.a;
-          const v = allVersesOnPage.find(x => x.s === s && x.a === a);
-          if (v) openTafsir({ s: v.s, sFr: v.sFr, a: v.a, ar: v.ar, fr: v.fr, my: v.my });
-        });
-      });
-      book.querySelectorAll('[data-mtaf]').forEach(el => {
-        el.addEventListener('click', () => {
-          const [s, a] = el.dataset.mtaf.split(':').map(Number);
-          const v = allVersesOnPage.find(x => x.s === s && x.a === a);
-          if (v) openTafsir({ s: v.s, sFr: v.sFr, a: v.a, ar: v.ar, fr: v.fr, my: v.my });
-        });
-      });
-      book.querySelectorAll('[data-mplay]').forEach(el => {
-        el.addEventListener('click', () => {
-          playSingle(+el.dataset.mplay, el.dataset.mlabel);
+        el.addEventListener('click', () => selectMushafVerse(el));
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectMushafVerse(el); }
         });
       });
     } catch (err) {

@@ -141,3 +141,34 @@
   .m-book{padding:16px 14px;border-radius:20px}
   .m-flow{line-height:2.05}
 }
+
+/* === v20261222n : True continuous Mushaf frame + generous Arabic & French typography === */
+.q-bism{font-size:clamp(30px,4.4vw,40px)}
+.q-aar{font-size:var(--q-ar-size,36px);line-height:2.22;word-spacing:3px}
+.q-atr{font-size:15px;line-height:1.68}
+.q-afr{font-size:17.5px;line-height:1.82;color:var(--text);opacity:.9}
+.m-book{max-width:860px;padding:clamp(22px,3.8vw,42px);border:1.5px solid rgba(201,164,92,.48);box-shadow:inset 0 0 0 6px var(--bg2),inset 0 0 0 7px rgba(201,164,92,.28),var(--shadow)}
+[data-theme=light] .m-book{box-shadow:inset 0 0 0 6px #fbf6ea,inset 0 0 0 7px rgba(168,132,58,.32),var(--shadow)}
+.m-page-inner{padding:6px 4px}
+.m-shead{margin:18px 0 14px;padding:12px 18px;border-radius:14px;border:1px solid rgba(201,164,92,.55);outline:1px solid rgba(201,164,92,.22);outline-offset:3px;background:linear-gradient(90deg,rgba(201,164,92,.06),rgba(201,164,92,.14),rgba(201,164,92,.06))}
+.m-shead .ar{font-size:31px;line-height:1.45}
+.m-shead small{font-size:13.5px}
+.m-bism{padding:6px 0 14px!important}
+.m-flow{font-size:var(--q-ar-size,36px);line-height:2.38;text-align:justify;text-align-last:center;direction:rtl;word-spacing:3px}
+.m-v{border-radius:8px;padding:2px 3px}
+.m-v.sel{background:rgba(201,164,92,.28);box-shadow:0 0 0 1px rgba(201,164,92,.45)}
+.m-end{margin:0 6px;font-size:.78em}
+.m-inspect{display:none;margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--chip);border:1px solid rgba(201,164,92,.45)}
+.m-inspect.on{display:block}
+.m-ins-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.m-ins-acts{display:flex;flex-wrap:wrap;gap:6px}
+.m-ins-fr{margin:0;font-size:17px;line-height:1.78;color:var(--text)}
+.t-verse .ar{font-size:28px;line-height:2.1}
+.t-verse .fr{font-size:16.5px;line-height:1.72}
+.t-text{font-size:17px;line-height:1.95}
+.t-text.ar{font-size:24px;line-height:2.15}
+@media (max-width:640px){
+  .q-aar,.m-flow{font-size:clamp(26px,7vw,var(--q-ar-size,32px));line-height:2.18}
+  .q-afr,.m-ins-fr{font-size:16.5px;line-height:1.75}
+  .m-book{padding:18px 15px}
+}

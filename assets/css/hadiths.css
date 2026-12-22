@@ -61,3 +61,13 @@
   .h-card{padding:16px}
   .h-ar{font-size:20px;line-height:1.95}
 }
+
+/* === v20261222n : Larger, comfortable Arabic & French reading typography === */
+.h-title{font-size:17.5px;line-height:1.45}
+.h-ar{font-size:28px;line-height:2.15;padding:16px 18px}
+.h-txt{font-size:17.5px;line-height:1.85;color:var(--text);opacity:.92}
+.h-exp{font-size:15.5px;line-height:1.75}
+@media (max-width:640px){
+  .h-ar{font-size:24px;line-height:2.05;padding:14px}
+  .h-txt{font-size:16.5px;line-height:1.8}
+}

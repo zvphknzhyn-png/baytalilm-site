@@ -207,7 +207,7 @@ img.emo{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;mar
 [data-theme=light] .card:hover,[data-theme=light] .card.is-hover{border-color:rgba(168,130,60,.55);box-shadow:0 30px 60px -30px rgba(11,30,54,.35),0 0 0 1px rgba(168,130,60,.25)}
 [data-theme=light] .card .glint{background:linear-gradient(115deg,transparent 30%,rgba(168,130,60,.10) 48%,transparent 62%)}
 [data-theme=light] .pill{background:#fff;color:var(--muted)}
-[data-theme=light] .nav{background:color-mix(in srgb,#F3F5F7 82%,transparent)}
+[data-theme=light] .nav,[data-theme=light] body.has-bg .nav{background:color-mix(in srgb,#F3F5F7 96%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
 [data-theme=light] .blob{opacity:.18}
 [data-theme=light] canvas.dust{opacity:.55}
 [data-theme=light] .tag{color:#8a6526;background:rgba(168,130,60,.12)}
@@ -498,16 +498,7 @@ body.gd-lock{overflow:hidden}
 .gd-h,.gd-tabs,.gd-f,.gd-grab{flex:none}
 .gd-tab{min-height:38px;line-height:1.2}
 
-/* v7 : liens de page visibles dans l'en-tête sur tablette (761–1180 px), ☰ seulement sur petit mobile */
-@media (min-width:761px) and (max-width:1240px){
- .nav ul{display:flex!important;order:3;flex:0 0 100%;justify-content:center;gap:22px;font-size:14px;overflow-x:auto;padding:2px 4px 11px;scrollbar-width:none}
- .nav ul::-webkit-scrollbar{display:none}
- .nav .wrap{height:auto!important;min-height:62px;flex-wrap:wrap;padding-top:8px;gap:10px 14px}
- .burger,.mmenu,.menu-open .mmenu{display:none!important}
- .nav .hide-m{display:none!important}
- .nav .right{margin-left:auto}
- .theme{display:flex!important}
-}
+/* v7 tablet nav replaced by v10 below */
 
 /* v7 : cartes d'offres simples et animées (page Bots) */
 .offers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -551,7 +542,7 @@ body.bg-lite section:not(.hero),body.bg-lite footer{background:color-mix(in srgb
 .plg{display:inline-flex;align-items:center;justify-content:center;width:54px;height:32px;border-radius:9px;border:1px solid var(--line2);background:var(--chip);color:var(--muted);transition:color .25s,border-color .25s,transform .3s var(--ease)}
 .plg svg{width:32px;height:19px;fill:currentColor}
 .plg:hover{color:var(--text);border-color:rgba(201,164,92,.55);transform:translateY(-2px)}
-body.has-bg .nav{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+body.has-bg .nav,.nav{background:color-mix(in srgb,var(--bg) 95%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
 /* bouton favori (banque d'images) — design seul ; markup à poser dans la carte .bc :
    <button type="button" class="fav" aria-pressed="false" aria-label="Ajouter aux favoris"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.600-7.500 10.200-7.500 10.200z"/></svg></button>
    état : aria-pressed="true" ; animation au clic : ajouter .pop 600 ms */
@@ -569,23 +560,29 @@ body.has-bg .nav{background:color-mix(in srgb,var(--bg) 82%,transparent)}
 .bt-bg{transform:translateZ(0);contain:strict}
 @media(hover:none){body.has-bg:not(.bg-lite) section:not(.hero),body.has-bg:not(.bg-lite) footer{-webkit-backdrop-filter:blur(7px) saturate(1.05);backdrop-filter:blur(7px) saturate(1.05)}}
 
-/* ===== En-tête v9 : une seule ligne, centrée, de 761 à 1440 px (logo et nom réduits) ===== */
-@media (min-width:761px){
- .nav .wrap{display:flex!important;flex-wrap:nowrap!important;height:62px!important;min-height:0!important;padding:0 clamp(12px,1.8vw,28px)!important;gap:clamp(8px,1.2vw,22px)!important;max-width:1440px;align-items:center}
- .nav .logo,.nav .logo.logo{display:flex!important;flex:none;align-items:center;gap:clamp(6px,.7vw,10px);font-size:clamp(10px,1vw,12.5px)!important;letter-spacing:.1em}
- .nav .logo .lgm{width:clamp(28px,2.8vw,36px)!important;height:clamp(28px,2.8vw,36px)!important}
+/* ===== En-tête v10 : menu mobile ☰ sous 1180 px (zéro débordement iPad/tablette), une seule ligne centrée >= 1181 px ===== */
+@media (max-width:1180px){
+ .nav .wrap{display:flex!important;flex-wrap:nowrap!important;height:62px!important;min-height:0!important;padding:0 18px!important;gap:12px!important;align-items:center}
+ .nav ul{display:none!important}
+ .burger{display:flex!important}
+ .nav .hide-m{display:none!important}
+ .nav .right{margin-left:auto!important;display:flex;align-items:center;gap:10px}
+ .menu-open .mmenu{display:flex!important;flex-direction:column;gap:4px;padding:12px 22px 22px;border-top:1px solid var(--line);background:var(--bg)}
+}
+@media (min-width:1181px){
+ .nav .wrap{display:flex!important;flex-wrap:nowrap!important;height:62px!important;min-height:0!important;padding:0 clamp(14px,1.8vw,28px)!important;gap:clamp(10px,1.2vw,20px)!important;max-width:1440px;align-items:center}
+ .nav .logo,.nav .logo.logo{display:flex!important;flex:none;align-items:center;gap:clamp(6px,.7vw,10px);font-size:clamp(11px,.95vw,12.5px)!important;letter-spacing:.1em}
+ .nav .logo .lgm{width:clamp(30px,2.6vw,36px)!important;height:clamp(30px,2.6vw,36px)!important}
  .nav .logo>span:not(.lgm):not(.ar){align-self:center!important;font-size:inherit!important}
- .nav .logo .ar{display:block!important;font-size:clamp(14px,1.4vw,18px)!important;align-self:center!important}
- .nav ul{display:flex!important;order:0!important;flex:1 1 auto!important;min-width:0;justify-content:center;gap:clamp(7px,1.05vw,20px)!important;font-size:clamp(11.5px,1.05vw,14.5px)!important;overflow:visible!important;padding:0!important}
+ .nav .logo .ar{display:block!important;font-size:clamp(15px,1.35vw,18px)!important;align-self:center!important}
+ .nav ul{display:flex!important;order:0!important;flex:1 1 auto!important;min-width:0;justify-content:center;gap:clamp(8px,1vw,18px)!important;font-size:clamp(12px,.95vw,14px)!important;overflow:visible!important;padding:0!important}
  .nav ul li,.nav ul a{white-space:nowrap}
- .nav .right{flex:none;margin-left:0!important;gap:clamp(6px,.8vw,12px)!important}
+ .nav .right{flex:none;margin-left:0!important;gap:clamp(8px,.8vw,12px)!important}
  .burger,.mmenu,.menu-open .mmenu{display:none!important}
  .nav .hide-m{display:none!important}
- .theme{display:flex!important}.theme span{width:clamp(24px,2.3vw,32px)!important;height:clamp(24px,2.2vw,28px)!important}
- .nav .cta-acc{height:clamp(30px,2.8vw,36px)!important;padding:0 clamp(9px,1.05vw,16px)!important;font-size:clamp(11px,1.1vw,14px)!important}
+ .theme{display:flex!important}.theme span{width:clamp(26px,2.2vw,32px)!important;height:clamp(25px,2.1vw,28px)!important}
+ .nav .cta-acc{height:clamp(32px,2.7vw,36px)!important;padding:0 clamp(11px,1.05vw,16px)!important;font-size:clamp(12px,1vw,14px)!important}
 }
-@media (min-width:761px) and (max-width:960px){.nav .logo .ar{display:none!important}}
-@media (min-width:761px) and (max-width:830px){.nav .logo>span:not(.lgm):not(.ar){display:none}}
 
 /* ===== Voile bleu nuit opaque sur le désert (pages intérieures sauf accueil et contact) ===== */
 .bt-bg::after{content:none;position:absolute;inset:0;pointer-events:none}
